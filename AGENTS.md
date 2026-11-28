@@ -42,7 +42,7 @@ tools/build-tokens.sh          reference/161 -> the three generated token files
 install.sh                     install a part set into a profile (see below)
 ```
 
-`install.sh [--parts core|extended|all] [profile]` makes the profile's `chrome/` a real
+`install.sh [--parts core|extended|all] [--all-profiles | profile]` makes the profile's `chrome/` a real
 directory. It symlinks `chrome/classic` to the repo, so edits are live (the user only has to
 restart Firefox), and generates `userChrome.css` (and, unless the part set is core,
 `userContent.css`) as import lists for the chosen parts. Re-run it to switch parts. It
@@ -53,7 +53,9 @@ and Windows under Git Bash (`%APPDATA%\Mozilla\Firefox`, CRLF `profiles.ini`). O
 tries a native symlink, then a directory junction, and copies only as a last resort. A copy
 isn't live, so re-run after every edit. WSL isn't supported. When `profiles.ini` has several
 `[Install…]` sections (for example release plus ESR), it picks the profile whose `prefs.js` is
-newest and prints the others.
+newest and prints the others. `--all-profiles` (opt-in) instead installs into every
+`[Profile…]` of every `profiles.ini` found. It must stay bash 3.2 compatible (macOS), so
+no `mapfile` or other bash 4 features.
 
 Keep the parts independent. Core files must not depend on extended ones, and new non-tab
 work goes into the extended files, so `--parts core` keeps looking exactly as it did.

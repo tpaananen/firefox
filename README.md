@@ -1,9 +1,14 @@
 # Classic Firefox on forced Nova
 
-`userChrome.css` that brings back the classic (2026, pre-Nova) look of Firefox's
-always-visible chrome once Nova is forced on (December 2026). It covers vertical tabs
-first (including the narrow, collapsed strip), then the sidebar, toolbar buttons and the
-urlbar. Settings and other in-content pages are not styled.
+`userChrome.css` and `userContent.css` that bring back the classic (2026, pre-Nova) look
+of Firefox once Nova is forced on (December 2026). It comes in two parts that install
+separately or together:
+
+- **core**: tabs (vertical, including the narrow collapsed strip, and horizontal), the
+  sidebar frame, toolbar buttons and the closed urlbar.
+- **extended**: popups and panels (urlbar dropdown, app menu, trust panel, downloads,
+  container colours), the findbar, infobars, sidebar panel pages, and in-content pages
+  such as about:preferences, through `userContent.css`.
 
 ## How it works
 
@@ -30,13 +35,50 @@ third-party theme.
 
 ## Install
 
+Run:
+
 ```sh
-./install.sh            # links chrome/ into the default profile (moves an existing chrome/ aside)
-./install.sh ~/path/to/profile
+./install.sh                          # both parts, default profile
+./install.sh --parts core             # tabs, sidebar, toolbars only
+./install.sh --parts extended         # popups, panels, in-content pages only
+./install.sh ~/path/to/profile        # a specific profile (see about:profiles)
+./install.sh --all-profiles           # every profile in profiles.ini
+./install.sh --help
 ```
 
-In `about:config`, set `toolkit.legacyUserProfileCustomizations.stylesheets` to `true`,
-then restart Firefox.
+In `about:config`, set `toolkit.legacyUserProfileCustomizations.stylesheets` to `true`
+(install.sh reminds you if it isn't set), then restart Firefox.
+
+What it does to the profile's `chrome/` directory:
+
+- `chrome/classic` becomes a symlink to this repo, so edits are live: restart Firefox to
+  see them.
+- `userChrome.css` and, unless the part set is core, `userContent.css` are generated
+  `@import` lists for the chosen parts. Re-run with a different `--parts` to switch.
+- An existing `chrome/` that install.sh didn't generate is moved to
+  `chrome.backup-<date>` first. So is your own `userContent.css`. A link from an older
+  install (the whole `chrome/` pointing at the repo) is replaced.
+
+Without a path it uses the default profile from `profiles.ini`. If several Firefox
+installs (release, ESR, Nightly, …) each have their own default, it picks the most
+recently used one and lists the others. `--all-profiles` skips that choice and installs
+into every profile listed (combine it with `--parts` as usual). Profiles whose directory
+no longer exists are skipped.
+
+### Platforms
+
+- **Linux**: `~/.config/mozilla/firefox` or `~/.mozilla/firefox`.
+- **macOS**: `~/Library/Application Support/Firefox`. Your terminal app (Terminal,
+  iTerm, VS Code, …) needs Full Disk Access (System Settings > Privacy & Security >
+  Full Disk Access) to read it. Restart the terminal after granting it.
+- **Windows**: run it from Git Bash (WSL isn't supported, because Windows can't read its
+  links). The profile is under `%APPDATA%\Mozilla\Firefox`. A native symlink needs
+  Developer Mode or an admin shell; without either it uses a directory junction. If both
+  fail it copies the files and warns you, and then edits aren't live: re-run install.sh
+  after every change.
+
+To install by hand instead, copy `chrome/` into the profile. Its `userChrome.css` and
+`userContent.css` load both parts.
 
 ## Updating for newer Firefox
 
