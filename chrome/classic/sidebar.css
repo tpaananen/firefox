@@ -1,0 +1,40 @@
+/* Classic sidebar framing (reference/161/full_browser_skin_classic_browser_sidebar.css).
+ * Nova draws a bordered, top-rounded #sidebar-box and strips #sidebar's own
+ * frame; classic (sidebar.revamp) floats #sidebar as a rounded card with a
+ * shadow and a hairline outline. */
+
+@media -moz-pref("sidebar.revamp") {
+  #sidebar-box {
+    border: none !important;
+    border-radius: 0 !important;
+    background-color: transparent !important;
+    padding-block-end: var(--space-small) !important; /* sidebar.css:20 */
+  }
+}
+
+@media -moz-pref("sidebar.revamp") {
+  #sidebar {
+    border-radius: var(--border-radius-medium) !important;
+    box-shadow: var(--content-area-shadow) !important;
+    outline: 0.5px solid var(--sidebar-border-color) !important;
+  }
+}
+
+@media -moz-pref("sidebar.visibility", "expand-on-hover") {
+  #sidebar {
+    box-shadow: none !important;
+  }
+}
+
+/* Splitters: classic is square, and the main splitter is a wider hit target
+ * with a centred visible line (sidebar.css:146-165). */
+.sidebar-splitter {
+  border-radius: 0 !important;
+}
+@media -moz-pref("sidebar.revamp") {
+  #sidebar-splitter {
+    width: var(--space-medium) !important;
+    border-inline: calc((var(--space-medium) - var(--splitter-width)) / 2) solid transparent !important;
+    background-clip: padding-box !important;
+  }
+}

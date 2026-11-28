@@ -1,0 +1,298 @@
+/* chrome/browser/skin/classic/browser/sidebar.css: 15 nova-gated blocks */
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/sidebar.css:79
+ * context: #sidebar-panel-header >> @media -moz-pref("sidebar.revamp") and (not -moz-pref("sidebar.visibility", "hide-launcher")) >> &[panel-has-custom-header]
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+        /* Since the header isn't there, the browser itself now sits on the edge.
+         * The browser needs the same rounded corners as #sidebar-box to prevent overflow. */
+        & + .sidebar-browser-stack > #sidebar {
+          border-start-start-radius: var(--sidebar-box-start-start-radius);
+          border-start-end-radius: var(--sidebar-box-start-end-radius);
+        }
+      }
+
+/* ==== CLASSIC  chrome/browser/skin/classic/browser/sidebar.css:115
+ * context: .sidebar-splitter
+ * gate:    @media (-moz-overlay-scrollbars) and (not -moz-pref("browser.nova.enabled")) */
+{
+    --splitter-width: 2px;
+  }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/sidebar.css:118
+ * context: .sidebar-splitter
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    border-radius: var(--border-radius-large);
+  }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/sidebar.css:161
+ * context: #sidebar-splitter
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    width: var(--splitter-width);
+    border-inline: none;
+  }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/sidebar.css:178
+ * context: #sidebar-launcher-splitter
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    margin-inline: calc(-1 * var(--splitter-width)) 0;
+
+    #sidebar-container[sidebar-positionend] + & {
+      margin-inline: 0 calc(-1 * var(--splitter-width));
+    }
+  }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/sidebar.css:487
+ * context: (top level)
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+  :root:not([inDOMFullscreen], [fullscreenNavToolboxHidden]):active-view-transition-type(content-corner-round, content-corner-square) {
+    &::view-transition-image-pair(tabbrowser-tabbox) {
+      overflow: clip;
+      border-block-start: var(--border-width) solid var(--sidebar-content-separator-color);
+      animation-duration: inherit;
+      animation-timing-function: inherit;
+      animation-fill-mode: both;
+    }
+
+    &::view-transition-old(tabbrowser-tabbox),
+    &::view-transition-new(tabbrowser-tabbox) {
+      margin-block-start: calc(-1 * var(--border-width));
+    }
+
+    &:not([sidebar-positionend]),
+    &[sidebar-positionend]:active-view-transition-type(content-corner-opposite-round) {
+      &::view-transition-image-pair(tabbrowser-tabbox) {
+        border-inline-start: var(--border-width) solid var(--sidebar-content-separator-color);
+        border-start-start-radius: var(--border-radius-medium);
+      }
+
+      &::view-transition-old(tabbrowser-tabbox),
+      &::view-transition-new(tabbrowser-tabbox) {
+        margin-inline-start: calc(-1 * var(--border-width));
+      }
+    }
+
+    &[sidebar-positionend],
+    &:not([sidebar-positionend]):active-view-transition-type(content-corner-opposite-round) {
+      &::view-transition-image-pair(tabbrowser-tabbox) {
+        border-inline-end: var(--border-width) solid var(--sidebar-content-separator-color);
+        border-start-end-radius: var(--border-radius-medium);
+      }
+
+      &::view-transition-old(tabbrowser-tabbox),
+      &::view-transition-new(tabbrowser-tabbox) {
+        margin-inline-end: calc(-1 * var(--border-width));
+      }
+    }
+
+    &:not([sidebar-positionend]) {
+      &:active-view-transition-type(content-corner-round)::view-transition-image-pair(tabbrowser-tabbox) {
+        animation-name: sidebar-content-corner-start-round;
+      }
+
+      &:active-view-transition-type(content-corner-square)::view-transition-image-pair(tabbrowser-tabbox) {
+        animation-name: sidebar-content-corner-start-square;
+      }
+    }
+
+    &[sidebar-positionend] {
+      &:active-view-transition-type(content-corner-round)::view-transition-image-pair(tabbrowser-tabbox) {
+        animation-name: sidebar-content-corner-end-round;
+      }
+
+      &:active-view-transition-type(content-corner-square)::view-transition-image-pair(tabbrowser-tabbox) {
+        animation-name: sidebar-content-corner-end-square;
+      }
+    }
+  }
+}
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/sidebar.css:603
+ * context: :root
+ * gate:    @media -moz-pref("browser.nova.enabled") and (not -moz-pref("sidebar.verticalTabs")) */
+{
+    --sidebar-launcher-button-padding-inline: 4px;
+  }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/sidebar.css:610
+ * context: :root
+ * gate:    @media -moz-pref("browser.nova.enabled") and -moz-pref("sidebar.verticalTabs") */
+{
+    &:not([uidensity="touch"]) {
+      --sidebar-launcher-button-padding-inline: var(--tab-margin-inline-inner);
+    }
+  }
+
+/* ==== CLASSIC  chrome/browser/skin/classic/browser/sidebar.css:683
+ * context: :root[sidebar-expand-on-hover] >> #sidebar-container
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+      :root[lwtheme] & {
+        border-radius: unset;
+        border-inline: unset;
+      }
+    }
+
+/* ==== CLASSIC  chrome/browser/skin/classic/browser/sidebar.css:699
+ * context: :root[sidebar-expand-on-hover] >> #tabbrowser-tabbox
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+      &:not([sidebar-positionend]) {
+        &:not([sidebar-panel-open]) {
+          margin-inline-start: 0;
+        }
+
+        &[sidebar-launcher-expanded][sidebar-launcher-hovered]:not([sidebar-panel-open]) {
+          margin-inline-start: var(--sidebar-launcher-collapsed-width);
+        }
+      }
+
+      &[sidebar-positionend] {
+        &:not([sidebar-panel-open]) {
+          margin-inline-end: 0;
+        }
+
+        &[sidebar-launcher-expanded][sidebar-launcher-hovered]:not([sidebar-panel-open]) {
+          margin-inline-end: var(--sidebar-launcher-collapsed-width);
+        }
+      }
+    }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/sidebar.css:724
+ * context: :root[sidebar-expand-on-hover] >> #tabbrowser-tabbox
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+      &[sidebar-launcher-expanded]:not([sidebar-panel-open]) {
+        &:not([sidebar-positionend]) {
+          margin-inline-start: var(--sidebar-launcher-collapsed-width);
+        }
+        &[sidebar-positionend] {
+          margin-inline-end: var(--sidebar-launcher-collapsed-width);
+        }
+      }
+    }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/sidebar.css:740
+ * context: :root[sidebar-expand-on-hover]
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    &[fullscreenNavToolboxHidden] #tabbrowser-tabbox:not([sidebar-panel-open]) {
+      margin-inline: 0;
+    }
+  }
+
+/* ==== CLASSIC  chrome/browser/skin/classic/browser/sidebar.css:747
+ * context: :root[sidebar-expand-on-hover] >> #sidebar-box
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+      &:not([sidebar-positionend]) {
+        &[sidebar-panel-open] {
+          margin-inline-start: 0;
+        }
+
+        &[sidebar-panel-open][sidebar-launcher-hovered][sidebar-launcher-expanded] {
+          margin-inline-start: var(--sidebar-launcher-collapsed-width);
+        }
+      }
+
+      &[sidebar-positionend] {
+        &[sidebar-panel-open] {
+          margin-inline-end: 0;
+        }
+
+        &[sidebar-panel-open][sidebar-launcher-hovered][sidebar-launcher-expanded] {
+          margin-inline-end: var(--sidebar-launcher-collapsed-width);
+        }
+      }
+    }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/sidebar.css:769
+ * context: :root[sidebar-expand-on-hover] >> #sidebar-box
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+      &[sidebar-launcher-expanded][sidebar-panel-open] {
+        &:not([sidebar-positionend]) {
+          margin-inline-start: var(--sidebar-launcher-collapsed-width);
+        }
+        &[sidebar-positionend] {
+          margin-inline-end: var(--sidebar-launcher-collapsed-width);
+        }
+      }
+    }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/sidebar.css:794
+ * context: (top level)
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+  /* A lwtheme that doesn't specify sidebar_border falls back to the translucent
+   * --card-border-color, and the line that draws takes on whatever surface sits
+   * beneath it. The content area backs its border with
+   * --tabpanel-background-color, so resolving against that here and painting
+   * the result opaquely puts the sidebar's separators on the same line
+   * .browserContainer draws. The percentages mirror --card-border-color. A
+   * theme that does specify sidebar_border sets this inline on the root, which
+   * still wins over this. */
+  :root[lwtheme] {
+    --sidebar-border-color: light-dark(
+      color-mix(in srgb, currentColor 10%, var(--tabpanel-background-color)),
+      color-mix(in srgb, currentColor 6%, var(--tabpanel-background-color))
+    );
+  }
+
+  #sidebar-box {
+    --sidebar-box-start-start-radius: var(--border-radius-medium);
+    --sidebar-box-start-end-radius: var(--border-radius-medium);
+
+    background-color: var(--sidebar-background-color);
+    color: var(--sidebar-text-color);
+    padding-block-end: 0;
+    border: var(--border-width) solid var(--chrome-content-separator-color);
+    border-block-end: none;
+
+    :root[lwtheme] & {
+      border-color: var(--sidebar-border-color);
+    }
+
+    /* Only the edge facing the content area survives once the launcher is
+     * gone: the other one then meets the window. Fullscreen collapses the
+     * launcher along with the rest of the chrome, so it counts as gone there
+     * too. */
+    #sidebar-container[hidden] ~ &:not([sidebar-positionend]),
+    :root[fullscreenNavToolboxHidden] &:not([sidebar-positionend]) {
+      --sidebar-box-start-start-radius: 0;
+      border-inline-start: none;
+    }
+
+    #sidebar-container[hidden] ~ &[sidebar-positionend],
+    :root[fullscreenNavToolboxHidden] &[sidebar-positionend] {
+      --sidebar-box-start-end-radius: 0;
+      border-inline-end: none;
+    }
+
+    /* Fullscreen slides the toolbox off-screen (and DOM fullscreen hides the
+     * chrome outright), so the block-start edge then meets the screen and the
+     * corners on it have nothing left to round away from. The edge facing the
+     * content area stays: the panel itself remains visible in fullscreen. */
+    :root:is([inDOMFullscreen], [fullscreenNavToolboxHidden]) & {
+      --sidebar-box-start-start-radius: 0;
+      --sidebar-box-start-end-radius: 0;
+      border-block-start: none;
+    }
+  }
+
+  /* The box needs the radius for its border. */
+  #sidebar-box {
+    border-start-start-radius: var(--sidebar-box-start-start-radius);
+    border-start-end-radius: var(--sidebar-box-start-end-radius);
+  }
+
+  #sidebar {
+    border-radius: 0;
+    box-shadow: none;
+    outline: none;
+  }
+}

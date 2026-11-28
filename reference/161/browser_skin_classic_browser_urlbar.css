@@ -1,0 +1,106 @@
+/* chrome/browser/skin/classic/browser/urlbar.css: 8 nova-gated blocks */
+
+/* ==== CLASSIC  chrome/browser/skin/classic/browser/urlbar.css:49
+ * context: :host, :root
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+    --urlbar-basic-component-size: calc(var(--urlbar-height) - 2 * (var(--urlbar-input-container-border-width) + var(--urlbar-input-container-padding)));
+    --urlbar-icon-padding: calc((var(--urlbar-height) - 2px /* border */ - 2px /* padding */ - 16px /* icon */) / 2);
+    --urlbar-component-gap: 0px;
+    --urlbar-input-container-padding: round(up, 1px, env(hairline));
+    --urlbar-background-overhang-open: 0px;
+  }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/urlbar.css:99
+ * context: .urlbar, #searchbar
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    @media not ((-moz-native-theme) or (forced-colors)) {
+      :root:is([theme-in-app], :not([lwtheme])) & {
+        --chrome-box-shadow: light-dark(rgba(89, 57, 168, 0.15), rgba(152, 113, 255, 0.15));
+      }
+    }
+  }
+
+/* ==== CLASSIC  chrome/browser/skin/classic/browser/urlbar.css:150
+ * context: .urlbar, #searchbar
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+    --urlbar-background-border: var(--urlbar-input-container-border-width) solid var(--toolbar-field-border-color);
+    --urlbar-background-border-open: var(--urlbar-input-container-border-width) solid var(--panel-border-color);
+    --urlbar-background-border-focused: var(--urlbar-background-border);
+    --urlbar-background-box-shadow-open: 0 2px 14px var(--chrome-box-shadow);
+    /* We want the focus outline with the theme's border-color when focused.
+       --toolbar-field-border-color-focus is set equal to --focus-outline-color
+       on :root, but LWT themes can override this value. */
+    --urlbar-background-outline-focused: var(--focus-outline-width) solid var(--toolbar-field-border-color-focus);
+    --urlbar-input-container-border: var(--urlbar-input-container-border-width) solid transparent;
+    --urlbar-input-container-outline-open: none;
+    --urlbar-input-container-outline-open-focused: none;
+    --urlbar-input-container-outline-offset-open: 0px;
+    --urlbar-input-growth-open-inline: var(--urlbar-margin-inline);
+    --urlbar-input-growth-open-block: var(--urlbar-container-padding-block);
+    --urlbar-searchmode-switcher-panel-list-min-width: auto;
+  }
+
+/* ==== CLASSIC  chrome/browser/skin/classic/browser/urlbar.css:357
+ * context: .urlbar-background >> .urlbar[open] > &
+ * gate:    @media (not -moz-pref("browser.nova.enabled")) and (-moz-platform: macos) and (prefers-contrast) */
+{
+      /* The "increase contrast" preference on macOS draws a 1px black line around
+         panels, including the separate search bar. Since the Urlbar is not
+         implemented as a panel, it does not get this outline. This outline rule
+         resembles the system outline, bringing the Urlbar in line with panels and
+         other Mac apps. */
+      outline: 1px solid var(--focus-outline-color);
+    }
+
+/* ==== CLASSIC  chrome/browser/skin/classic/browser/urlbar.css:419
+ * context: #searchbar
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+    outline: none;
+    padding-inline-end: 0;
+    border: var(--urlbar-input-container-border);
+
+    &:focus-within {
+      outline: var(--focus-outline);
+
+      /* We used --focus-outline above to inherit its width and style properties,
+         but we still want to use the theme's border-color.
+         --toolbar-field-border-color-focus is set equal to --focus-outline-color
+         on :root, but LWT themes can override this value. */
+      outline-color: var(--toolbar-field-border-color-focus);
+      border-color: transparent;
+    }
+  }
+
+/* ==== CLASSIC  chrome/browser/skin/classic/browser/urlbar.css:463
+ * context: .urlbar-input
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+    line-height: calc(var(--urlbar-height) - 2 * var(--urlbar-input-container-border-width));
+  }
+
+/* ==== CLASSIC  chrome/browser/skin/classic/browser/urlbar.css:654
+ * context: (top level)
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+  .urlbar-input-container {
+    border: var(--urlbar-input-container-border);
+  }
+}
+
+/* ==== CLASSIC  chrome/browser/skin/classic/browser/urlbar.css:1624
+ * context: .searchmode-switcher-panel-list >> > panel-item::part(button)
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+      /* With Nova, panel-list already has these styles by default; Proton needs
+         adjustments to look like a proper menu. panel-item's Proton padding
+         reserves the icon's room in rem, which falls short of the px-sized icon
+         where the system font is small (macOS), so derive it from the icon. */
+      padding-block: var(--panel-menuitem-padding-block);
+      padding-inline-start: calc(var(--panel-menuitem-padding-inline) + var(--icon-size) + var(--space-small));
+      border-radius: var(--panel-menuitem-border-radius);
+      margin: var(--panel-menuitem-margin);
+    }

@@ -1,0 +1,156 @@
+/* Classic tab visuals on top of Nova's tab layout.
+ *
+ * Sizes and spacing are deliberately left at Nova values. Nova pins the collapsed
+ * strip at 50px and its sizes fit that. Firefox's own classic sizes
+ * (36px min-height, 24px content buttons) no longer do and clip favicons.
+ * Source line refs: reference/161/full_browser_skin_classic_browser_tabbrowser_tabs.css
+ */
+
+/* ---- Tab group palette (tabs.css:104-132, classic branch) ---------------- */
+:root {
+  --tab-group-blue: light-dark(var(--color-blue-70), var(--color-blue-20)) !important;
+  --tab-group-blue-invert: light-dark(var(--color-blue-0), var(--color-blue-70)) !important;
+  --tab-group-blue-pale: var(--color-blue-0) !important;
+  --tab-group-purple: light-dark(var(--color-purple-70), var(--color-purple-20)) !important;
+  --tab-group-purple-invert: light-dark(var(--color-purple-0), var(--color-purple-70)) !important;
+  --tab-group-purple-pale: var(--color-purple-0) !important;
+  --tab-group-cyan: light-dark(var(--color-cyan-70), var(--color-cyan-20)) !important;
+  --tab-group-cyan-invert: light-dark(var(--color-cyan-0), var(--color-cyan-70)) !important;
+  --tab-group-cyan-pale: var(--color-cyan-0) !important;
+  --tab-group-orange: light-dark(var(--color-orange-70), var(--color-orange-20)) !important;
+  --tab-group-orange-invert: light-dark(var(--color-orange-0), var(--color-orange-70)) !important;
+  --tab-group-orange-pale: var(--color-orange-0) !important;
+  --tab-group-yellow: light-dark(var(--color-yellow-70), var(--color-yellow-20)) !important;
+  --tab-group-yellow-invert: light-dark(var(--color-yellow-0), var(--color-yellow-70)) !important;
+  --tab-group-yellow-pale: var(--color-yellow-0) !important;
+  --tab-group-pink: light-dark(var(--color-pink-70), var(--color-pink-20)) !important;
+  --tab-group-pink-invert: light-dark(var(--color-pink-0), var(--color-pink-70)) !important;
+  --tab-group-pink-pale: var(--color-pink-0) !important;
+  --tab-group-green: light-dark(var(--color-green-70), var(--color-green-20)) !important;
+  --tab-group-green-invert: light-dark(var(--color-green-0), var(--color-green-70)) !important;
+  --tab-group-green-pale: var(--color-green-0) !important;
+  --tab-group-red: light-dark(var(--color-red-70), var(--color-red-20)) !important;
+  --tab-group-red-invert: light-dark(var(--color-red-0), var(--color-red-70)) !important;
+  --tab-group-red-pale: var(--color-red-0) !important;
+  --tab-group-gray: light-dark(#5e6a77, #99a6b4) !important;
+  --tab-group-gray-invert: light-dark(#f2f9ff, #5e6a77) !important;
+  --tab-group-gray-pale: #f2f9ff !important;
+}
+
+/* ---- Selected tab: flat fill + soft shadow, no violet/orange gradient ring
+ * (undoes tabs.css:1080-1093). The 1px transparent border Nova adds is kept so
+ * the tab box keeps the size the collapsed layout was built for. */
+.tab-background {
+  border-color: transparent !important;
+}
+:root[theme-in-app] .tab-background[selected]:not([multiselected]),
+:root[theme-in-app] #TabsToolbar #firefox-view-button[open] > .toolbarbutton-icon {
+  background: var(--tab-background-color-selected) !important;
+}
+
+/* ---- Drag a tab over a group (tabs.css:1159-1179) ------------------------ */
+#tabbrowser-tabs[movingtab-group] .tab-background {
+  &[dragover-groupTarget] {
+    background-color: light-dark(var(--dragover-tab-group-color-pale), var(--dragover-tab-group-color)) !important;
+    color: light-dark(var(--dragover-tab-group-color), var(--dragover-tab-group-color-pale)) !important;
+    outline-color: light-dark(var(--dragover-tab-group-color), var(--dragover-tab-group-color-pale)) !important;
+    outline-width: var(--border-width) !important;
+  }
+  &:is([selected], [multiselected]) {
+    outline-color: var(--dragover-tab-group-color) !important;
+    outline-width: 2px !important;
+    outline-offset: -2px !important;
+  }
+}
+
+/* ---- Container stripe inside the tab background (tabs.css:1193-1207).
+ * Nova draws a short bar outside the background, in the strip margin. */
+.tabbrowser-tab[usercontextid] > .tab-stack > .tab-background > .tab-context-line {
+  position: relative !important;
+  inset: auto !important;
+  border: none !important;
+  background: var(--identity-icon-color, var(--identity-color)) !important;
+  height: 2px !important;
+  width: auto !important;
+  border-radius: var(--border-radius-xsmall) !important;
+  margin: 0 calc(var(--tab-border-radius) / 2) !important;
+
+  /* Nova's 1px transparent .tab-background border would inset the stripe 1px,
+   * tucking it under the audio/mute overlay. Pull it out onto the border so it
+   * sits on the painted edge, where classic had it. */
+  #tabbrowser-tabs[orient="horizontal"] & {
+    margin-block-start: -1px !important;
+  }
+  #tabbrowser-tabs[orient="vertical"] & {
+    height: auto !important;
+    width: 2px !important;
+    margin-block: calc(var(--tab-border-radius) / 2 - 1px) !important;
+    margin-inline: 0 -1px !important; /* row-reverse puts the stripe at inline-end */
+  }
+}
+#tabbrowser-tabs[orient="vertical"] .tab-background {
+  flex-direction: row-reverse !important;
+}
+
+/* ---- Audio / mute overlay and collapsed close button ---------------------
+ * Same 16px Nova size (that is what fits), classic flat look: no extra drop
+ * shadow on the overlay; close button uses the selected-tab shadow. */
+.tab-icon-overlay:not([crashed]) {
+  box-shadow: none !important;
+}
+#tabbrowser-tabs[orient="vertical"]:not([expanded]) .tab-close-button {
+  box-shadow: var(--tab-box-shadow-selected) !important;
+}
+
+/* ---- Tab groups --------------------------------------------------------- */
+tab-group {
+  --tab-group-line-color: var(--tab-group-color) !important;
+  &[collapsed] {
+    --tab-group-line-color: light-dark(var(--tab-group-color), var(--tab-group-color-pale)) !important;
+  }
+}
+
+.tab-group-label {
+  color: light-dark(var(--tab-group-color-pale), var(--tab-group-label-text-dark)) !important;
+  background-color: var(--tab-group-color) !important;
+  border-radius: calc(var(--tab-border-radius) - 2px) !important;
+
+  &:hover {
+    background-color: var(--tab-group-color) !important;
+  }
+  &[dragover-groupTarget] {
+    box-shadow: color-mix(in oklab, var(--tab-group-color) 30%, transparent) 0 0 0 var(--tab-group-label-highlight-thickness) !important;
+  }
+  tab-group[collapsed] > .tab-group-label-container & {
+    background-color: var(--tab-group-color-invert) !important;
+    color: light-dark(var(--tab-group-color), var(--tab-group-color-pale)) !important;
+    outline: 1px solid light-dark(var(--tab-group-color), var(--tab-group-color-pale)) !important;
+    outline-offset: -1px !important;
+  }
+  #tabbrowser-tabs[tablist-has-focus] &.tablist-keyboard-focus {
+    outline: var(--focus-outline) !important;
+    outline-offset: var(--focus-outline-offset) !important;
+  }
+}
+
+.tab-group-label-hover-highlight {
+  #tabbrowser-tabs[orient="vertical"] & {
+    border-radius: calc(var(--tab-border-radius) - var(--tab-group-label-highlight-radius)) !important;
+  }
+  tab-group[collapsed]:not([movingtabgroup]) &:hover,
+  tab-group[previewpanelactive] & {
+    background-color: var(--tab-background-color-hover) !important;
+    box-shadow: 0 0 0 var(--tab-group-label-highlight-radius) var(--tab-background-color-hover) !important;
+
+    .tab-group-label {
+      background-color: var(--tab-group-color-invert) !important;
+    }
+  }
+}
+
+/* Overflow counter on a collapsed group with the active tab: plain text, not a pill. */
+.tab-group-overflow-count {
+  color: inherit !important;
+  background-color: transparent !important;
+  border-radius: 0 !important;
+}

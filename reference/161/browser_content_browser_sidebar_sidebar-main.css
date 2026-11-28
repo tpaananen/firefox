@@ -1,0 +1,29 @@
+/* chrome/browser/content/browser/sidebar/sidebar-main.css: 4 nova-gated blocks */
+
+/* ==== NOVA  chrome/browser/content/browser/sidebar/sidebar-main.css:74
+ * context: #sidebar-tools-and-extensions-splitter
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    min-height: 4px;
+  }
+
+/* ==== NOVA  chrome/browser/content/browser/sidebar/sidebar-main.css:125
+ * context: .actions-list >> > moz-button:not(.tools-overflow) >> &:first-of-type
+ * gate:    @media -moz-pref("browser.nova.enabled") and (not -moz-pref("sidebar.verticalTabs")) */
+{
+        --button-outer-padding-block-start: 4px;
+      }
+
+/* ==== NOVA  chrome/browser/content/browser/sidebar/sidebar-main.css:133
+ * context: .actions-list >> > moz-button:not(.tools-overflow) >> &:last-of-type
+ * gate:    @media -moz-pref("browser.nova.enabled") and (not -moz-pref("sidebar.verticalTabs")) */
+{
+        --button-outer-padding-block-end: 4px;
+      }
+
+/* ==== NOVA  chrome/browser/content/browser/sidebar/sidebar-main.css:159
+ * context: .tools-and-extensions[orientation="horizontal"] >> :host([expanded]) &
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+      gap: 12.5px;
+    }

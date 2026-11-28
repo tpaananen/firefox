@@ -1,0 +1,708 @@
+/* chrome/browser/skin/classic/browser/tabbrowser/tabs.css: 54 nova-gated blocks */
+
+/* ==== CLASSIC  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:31
+ * context: :root
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+    --tab-min-height: 36px;
+    --tab-group-label-size: 24px;
+    --tab-box-shadow-selected: var(--box-shadow-level-1);
+    --tab-content-button-size: 24px;
+    --tab-content-button-padding: var(--tab-close-button-padding);
+    &[uidensity="compact"] {
+      --tab-min-height: 29px;
+    }
+    &[uidensity="touch"] {
+      --tab-group-label-size: 27px;
+    }
+  }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:83
+ * context: :root
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    --tab-group-label-padding: 8px;
+
+    &[uidensity="compact"] {
+      --tab-margin-block: 4px;
+
+      @media -moz-pref("sidebar.verticalTabs") {
+        --tab-margin-block: 2px;
+      }
+    }
+  }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:96
+ * context: :root
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    --tab-context-line-thickness: 2px;
+    --tab-context-line-gap: 2px;
+    --tab-context-line-inline-offset: 8px;
+    --tab-context-line-short-length: 16px;
+    --tab-context-line-outer-offset: calc(-1 * (var(--tab-context-line-gap) + var(--tab-context-line-thickness)));
+  }
+
+/* ==== CLASSIC  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:104
+ * context: :root
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+    --tab-group-blue: light-dark(var(--color-blue-70), var(--color-blue-20));
+    --tab-group-blue-invert: light-dark(var(--color-blue-0), var(--color-blue-70));
+    --tab-group-blue-pale: var(--color-blue-0);
+    --tab-group-purple: light-dark(var(--color-purple-70), var(--color-purple-20));
+    --tab-group-purple-invert: light-dark(var(--color-purple-0), var(--color-purple-70));
+    --tab-group-purple-pale: var(--color-purple-0);
+    --tab-group-cyan: light-dark(var(--color-cyan-70), var(--color-cyan-20));
+    --tab-group-cyan-invert: light-dark(var(--color-cyan-0), var(--color-cyan-70));
+    --tab-group-cyan-pale: var(--color-cyan-0);
+    --tab-group-orange: light-dark(var(--color-orange-70), var(--color-orange-20));
+    --tab-group-orange-invert: light-dark(var(--color-orange-0), var(--color-orange-70));
+    --tab-group-orange-pale: var(--color-orange-0);
+    --tab-group-yellow: light-dark(var(--color-yellow-70), var(--color-yellow-20));
+    --tab-group-yellow-invert: light-dark(var(--color-yellow-0), var(--color-yellow-70));
+    --tab-group-yellow-pale: var(--color-yellow-0);
+    --tab-group-pink: light-dark(var(--color-pink-70), var(--color-pink-20));
+    --tab-group-pink-invert: light-dark(var(--color-pink-0), var(--color-pink-70));
+    --tab-group-pink-pale: var(--color-pink-0);
+    --tab-group-green: light-dark(var(--color-green-70), var(--color-green-20));
+    --tab-group-green-invert: light-dark(var(--color-green-0), var(--color-green-70));
+    --tab-group-green-pale: var(--color-green-0);
+    --tab-group-red: light-dark(var(--color-red-70), var(--color-red-20));
+    --tab-group-red-invert: light-dark(var(--color-red-0), var(--color-red-70));
+    --tab-group-red-pale: var(--color-red-0);
+    --tab-group-gray: light-dark(#5e6a77, #99a6b4);
+    --tab-group-gray-invert: light-dark(#f2f9ff, #5e6a77);
+    --tab-group-gray-pale: #f2f9ff;
+  }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:149
+ * context: :root
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    /* 32px tab background + 2 * 9px. */
+    &:not([uidensity="touch"]) {
+      --tab-margin-inline-inner: 9px;
+
+      @media -moz-pref("sidebar.verticalTabs") and (not (-moz-overlay-scrollbars)) {
+        --tab-collapsed-scrollbar-extra: 2px;
+      }
+    }
+
+    /* 28px tab background + 2 * 11px. */
+    &[uidensity="compact"] {
+      --tab-margin-inline-inner: 11px;
+      --tab-collapsed-scrollbar-extra: 0px;
+    }
+  }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:214
+ * context: #tabbrowser-tabs >> &[orient="vertical"]
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+      /* The hover highlight fills a full tab-height row and the tab group
+       * label is inset within it. */
+      --tab-group-label-hover-inset: 2px;
+      --tab-group-label-container-size: var(--tab-min-height);
+      --tab-group-label-size: calc(var(--tab-group-label-container-size) - 2 * var(--tab-group-label-hover-inset));
+    }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:671
+ * context: .tab-icon-overlay
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    top: 7px;
+    &:not([crashed]) {
+      box-shadow: var(--box-shadow-level-1);
+    }
+  }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:746
+ * context: .tab-icon-overlay >> #tabbrowser-tabs[orient="vertical"]:not([expanded]) &:not([crashed]), &[pinned]:not([crashed]) >> &:is([soundplaying], [muted], [activemedia-blocked]) >> &:hover
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+          border-color: var(--button-border-color-hover);
+        }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:759
+ * context: .tab-icon-overlay >> #tabbrowser-tabs[orient="vertical"]:not([expanded]) &:not([crashed]), &[pinned]:not([crashed]) >> &:is([soundplaying], [muted], [activemedia-blocked]) >> &:hover:active
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+          border-color: var(--button-border-color-active);
+        }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:842
+ * context: .tab-icon-overlay >> @media -moz-pref("sidebar.visibility", "expand-on-hover") >> #tabbrowser-tabs[orient="vertical"] &:not([crashed]) >> &:is([soundplaying], [muted], [activemedia-blocked]) >> &:hover
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+            border-color: var(--button-border-color-hover);
+          }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:856
+ * context: .tab-icon-overlay >> @media -moz-pref("sidebar.visibility", "expand-on-hover") >> #tabbrowser-tabs[orient="vertical"] &:not([crashed]) >> &:is([soundplaying], [muted], [activemedia-blocked]) >> &:hover:active
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+            border-color: var(--button-border-color-active);
+          }
+
+/* ==== CLASSIC  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:947
+ * context: .tab-audio-button
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+    --button-border-radius: var(--border-radius-small);
+  }
+
+/* ==== CLASSIC  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:1044
+ * context: @media not (forced-colors) >> #tabbrowser-tabs[orient="horizontal"]
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+      .tabbrowser-tab:not([labelendaligned], [tab-note], :hover) > .tab-stack > .tab-content > .tab-close-button {
+        padding-inline-start: 0;
+        width: 18px;
+      }
+    }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:1080
+ * context: .tab-background
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    border: 1px solid transparent;
+    background-clip: border-box;
+
+    /* The below lines are required for dark, light, and
+      system themes to achieve the gradient border appearance */
+    @media not ((prefers-contrast) or (-moz-native-theme)) {
+      :root[theme-in-app] &:is([selected]:not([multiselected])) {
+        background:
+          var(--tab-border-color-accent) border-box border-area,
+          var(--tab-background-color-selected) padding-box;
+      }
+    }
+  }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:1165
+ * context: .tab-background >> #tabbrowser-tabs[movingtab-group] & >> &[dragover-groupTarget]
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+        background-color: var(--dragover-tab-group-color-invert);
+        color: currentColor;
+        outline-color: var(--dragover-tab-group-color);
+        outline-width: 2px;
+      }
+
+/* ==== CLASSIC  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:1174
+ * context: .tab-background >> #tabbrowser-tabs[movingtab-group] & >> &:is([selected], [multiselected])
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+        outline-color: var(--dragover-tab-group-color);
+        outline-width: 2px;
+        outline-offset: -2px;
+      }
+
+/* ==== CLASSIC  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:1193
+ * context: (top level)
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+  .tabbrowser-tab[usercontextid] > .tab-stack > .tab-background > .tab-context-line {
+    background-color: var(--identity-icon-color);
+    height: 2px;
+    border-radius: var(--border-radius-xsmall);
+    margin: 0 calc(var(--tab-border-radius) / 2);
+    position: relative;
+
+    #tabbrowser-tabs[orient="vertical"] & {
+      height: auto;
+      width: 2px;
+      margin: calc(var(--tab-border-radius) / 2) 0;
+    }
+  }
+}
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:1209
+ * context: (top level)
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+  .tabbrowser-tab[usercontextid] {
+    .tab-context-line {
+      position: absolute;
+      margin: 0;
+      background: var(--identity-color) border-box border-box;
+    }
+
+    /* border-block guarantees it's snapped to device pixels */
+    #tabbrowser-tabs[orient="horizontal"] & .tab-context-line,
+    &[pinned] .tab-context-line {
+      height: 0;
+      border-block: calc(var(--tab-context-line-thickness) / 2) solid transparent;
+      border-radius: var(--tab-context-line-thickness) var(--tab-context-line-thickness) 0 0;
+    }
+
+    #tabbrowser-tabs[orient="horizontal"] &:not([pinned]) .tab-context-line {
+      inset-block-start: calc(var(--tab-margin-block) + var(--tab-context-line-outer-offset));
+      inset-inline: var(--tab-context-line-inline-offset);
+    }
+
+    #tabbrowser-tabs[orient="horizontal"] tab-split-view-wrapper &:not([pinned]) .tab-context-line {
+      inset-block-start: calc(var(--tab-margin-block) + var(--tab-context-line-outer-offset) - var(--split-view-tab-strip-inset));
+      inset-inline: calc(var(--split-view-tab-padding-inline) + var(--tab-context-line-inline-offset));
+    }
+
+    #tabbrowser-tabs[orient="vertical"] &:not([pinned]) .tab-context-line {
+      inset-block: 0;
+      inset-inline-end: calc(var(--tab-margin-inline-inner) + var(--tab-context-line-outer-offset));
+      width: 0;
+      height: var(--tab-context-line-short-length);
+      margin-block: auto;
+      border-block: none;
+      border-inline: calc(var(--tab-context-line-thickness) / 2) solid transparent;
+      border-radius: 0;
+      border-start-end-radius: var(--tab-context-line-thickness);
+      border-end-end-radius: var(--tab-context-line-thickness);
+    }
+
+    #tabbrowser-tabs[orient="vertical"]:not([expanded]) &:not([pinned], tab-split-view-wrapper *) .tab-context-line {
+      inset-inline: calc(var(--tab-margin-inline-inner) + var(--tab-collapsed-background-width) + var(--tab-context-line-gap)) auto;
+    }
+
+    #tabbrowser-tabs[orient="vertical"] tab-split-view-wrapper & {
+      overflow-clip-margin: calc(var(--split-view-wrapper-padding) - var(--tab-context-line-outer-offset));
+    }
+
+    #tabbrowser-tabs[orient="vertical"] tab-split-view-wrapper &:not([pinned]) .tab-context-line {
+      inset-inline: auto var(--tab-context-line-outer-offset);
+    }
+
+    @container vertical-tabs-container (min-width: 211px) {
+      :root:not([sidebar-expand-on-hover]) #tabbrowser-tabs[orient="vertical"][expanded] tab-split-view-wrapper & .tab-context-line {
+        inset-block: calc(-1 * (var(--tab-context-line-thickness) + var(--split-view-wrapper-padding))) auto;
+        inset-inline: 0;
+        width: var(--tab-context-line-short-length);
+        height: 0;
+        margin-block: 0;
+        margin-inline: auto;
+        border-block: calc(var(--tab-context-line-thickness) / 2) solid transparent;
+        border-inline: none;
+        border-radius: var(--tab-context-line-thickness) var(--tab-context-line-thickness) 0 0;
+      }
+    }
+
+    &[pinned] .tab-context-line {
+      inset-block-start: calc(var(--tab-margin-block) + var(--tab-context-line-outer-offset));
+      inset-inline: 0;
+      width: var(--tab-context-line-short-length);
+      margin-inline: auto;
+    }
+
+    @media not (forced-colors) {
+      --tab-border-color-selected: var(--identity-color);
+      --tab-border-color-selected-leading: var(--identity-color);
+      --tab-border-color-selected-trailing: var(--identity-color);
+      --tab-border-color-accent: linear-gradient(96deg, var(--tab-border-color-selected-leading) 20.68%, var(--tab-border-color-selected-trailing) 79.34%);
+
+      > .tab-stack > .tab-background[multiselected] {
+        outline-color: var(--identity-color);
+      }
+    }
+  }
+
+  #tabbrowser-tabs[orient="vertical"] tab-split-view-wrapper[hascontainertab] {
+    padding-inline-end: calc(var(--split-view-wrapper-padding) - var(--tab-context-line-outer-offset));
+
+    @container vertical-tabs-container (min-width: 211px) {
+      :root:not([sidebar-expand-on-hover]) #tabbrowser-tabs[expanded] & {
+        padding-inline-end: var(--split-view-wrapper-padding);
+      }
+    }
+  }
+
+  :root[uidensity="compact"] #pinned-tabs-container[orient="vertical"][hascontainertab] {
+    --tab-padding-block-start: calc(-1 * (var(--tab-margin-block) + var(--tab-context-line-outer-offset)));
+    --tab-height-with-margin-padding: calc(var(--tab-padding-block-start) + var(--tab-padding-block-end) + var(--tab-min-height) + 2 * var(--tab-margin-block));
+  }
+}
+
+/* ==== CLASSIC  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:1510
+ * context: #tabbrowser-tabs[orient="horizontal"] tab-split-view-wrapper >> .tab-group-line
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+      inset-inline-start: calc(var(--space-small) * -2 + var(--split-view-tab-padding-inline));
+    }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:1513
+ * context: #tabbrowser-tabs[orient="horizontal"] tab-split-view-wrapper >> .tab-group-line
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+      inset-inline-end: calc(-1 * var(--tab-margin-overflow-clip));
+    }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:1520
+ * context: #tabbrowser-tabs[orient="horizontal"] tab-split-view-wrapper >> &[last-tab-or-split-view] .tabbrowser-tab:last-child .tab-group-line
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+      inset-inline-end: calc(var(--split-view-tab-padding-inline) - var(--tab-margin-overflow-clip));
+    }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:1634
+ * context: #tabbrowser-tabs tab-split-view-wrapper >> #tabbrowser-tabs[movingtab-group] &[dragover-groupTarget]
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+      background-color: var(--dragover-tab-group-color-invert);
+      color: currentColor;
+      outline-color: var(--dragover-tab-group-color);
+      outline-width: 2px;
+    }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:1797
+ * context: #tabbrowser-tabs[orient="vertical"][expanded] tab-split-view-wrapper >> @container vertical-tabs-container (max-width: 210px)
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+      border-radius: var(--border-radius-large);
+    }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:1818
+ * context: :root[sidebar-expand-on-hover] #tabbrowser-tabs[orient="vertical"][expanded] tab-split-view-wrapper
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    border-radius: var(--border-radius-large);
+  }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:2001
+ * context: .tab-group-line >> #tabbrowser-tabs[orient="horizontal"] & >> tab-group:not([collapsed]) > .tabbrowser-tab:last-of-type > .tab-stack > .tab-background > &, tab-group[collapsed]:not([hasmultipletabs]) &
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+        inset-inline-end: calc(-1 * var(--tab-margin-overflow-clip));
+      }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:2053
+ * context: tab-group
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    --tab-group-line-color: var(--tab-group-background-color);
+  }
+
+/* ==== CLASSIC  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:2074
+ * context: tab-group >> &[collapsed]
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+      --tab-group-line-color: light-dark(var(--tab-group-color), var(--tab-group-color-pale));
+    }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:2148
+ * context: .tab-group-label-container >> #tabbrowser-tabs[orient="vertical"] &
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+      margin-block-start: calc(var(--tab-margin-block) + var(--tab-padding-block-start));
+
+      tab-group[collapsed]:not([hasactivetab]) > & {
+        margin-block-end: calc(var(--tab-margin-block) + var(--tab-padding-block-end));
+      }
+    }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:2190
+ * context: .tab-group-overflow-count-container >> #tabbrowser-tabs[orient="horizontal"] &
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+      padding-inline-start: var(--space-xsmall);
+    }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:2238
+ * context: .tab-group-overflow-count
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    text-align: center;
+    color: var(--tab-group-background-color);
+    padding: var(--space-xsmall);
+    background-color: color-mix(in srgb, var(--tab-group-background-color) 10%, transparent);
+    height: var(--tab-group-counter-size);
+    min-width: var(--tab-group-counter-size);
+    border-radius: var(--border-radius-circle);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    line-height: calc(var(--tab-group-counter-size) - 2 * var(--space-xsmall));
+  }
+
+/* ==== CLASSIC  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:2258
+ * context: .tab-group-label-hover-highlight >> tab-group[collapsed] &
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+      border-radius: calc(var(--tab-border-radius) - var(--tab-group-label-highlight-radius));
+
+      #tabbrowser-tabs[orient="horizontal"] & {
+        padding-block: 4px;
+      }
+    }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:2274
+ * context: .tab-group-label-hover-highlight
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    #tabbrowser-tabs[orient="vertical"] & {
+      block-size: var(--tab-group-label-container-size);
+      padding-inline: var(--tab-group-label-hover-inset);
+      border-radius: calc(var(--tab-group-label-container-size) / 2);
+      border-end-start-radius: calc(var(--tab-group-label-size) / 8 + var(--tab-group-label-hover-inset));
+    }
+  }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:2293
+ * context: .tab-group-label-hover-highlight >> #tabbrowser-tabs[orient="vertical"]:not([expanded]) &
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+      margin-inline: var(--tab-margin-inline-inner);
+    }
+
+/* ==== CLASSIC  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:2300
+ * context: .tab-group-label-hover-highlight >> tab-group[collapsed]:not([movingtabgroup]) &:hover, tab-group[previewpanelactive] &
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+      background-color: var(--tab-background-color-hover);
+      box-shadow: 0 0 0 var(--tab-group-label-highlight-radius) var(--tab-background-color-hover);
+    }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:2305
+ * context: .tab-group-label-hover-highlight >> tab-group[collapsed]:not([movingtabgroup]) &:hover, tab-group[previewpanelactive] &
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+      #tabbrowser-tabs[orient="vertical"][expanded] & {
+        background-color: var(--tab-background-color-hover);
+      }
+
+      .tab-group-label {
+        background-color: var(--tab-group-background-color-hover);
+      }
+    }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:2339
+ * context: .tab-group-label
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    line-height: var(--tab-group-label-size);
+    min-width: var(--tab-group-label-size);
+    color: var(--tab-group-text-color);
+    background-color: var(--tab-group-background-color);
+    border-radius: calc(var(--tab-group-label-size) / 2);
+    border-end-start-radius: calc(var(--tab-group-label-size) / 8);
+
+    &:hover {
+      background-color: var(--tab-group-background-color-hover);
+    }
+  }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:2359
+ * context: .tab-group-label >> &[dragover-groupTarget]
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+      box-shadow: none;
+    }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:2369
+ * context: .tab-group-label >> tab-group[collapsed] > .tab-group-label-container &
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+      color: var(--tab-group-text-color);
+      background-color: var(--tab-group-background-color);
+      outline: none;
+
+      &[dragover-groupTarget] {
+        box-shadow: none;
+        color: var(--tab-group-text-color-invert);
+        background-color: var(--tab-group-color-invert);
+        outline: 2px solid var(--tab-group-background-color);
+      }
+    }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:2418
+ * context: .tab-group-editor-panel
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    --panel-padding: var(--space-large) var(--space-small) 0;
+    --input-background-color: var(--background-color-box);
+    --panel-separator-padding: 0;
+    --panel-menuitem-padding-block: var(--space-xsmall);
+    --panel-width: 24em;
+
+    > .panel-header {
+      justify-content: start;
+      text-align: start;
+      min-height: 0;
+      padding-block: var(--space-xsmall) var(--space-medium);
+    }
+
+    /* Clip the header in the edit modal for a11y. */
+    &:not(.tab-group-editor-mode-create) > .panel-header {
+      position: absolute;
+      overflow: hidden;
+      clip-path: inset(50%);
+      width: 0;
+      height: 0;
+      min-height: 0;
+      pointer-events: none;
+    }
+
+    /* Hide all toolbarseparators except the tab group suggestions one.
+     * Remove this rule and the toolbarseparators post-Nova (Bug 2056954). */
+    toolbarseparator:not(#tab-group-suggestions-separator) {
+      display: none;
+    }
+
+    /* Clip the name label in the edit modal for a11y. */
+    &:not(.tab-group-editor-mode-create) > .tab-group-editor-name > label {
+      position: absolute;
+      overflow: hidden;
+      clip-path: inset(50%);
+      width: 0;
+      height: 0;
+      pointer-events: none;
+    }
+
+    .panel-footer {
+      margin-block-start: var(--space-small);
+      margin-inline: var(--panel-menuitem-margin-inline);
+    }
+  }
+
+/* ==== CLASSIC  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:2479
+ * context: .tab-group-editor-panel >> .tab-group-editor-name
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+      padding-top: var(--panel-menuitem-padding-block);
+    }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:2499
+ * context: .tab-group-editor-panel >> .tab-group-editor-swatches
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+      padding-block: 0 var(--space-large);
+    }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:2523
+ * context: .tab-group-editor-panel >> .tab-group-editor-swatch
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+      width: 20px;
+      height: 20px;
+      background-color: var(--tabgroup-swatch-color);
+      border-radius: var(--border-radius-circle);
+    }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:2961
+ * context: #vertical-pinned-tabs-splitter
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    min-height: 4px;
+  }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:3004
+ * context: #tabbrowser-tabs[orient="vertical"]
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    --tab-close-button-overhang: calc(2px + var(--border-width));
+
+    :root[uidensity="compact"] & {
+      --tab-padding-block-start: 0px;
+      --tab-padding-block-end: 0px;
+    }
+  }
+
+/* ==== CLASSIC  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:3062
+ * context: #tabbrowser-tabs[orient="vertical"] >> .tab-background
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+      /* Needed to flip the direction of the tab-context-line. */
+      flex-direction: row-reverse;
+    }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:3127
+ * context: #tabbrowser-tabs[orient="vertical"] >> &:not([expanded]) >> .tab-close-button
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+        width: var(--icon-size);
+        height: var(--icon-size);
+        padding: 2px;
+        box-shadow: var(--box-shadow-level-1);
+      }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:3236
+ * context: #TabsToolbar #firefox-view-button[open] > .toolbarbutton-icon
+ * gate:    @media -moz-pref("browser.nova.enabled") and (not ((prefers-contrast) or (-moz-native-theme))) */
+{
+    :root[theme-in-app] & {
+      border: 1px solid transparent;
+      background:
+        var(--tab-border-color-accent) border-box border-area,
+        var(--tab-background-color-selected) padding-box;
+    }
+  }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:3386
+ * context: .all-tabs-item >> > toolbarbutton >> &.all-tabs-container-indicator
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+        /* Reserve room so the cropped label ends before the indicator. */
+        padding-inline-end: calc(24px + var(--space-small));
+
+        &::before {
+          inset: 50% var(--space-xsmall) auto auto;
+          transform: translateY(-50%);
+          box-sizing: content-box;
+          width: 16px;
+          height: 16px;
+          padding: var(--space-xsmall);
+          background-color: transparent;
+          background-image: var(--identity-icon);
+          background-origin: content-box;
+          background-repeat: no-repeat;
+          background-position: center;
+          background-size: 16px;
+          -moz-context-properties: fill;
+          fill: var(--identity-color);
+        }
+      }
+
+/* ==== CLASSIC  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:3439
+ * context: .all-tabs-close-button
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+    list-style-image: url(resource://content-accessible/close-12.svg);
+
+    > .toolbarbutton-icon {
+      margin-inline: 2px !important; /* override panelUI-shared.css */
+    }
+  }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:3514
+ * context: .tab-group-icon.tab-group-icon
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    --menuitem-icon-fill: var(--tab-group-background-color);
+    stroke: var(--tab-group-background-color);
+  }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:3526
+ * context: .tab-group-icon.tab-group-icon >> &.tab-group-icon-collapsed
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+      --menuitem-icon-fill: var(--tab-group-background-color);
+      stroke: var(--tab-group-background-color);
+    }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:3535
+ * context: .tab-group-icon.tab-group-icon >> &.tab-group-icon-closed
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+      stroke: var(--tab-group-background-color);
+    }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:3585
+ * context: #tab-group-suggestion-button
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    padding-block-start: var(--space-medium);
+  }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tabs.css:3622
+ * context: #tab-group-suggestions-container, #tab-group-suggestions-optin-container
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    margin-block-start: var(--space-medium);
+  }

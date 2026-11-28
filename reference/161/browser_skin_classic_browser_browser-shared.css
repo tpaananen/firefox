@@ -1,0 +1,148 @@
+/* chrome/browser/skin/classic/browser/browser-shared.css: 11 nova-gated blocks */
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/browser-shared.css:132
+ * context: :root
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    --toolbox-background-image: var(--toolbox-background-gradient);
+  }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/browser-shared.css:307
+ * context: (top level)
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+  :root[ai-window] {
+    --browser-area-z-index-tabbox: 0;
+    --browser-area-z-index-toolbox: 1;
+
+    #sidebar-container {
+      z-index: var(--browser-area-z-index-sidebar);
+    }
+  }
+}
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/browser-shared.css:868
+ * context: #notifications-toolbar
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    --info-bar-margin: 0;
+  }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/browser-shared.css:993
+ * context: .private-browsing-indicator-with-label
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    display: none;
+  }
+
+/* ==== CLASSIC  chrome/browser/skin/classic/browser/browser-shared.css:1022
+ * context: .private-browsing-indicator-button
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+    display: none;
+  }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/browser-shared.css:1456
+ * context: (top level)
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+  .reusable-relay-masks {
+    gap: var(--space-small);
+
+    > button {
+      padding: var(--space-xsmall) var(--space-medium);
+      margin: 0;
+      align-items: center;
+      min-height: var(--size-item-large);
+      border-radius: var(--border-radius-circle);
+      border: 1px solid var(--border-color-deemphasized);
+      background-color: transparent;
+
+      &:hover {
+        background-color: var(--button-background-color-hover);
+        border-color: var(--border-color-selected);
+      }
+    }
+  }
+}
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/browser-shared.css:1604
+ * context: #ai-window-toggle
+ * gate:    @media -moz-pref("browser.nova.enabled") and (not (forced-colors)) */
+{
+    &[cui-areatype="toolbar"]:not([overflowedItem]) {
+      > .toolbarbutton-badge-stack {
+        padding: var(--toolbarbutton-padding-inner-touch-narrow);
+      }
+
+      &:not(:hover, [open="true"]) > .toolbarbutton-badge-stack::before {
+        display: block;
+        position: absolute;
+        content: "";
+        /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+        inset: calc((100% - 26px) / 2); /* 26px is the expected width of this pseudo element */
+        /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+        border: var(--border-width) solid var(--toolbarbutton-background-color-hover);
+        border-radius: var(--border-radius-circle);
+      }
+    }
+  }
+
+/* ==== CLASSIC  chrome/browser/skin/classic/browser/browser-shared.css:1623
+ * context: #ai-window-toggle
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+    &[cui-areatype="toolbar"]:not([overflowedItem]) > .toolbarbutton-badge-stack {
+      /* The design system does not have any inset box-shadow tokens. */
+      /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+      box-shadow: 0 0 16px 4px var(--box-shadow-color-darker-layer-1) inset;
+
+      :root[ai-window] & {
+        /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+        box-shadow: 0 0 16px 4px var(--smartwindow-toggle-shadow-color) inset;
+      }
+    }
+  }
+
+/* ==== CLASSIC  chrome/browser/skin/classic/browser/browser-shared.css:1676
+ * context: #ai-window-switch-classic, #ai-window-switch-ai
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+    .ai-window-switch-description {
+      display: none;
+    }
+  }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/browser-shared.css:1682
+ * context: #ai-window-switch-classic, #ai-window-switch-ai
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    /* TODO: replace with token when available - Bug 2033070 */
+    /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+    border-radius: 12px;
+
+    .toolbarbutton-icon {
+      width: var(--icon-size-large);
+      height: var(--icon-size-large);
+    }
+
+    .toolbarbutton-text {
+      padding-inline-start: var(--space-small);
+      text-align: start;
+    }
+
+    .ai-window-switch-description {
+      color: var(--text-color-deemphasized);
+      font-size: var(--font-size-small);
+    }
+  }
+
+/* ==== CLASSIC  chrome/browser/skin/classic/browser/browser-shared.css:1719
+ * context: #ai-window-switch-ai
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+    > .toolbarbutton-icon {
+      /* Smart Window icon has additional 0.125rem padding per side, to be slightly smaller than Classic Window icon when used in Switcher */
+      padding: var(--space-xxsmall);
+    }
+  }

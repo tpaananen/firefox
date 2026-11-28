@@ -1,0 +1,60 @@
+/* Classic toolbox, toolbar buttons and urlbar.
+ * Radii and colours mostly come from tokens.css (--toolbarbutton-border-radius
+ * follows --button-border-radius, which tokens.css restores to 8px, etc.). */
+
+/* ---- Toolbox: flat colour, no Nova gradient (browser-shared.css:132) ----- */
+:root {
+  --toolbox-background-image: none !important;
+}
+/* Non-theme separator colour: classic is the plain browser-colors.css:9 default,
+ * Nova (browser-colors.css:31) tints it violet. */
+:root:is([theme-in-app], :not([lwtheme])):not([style*="--chrome-content-separator-color:"]) {
+  @media not ((forced-colors) or (-moz-native-theme)) {
+    --chrome-content-separator-color: var(--card-border-color) !important;
+  }
+}
+
+/* AMO themes: classic forces blue/cyan link and focus colours
+ * (browser-colors.css:45, toolbar.css:29). */
+:root[lwtheme]:not([theme-in-app]) {
+  --link-color: light-dark(var(--color-blue-60), var(--color-cyan-30)) !important;
+  --link-color-hover: light-dark(var(--color-blue-70), var(--color-cyan-20)) !important;
+  --link-color-active: light-dark(var(--color-blue-80), var(--color-cyan-10)) !important;
+  @media not (prefers-contrast) {
+    --focus-outline-color: light-dark(#0061e0, #00ddff) !important;
+  }
+}
+:root[lwtheme]:not([style*="--toolbarbutton-icon-fill-attention:"]) {
+  --toolbarbutton-icon-fill-attention: light-dark(var(--color-blue-60), var(--color-cyan-30)) !important;
+  --toolbarbutton-icon-fill-attention-text-light: var(--color-gray-20) !important;
+  --toolbarbutton-icon-fill-attention-text-dark: var(--color-gray-90) !important;
+  --toolbarbutton-icon-fill-attention-text: light-dark(
+    var(--toolbarbutton-icon-fill-attention-text-light),
+    var(--toolbarbutton-icon-fill-attention-text-dark)
+  ) !important;
+}
+
+/* ---- Private browsing: classic shows the labelled indicator --------------
+ * (browser-shared.css:993 / 1022) */
+.private-browsing-indicator-with-label {
+  display: revert !important;
+}
+.private-browsing-indicator-button {
+  display: none !important;
+}
+
+/* ---- Urlbar / search bar, closed and focused states (urlbar.css:98-165) --
+ * The open-dropdown geometry stays on Nova's joint-background layout. */
+.urlbar,
+#searchbar {
+  --chrome-box-shadow: rgba(0, 0, 0, 0.13) !important;
+  --urlbar-background-border: var(--urlbar-input-container-border-width) solid var(--toolbar-field-border-color) !important;
+  --urlbar-background-border-focused: var(--urlbar-background-border) !important;
+  --urlbar-background-outline-focused: var(--focus-outline-width) solid var(--toolbar-field-border-color-focus) !important;
+  --urlbar-input-container-border: var(--urlbar-input-container-border-width) solid transparent !important;
+  --urlbar-background-box-shadow-open: 0 2px 14px var(--chrome-box-shadow) !important;
+}
+:root,
+.urlbar {
+  --urlbar-inner-border-radius: calc(var(--urlbar-border-radius) - 1px) !important;
+}

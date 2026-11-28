@@ -1,0 +1,14 @@
+/* chrome/toolkit/skin/classic/global/design-system/toolbar.css: 1 nova-gated blocks */
+
+/* ==== CLASSIC  chrome/toolkit/skin/classic/global/design-system/toolbar.css:29
+ * context: :root >> &[lwtheme]
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+      --toolbarbutton-icon-fill-attention: light-dark(var(--color-blue-60), var(--color-cyan-30));
+      --toolbarbutton-icon-fill-attention-text-light: var(--color-gray-20);
+      --toolbarbutton-icon-fill-attention-text-dark: var(--color-gray-90);
+      --toolbarbutton-icon-fill-attention-text: light-dark(
+        var(--toolbarbutton-icon-fill-attention-text-light),
+        var(--toolbarbutton-icon-fill-attention-text-dark)
+      );
+    }

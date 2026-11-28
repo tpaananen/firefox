@@ -1,0 +1,8 @@
+/* Classic (2026) Firefox look on top of forced Nova.
+ * Keeps Nova's layout (the collapsed vertical tab strip only fits at Nova sizes)
+ * and restores classic colours, radii, borders and shadows on always-visible chrome.
+ * Needs about:config toolkit.legacyUserProfileCustomizations.stylesheets = true. */
+@import url("classic/tokens.css");
+@import url("classic/vertical-tabs.css");
+@import url("classic/sidebar.css");
+@import url("classic/toolbars.css");

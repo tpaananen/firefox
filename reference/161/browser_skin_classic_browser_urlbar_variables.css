@@ -1,0 +1,18 @@
+/* chrome/browser/skin/classic/browser/urlbar/variables.css: 2 nova-gated blocks */
+
+/* ==== CLASSIC  chrome/browser/skin/classic/browser/urlbar/variables.css:16
+ * context: :root
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+    /* This should be used for icons and chiclets inside the input field, as
+       well as result rows. It makes the gap around them more uniform when they
+       are close to the field edges. */
+    --urlbar-inner-border-radius: calc(var(--urlbar-border-radius) - 1px);
+  }
+
+/* ==== CLASSIC  chrome/browser/skin/classic/browser/urlbar/variables.css:32
+ * context: :root >> &[uidensity="compact"]
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+      --urlbar-height: max(26px, 1.4em);
+    }
