@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Install this repo's styles into a Firefox profile.
 #   ./install.sh [--parts core|extended|all] [--all-profiles | /path/to/profile]
+#   ./install.sh --uninstall [--all-profiles | /path/to/profile]   (or ./uninstall.sh)
 #     core      tabs, sidebar frame, toolbars, closed urlbar (the original set)
 #     extended  popups/panels, findbar, infobars, in-content pages
 #     all       both (default)
@@ -8,20 +9,24 @@
 # edits stay live; userChrome.css/userContent.css are generated import lists.
 # Re-run with other --parts to switch. Without a path, uses the default profile;
 # --all-profiles installs into every profile listed in profiles.ini instead.
+# Also sets toolkit.legacyUserProfileCustomizations.stylesheets in user.js if needed.
 # Works on Linux, macOS and Windows (Git Bash; not WSL, whose links Windows can't read).
 # macOS: your terminal app needs Full Disk Access (System Settings > Privacy &
 # Security > Full Disk Access) to read Firefox's profile under ~/Library.
 set -euo pipefail
-here=$(cd "$(dirname "$0")" && pwd)
+# -P: symlinks resolved, so it compares equal to readlink -f results below.
+here=$(cd "$(dirname "$0")" && pwd -P)
 
 parts=all
 all_profiles=
+action=install_into
 while [ $# -gt 0 ]; do
   case $1 in
     --parts) parts=${2:-}; shift 2 || { echo "--parts needs a value" >&2; exit 1; } ;;
     --parts=*) parts=${1#*=}; shift ;;
     --all-profiles) all_profiles=1; shift ;;
-    -h|--help) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --uninstall) action=uninstall_from; shift ;;
+    -h|--help) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     -*) echo "unknown option: $1" >&2; exit 1 ;;
     *) break ;;
   esac
@@ -30,6 +35,8 @@ case $parts in core|extended|all) ;; *) echo "--parts must be core, extended or 
 [ -z "$all_profiles" ] || [ $# -eq 0 ] || { echo "--all-profiles takes no profile path" >&2; exit 1; }
 
 case $(uname -s) in MINGW*|MSYS*|CYGWIN*) windows=1 ;; *) windows= ;; esac
+# Switch prefix for cmd.exe: MSYS mangles /c, /J into paths, so it needs //c there.
+case $(uname -s) in MINGW*|MSYS*) sw=// ;; *) sw=/ ;; esac
 
 # Windows (Git Bash/MSYS2/Cygwin) paths like C:\Users\... -> /c/Users/...
 to_unix() {
@@ -40,6 +47,13 @@ to_unix() {
 bases=("$HOME/.config/mozilla/firefox" "$HOME/.mozilla/firefox"
        "$HOME/Library/Application Support/Firefox")
 [ -n "${APPDATA:-}" ] && bases+=("$(to_unix "$APPDATA")/Mozilla/Firefox")
+# Microsoft Store Firefox (a packaged app: its roaming data sits under LocalCache).
+# Last, so a normal install's profiles win, as in install.ps1.
+if [ -n "${LOCALAPPDATA:-}" ]; then
+  for store in "$(to_unix "$LOCALAPPDATA")"/Packages/Mozilla.Firefox_*/LocalCache/Roaming/Mozilla/Firefox; do
+    [ -d "$store" ] && bases+=("$store")
+  done
+fi
 
 # A profiles.ini path (relative to base, absolute, or C:\...) as a unix path.
 resolve_rel() {
@@ -110,9 +124,8 @@ find_profile() {
 link_dir() {
   [ -n "$windows" ] || { ln -s "$1" "$2"; return; }
   MSYS=winsymlinks:nativestrict CYGWIN=winsymlinks:nativestrict ln -s "$1" "$2" 2>/dev/null && return
-  local sw=/; case $(uname -s) in MINGW*|MSYS*) sw=// ;; esac  # stop MSYS mangling /c, /J
   cmd "${sw}c" mklink "${sw}J" "$(cygpath -w "$2")" "$(cygpath -w "$1")" >/dev/null 2>&1 && return
-  echo "WARNING: could not symlink; copied instead. Re-run install.sh after every edit." >&2
+  echo "WARNING: could not symlink; copied instead. Re-run the installer (install.sh, or the curl line you installed with) after every edit." >&2
   cp -R "$1" "$2"
 }
 
@@ -122,8 +135,20 @@ mac_note() {
   cat >&2 <<'NOTE'
 macOS may be blocking access: give your terminal app (Terminal, iTerm, VS Code, ...)
 Full Disk Access in System Settings > Privacy & Security > Full Disk Access,
-then quit and reopen the terminal and run install.sh again.
+then quit and reopen the terminal and run the installer again
+(install.sh, or the curl line you installed with).
 NOTE
+}
+
+# Whether the stylesheets pref ends up true: the last uncommented user.js line for it
+# wins (user.js is applied after prefs.js); without one, prefs.js decides.
+stylesheets_enabled() {
+  local re='^[[:space:]]*user_pref\("toolkit\.legacyUserProfileCustomizations\.stylesheets",[[:space:]]*(true|false)\)'
+  local on='stylesheets",[[:space:]]*true'
+  local last
+  last=$(grep -Es "$re" "$1/user.js" | tail -n 1 || true)
+  [ -n "$last" ] || last=$(grep -Es "$re" "$1/prefs.js" | tail -n 1 || true)
+  printf '%s\n' "$last" | grep -Eq "$on"
 }
 
 # Install the chosen parts into one profile directory.
@@ -173,8 +198,58 @@ install_into() {
   fi
   echo "wrote $target/userChrome.css$([ "$parts" = core ] || echo ' and userContent.css') (parts: $parts)"
 
-  if ! grep -qs 'toolkit.legacyUserProfileCustomizations.stylesheets", true' "$profile/prefs.js"; then
-    echo 'NOTE: set toolkit.legacyUserProfileCustomizations.stylesheets = true in about:config'
+  # Firefox ignores userChrome.css without this pref. user.js is read at every start,
+  # so this works even while Firefox is running.
+  if ! stylesheets_enabled "$profile"; then
+    # Don't glue onto a last line that has no newline.
+    [ -s "$profile/user.js" ] && [ -n "$(tail -c 1 "$profile/user.js")" ] && echo >> "$profile/user.js"
+    echo 'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);' >> "$profile/user.js"
+    echo "enabled toolkit.legacyUserProfileCustomizations.stylesheets in $profile/user.js"
+  fi
+}
+
+# A link (symlink or Windows junction) resolves somewhere other than its own path.
+is_link() {
+  [ -L "$1" ] || [ "$(readlink -f "$1")" != "$(readlink -f "$(dirname "$1")")/$(basename "$1")" ]
+}
+
+# The newest existing path among the arguments (backup names sort by date), or nothing.
+newest() { ls -d "$@" 2>/dev/null | sort | tail -n 1 || true; }
+
+# Undo install_into: remove what it generated and put back what it backed up.
+uninstall_from() {
+  local profile=$1 target=$1/chrome backup
+  if [ -L "$target" ] && [ "$(readlink -f "$target")" = "$here/chrome" ]; then
+    rm "$target"
+    echo "removed old whole-directory link $target"
+  elif ! grep -qs 'GENERATED by install.sh' "$target/userChrome.css"; then
+    echo "nothing installed by install.sh in $profile"
+    return 0
+  else
+    # Remove only the link: never rm -r through it (that would empty its target).
+    # On Windows, cmd's rmdir (no /s) removes a junction or symlink, never contents.
+    if [ -n "$windows" ] && cmd "${sw}c" rmdir "$(cygpath -w "$target/classic")" 2>/dev/null; then :
+    elif is_link "$target/classic"; then rm "$target/classic"
+    else rm -rf "$target/classic"  # a real copy, from a failed symlink
+    fi
+    rm -f "$target/userChrome.css"
+    grep -qs 'GENERATED by install.sh' "$target/userContent.css" && rm -f "$target/userContent.css"
+    echo "removed classic/, userChrome.css and userContent.css from $target"
+    backup=$(newest "$target"/userContent.css.backup-*)
+    if [ -n "$backup" ] && [ ! -e "$target/userContent.css" ]; then
+      mv "$backup" "$target/userContent.css"
+      echo "restored your userContent.css from $backup"
+    fi
+    rmdir "$target" 2>/dev/null || true  # only if nothing else is in it
+  fi
+  backup=$(newest "$target".backup-*)
+  if [ -n "$backup" ]; then
+    if [ -e "$target" ]; then
+      echo "kept $target (it has other files); your earlier chrome/ is in $backup"
+    else
+      mv "$backup" "$target"
+      echo "restored your earlier chrome/ from $backup"
+    fi
   fi
 }
 
@@ -188,7 +263,7 @@ if [ -n "$all_profiles" ]; then
     if ! ls "$profile" >/dev/null 2>&1; then
       echo "cannot read $profile; skipped" >&2; failed=1; continue
     fi
-    install_into "$profile"
+    $action "$profile"
   done
   [ $failed -eq 0 ] || mac_note
 else
@@ -196,6 +271,20 @@ else
   profile=$(to_unix "$profile")
   [ -d "$profile" ] || { echo "not a directory: $profile" >&2; mac_note; exit 1; }
   ls "$profile" >/dev/null 2>&1 || { echo "cannot read $profile" >&2; mac_note; exit 1; }
-  install_into "$profile"
+  $action "$profile"
+fi
+# get.sh's download folder: remove it once no profile links into it any more.
+data_dir="${XDG_DATA_HOME:-$HOME/.local/share}/classic-firefox"
+if [ "$action" = uninstall_from ] && [ -d "$data_dir" ] && [ "$here" = "$(cd "$data_dir" && pwd -P)" ]; then
+  in_use=
+  while IFS= read -r profile; do
+    [ "$(readlink -f "$profile/chrome/classic" 2>/dev/null)" = "$here/chrome/classic" ] && in_use=$profile
+  done < <(all_profile_dirs)
+  if [ -n "$in_use" ]; then
+    echo "kept $here: still used by $in_use"
+  else
+    rm -rf "$here"
+    echo "removed the downloaded files in $here"
+  fi
 fi
 echo "Restart Firefox to apply."

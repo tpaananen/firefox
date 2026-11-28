@@ -10,32 +10,124 @@ separately or together:
   container colours), the findbar, infobars, sidebar panel pages, and in-content pages
   such as about:preferences, through `userContent.css`.
 
+## Quick install
+
+1. In Firefox, open `about:config`, accept the warning, search for
+   `toolkit.legacyUserProfileCustomizations.stylesheets` and set it to `true`
+   (double-click it). Without it Firefox ignores custom styles.
+2. Close Firefox.
+3. Paste one line into a terminal.
+
+   **Linux and macOS** (Terminal):
+
+   ```sh
+   curl -fsSL https://raw.githubusercontent.com/tpaananen/firefox/main/get.sh | bash
+   ```
+
+   **Windows** (PowerShell, from the Start menu):
+
+   ```powershell
+   irm https://raw.githubusercontent.com/tpaananen/firefox/main/get.ps1 | iex
+   ```
+
+4. Start Firefox.
+
+The installer finds your default profile. If you skipped step 1, it adds the setting to
+the profile's `user.js` for you. To **update**, close Firefox and run the same line again.
+
+Only the core part (tabs, sidebar, toolbars), or a specific profile:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/tpaananen/firefox/main/get.sh | bash -s -- --parts core
+curl -fsSL https://raw.githubusercontent.com/tpaananen/firefox/main/get.sh | bash -s -- ~/path/to/profile
+```
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/tpaananen/firefox/main/get.ps1))) -Parts core
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/tpaananen/firefox/main/get.ps1))) -ProfilePath C:\path\to\profile
+```
+
+The files are kept in `~/.local/share/classic-firefox` (Windows:
+`%LOCALAPPDATA%\classic-firefox`) and linked into the profile. On macOS the terminal
+needs Full Disk Access first (see [Platforms](#platforms)).
+
+## Uninstall
+
+The uninstaller is already on your computer (it came with the install), so it works
+without an internet connection.
+
+> [!WARNING]
+> Back up your own changes first. The uninstaller deletes, without asking:
+>
+> - `userChrome.css` and `userContent.css` in the profile's `chrome` folder, including
+>   any rules you added to them yourself;
+> - the downloaded folder (`~/.local/share/classic-firefox`, Windows:
+>   `%LOCALAPPDATA%\classic-firefox`), including any edits you made to its files.
+>
+> Other files you put in the `chrome` folder are left alone. Deleting the folder by hand
+> (see the end of this section) removes everything in it.
+
+1. Close Firefox.
+2. Run the line for your system.
+
+   **Linux and macOS:**
+
+   ```sh
+   ~/.local/share/classic-firefox/uninstall.sh
+   ```
+
+   If you set `XDG_DATA_HOME`, the folder is `$XDG_DATA_HOME/classic-firefox`.
+
+   **Windows** (PowerShell):
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\classic-firefox\uninstall.ps1"
+   ```
+
+   From a git clone, run `./uninstall.sh` (or `install.ps1 -Uninstall`) in the clone instead.
+
+3. Start Firefox. It looks like plain Firefox again.
+
+It removes the files the installer put in your profile's `chrome` folder and brings
+back anything the installer had moved aside (your own `chrome` folder or
+`userContent.css`). It deletes the downloaded files too, unless another profile in
+Firefox's profile list (about:profiles) still uses them. If you installed into several profiles, add `--all-profiles` (Windows:
+`-AllProfiles`), or give a profile path as when installing.
+
+The `toolkit.legacyUserProfileCustomizations.stylesheets` setting stays on, which is
+harmless. To turn it off, set it to `false` in `about:config`, and remove its line
+from the profile's `user.js` if it's there.
+
+**By hand**, if the scripts are gone: open `about:support`, click *Open Folder* next to
+*Profile Folder*, close Firefox and delete the `chrome` folder. If there's a
+`chrome.backup-…` folder, rename it to `chrome` to get your old customisations back.
+
 ## How it works
 
 Firefox 161 gates its redesign behind `@media -moz-pref("browser.nova.enabled")`.
 When the pref goes away, the classic branches go with it, so this sheet carries the
 classic values itself.
 
-It does **not** bring back the classic *sizes*. Nova pins the collapsed vertical
+It does **not** bring back the classic _sizes_. Nova pins the collapsed vertical
 strip at 50px, and the classic sizes (36px tabs, 24px buttons) no longer fit in it.
 With `browser.nova.enabled=false` on 161 they clip favicons and overlap the audio
 icons. So the layout stays Nova and the look is classic:
 
-| File | What it restores |
-| --- | --- |
-| `chrome/classic/tokens.css` | Generated. Classic design tokens: radii (2/4/8px), the blue/cyan accent, the colour palette, button, toolbar, field and tab colours. |
-| `chrome/classic/vertical-tabs.css` | Selected tab (flat fill and shadow instead of the gradient ring), container stripe, audio overlay, tab-group labels and colours. |
-| `chrome/classic/sidebar.css` | `#sidebar` as a rounded card with shadow, instead of Nova's bordered box. |
-| `chrome/classic/toolbars.css` | Flat toolbox (no gradient), urlbar border and focus ring, private-browsing label, AMO-theme focus and link colours. |
+| File                               | What it restores                                                                                                                     |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `chrome/classic/tokens.css`        | Generated. Classic design tokens: radii (2/4/8px), the blue/cyan accent, the colour palette, button, toolbar, field and tab colours. |
+| `chrome/classic/vertical-tabs.css` | Selected tab (flat fill and shadow instead of the gradient ring), container stripe, audio overlay, tab-group labels and colours.     |
+| `chrome/classic/sidebar.css`       | `#sidebar` as a rounded card with shadow, instead of Nova's bordered box.                                                            |
+| `chrome/classic/toolbars.css`      | Flat toolbox (no gradient), urlbar border and focus ring, private-browsing label, AMO-theme focus and link colours.                  |
 
 Theme-safe: a token that a theme can set (`ThemeVariableMap`) is overridden only when
 the active theme has not set it inline on `<html>` (`:root:not([style*="--token:"])`).
 Tokens that browser CSS redefines for `[lwtheme]` are overridden only without a
 third-party theme.
 
-## Install
+## Install from a clone
 
-Run:
+For editing the styles. From a git clone, run:
 
 ```sh
 ./install.sh                          # both parts, default profile
@@ -46,8 +138,8 @@ Run:
 ./install.sh --help
 ```
 
-In `about:config`, set `toolkit.legacyUserProfileCustomizations.stylesheets` to `true`
-(install.sh reminds you if it isn't set), then restart Firefox.
+Then restart Firefox. If `toolkit.legacyUserProfileCustomizations.stylesheets` isn't
+already `true`, install.sh adds it to the profile's `user.js`.
 
 What it does to the profile's `chrome/` directory:
 
@@ -72,13 +164,29 @@ no longer exists are skipped.
   iTerm, VS Code, …) needs Full Disk Access (System Settings > Privacy & Security >
   Full Disk Access) to read it. Restart the terminal after granting it.
 - **Windows**: run it from Git Bash (WSL isn't supported, because Windows can't read its
-  links). The profile is under `%APPDATA%\Mozilla\Firefox`. A native symlink needs
+  links). The profile is under `%APPDATA%\Mozilla\Firefox`, or for Firefox from the
+  Microsoft Store under `%LOCALAPPDATA%\Packages\Mozilla.Firefox_*\LocalCache\Roaming\Mozilla\Firefox`
+  (used when there is no normal install). A native symlink needs
   Developer Mode or an admin shell; without either it uses a directory junction. If both
   fail it copies the files and warns you, and then edits aren't live: re-run install.sh
-  after every change.
+  after every change. Without Git Bash, use `install.ps1` instead, which takes the same
+  options (`-Parts`, `-AllProfiles`, `-ProfilePath`) and uses a junction, falling back to a copy if that fails (then re-run it after every
+  edit): `powershell -ExecutionPolicy Bypass -File install.ps1 -Parts core`.
 
 To install by hand instead, copy `chrome/` into the profile. Its `userChrome.css` and
 `userContent.css` load both parts.
+
+### Tests
+
+The installers have tests that build a fake download and install into throwaway
+profiles, so your real Firefox profiles are never touched:
+
+```sh
+bash tests/test-install.sh        # install.sh, get.sh, uninstall.sh
+pwsh tests/test-install.ps1       # install.ps1, get.ps1, uninstall.ps1 (any OS with PowerShell)
+```
+
+GitHub Actions runs both on Linux, macOS and Windows (including Windows PowerShell 5.1).
 
 ## Updating for newer Firefox
 
