@@ -26,13 +26,13 @@ This work started because vertical tabs in Minimal are completely unusable with 
    **Linux and macOS** (Terminal):
 
    ```sh
-   curl -fsSL https://raw.githubusercontent.com/tpaananen/firefox/main/installer/get.sh | bash
+   curl -fsSL https://github.com/tpaananen/firefox/releases/latest/download/get.sh | bash
    ```
 
    **Windows** (PowerShell, from the Start menu):
 
    ```powershell
-   irm https://raw.githubusercontent.com/tpaananen/firefox/main/installer/get.ps1 | iex
+   irm https://github.com/tpaananen/firefox/releases/latest/download/get.ps1 | iex
    ```
 
 4. Start Firefox.
@@ -73,24 +73,31 @@ Only the core part (tabs, sidebar, toolbars), or a specific profile:
 
 ```sh
 # core only
-curl -fsSL https://raw.githubusercontent.com/tpaananen/firefox/main/installer/get.sh | bash -s -- --parts core
+curl -fsSL https://github.com/tpaananen/firefox/releases/latest/download/get.sh | bash -s -- --parts core
 
 # a specific profile
-curl -fsSL https://raw.githubusercontent.com/tpaananen/firefox/main/installer/get.sh | bash -s -- ~/path/to/profile
+curl -fsSL https://github.com/tpaananen/firefox/releases/latest/download/get.sh | bash -s -- ~/path/to/profile
 ```
 
 ```powershell
 # core only
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/tpaananen/firefox/main/installer/get.ps1))) -Parts core
+& ([scriptblock]::Create((irm https://github.com/tpaananen/firefox/releases/latest/download/get.ps1))) -Parts core
 
 # a specific profile
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/tpaananen/firefox/main/installer/get.ps1))) -ProfilePath C:\path\to\profile
+& ([scriptblock]::Create((irm https://github.com/tpaananen/firefox/releases/latest/download/get.ps1))) -ProfilePath C:\path\to\profile
 ```
 
 The PowerShell lines look odd because `irm … | iex` can't pass options to the script. So
 `irm` downloads the installer as text, `[scriptblock]::Create(…)` turns that text into a
 block of code (a scriptblock, PowerShell's name for a function without a name), and `&`
 runs it with the options you add after it.
+
+The one-liners install the latest release, not the newest commit: the scripts and the
+archive they download come from a tagged [GitHub release](https://github.com/tpaananen/firefox/releases),
+and the script checks the archive's SHA-256 before unpacking it. To install a fixed version,
+replace `latest/download` with `download/v161.0.0` (any release tag). A preview (a tag such as
+`v161.1.0-preview.1`, marked as a pre-release) is never "latest": install it by its own URL, for
+example `curl -fsSL https://github.com/tpaananen/firefox/releases/download/v161.1.0-preview.1/get.sh | bash`.
 
 The files are kept in `~/.local/share/classic-firefox` (Windows:
 `%LOCALAPPDATA%\classic-firefox`) and linked into the profile. On macOS the terminal
@@ -234,11 +241,34 @@ The installers have tests that build a fake download and install into throwaway
 profiles, so your real Firefox profiles are never touched:
 
 ```sh
-bash installer/tests/test-install.sh  # install.sh, get.sh, uninstall.sh
+bash installer/tests/test-install.sh  # install.sh, get.sh, uninstall.sh, build-release.sh
 pwsh installer/tests/test-install.ps1 # install.ps1, get.ps1, uninstall.ps1 (any OS with PowerShell)
+bash tools/tests/test-release.sh      # tools/release.sh
 ```
 
-GitHub Actions runs both on Linux, macOS and Windows (including Windows PowerShell 5.1).
+GitHub Actions runs them on Linux, macOS and Windows (including Windows PowerShell 5.1).
+
+## Releasing
+
+Only a tagged release is installable by the one-liners. Versions follow Firefox: the major
+is the Firefox major the styles are for, so the first release is `v161.0.0`, fixes are
+`v161.0.x`, additions `v161.x.0`, and `v162.0.0` is the first for Firefox 162. `tools/release.sh`
+cuts one:
+
+```sh
+tools/release.sh                 # next patch (v161.0.0 for the first release)
+tools/release.sh minor           # a feature release: v161.1.0
+tools/release.sh v162.0.0        # a new Firefox major: always typed in full
+tools/release.sh minor --preview # a preview: v161.1.0-preview.1, then .2, ...
+tools/release.sh --dry-run       # check and build only, change nothing
+```
+
+It needs to run on `main`, clean and pushed. It runs the tests, builds the assets once as a
+dry run, shows the commits since the last release and asks. Then it tags and pushes the tag;
+`.github/workflows/release.yml` builds the assets (`tools/build-release.sh`) and publishes the
+release. A preview becomes a GitHub pre-release. To fix a bad release, release a new version
+instead of moving a tag. A fork needs its own repository name in `installer/get.*`,
+`get.*` and this README.
 
 ## Make it your own
 

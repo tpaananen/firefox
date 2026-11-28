@@ -166,9 +166,9 @@ export CLASSIC_FIREFOX_ARCHIVE=$work/full.tar.gz
 
 echo "== root get.sh (the old one-line URL) forwards to installer/get.sh"
 new_home s20
-# A fake curl: no network in tests. It serves installer/get.sh for its raw URL.
+# A fake curl: no network in tests. It serves installer/get.sh for the latest release's URL.
 mkdir -p "$work/fakecurl"
-printf '#!/bin/sh\nfor a; do url=$a; done\ncase $url in */main/installer/get.sh) exec cat '"'%s'"' ;; esac\necho "curl: (22) 404: $url" >&2; exit 22\n' \
+printf '#!/bin/sh\nfor a; do url=$a; done\ncase $url in */releases/latest/download/get.sh) exec cat '"'%s'"' ;; esac\necho "curl: (22) 404: $url" >&2; exit 22\n' \
   "$repo/installer/get.sh" > "$work/fakecurl/curl"
 chmod +x "$work/fakecurl/curl"
 if PATH=$work/fakecurl:$PATH run "$repo/get.sh" --parts core; then ok "root get.sh: exits 0"; else not_ok "root get.sh: exits 0" "$work/out.txt"; fi
@@ -178,6 +178,76 @@ printf '#!/bin/sh\necho "curl: (22) 404" >&2; exit 22\n' > "$work/fakecurl/curl"
 new_home s21
 if PATH=$work/fakecurl:$PATH run "$repo/get.sh"; then not_ok "root get.sh, download fails: exits non-zero" "$work/out.txt"; else ok "root get.sh, download fails: exits non-zero"; fi
 check "root get.sh, download fails: says so" has "$work/out.txt" 'could not download'
+
+echo "== release build: tools/build-release.sh, then the baked get.sh"
+if ! command -v git >/dev/null; then
+  skip "release build (needs git)"
+else
+  # A throwaway repository with the working tree committed (so uncommitted work is tested).
+  rel=$work/relrepo
+  mkdir -p "$rel"
+  (cd "$repo" && git ls-files -co --exclude-standard) | while IFS= read -r f; do
+    [ -f "$repo/$f" ] || continue
+    mkdir -p "$rel/$(dirname "$f")"; cp -p "$repo/$f" "$rel/$f"
+  done
+  mkdir -p "$rel/reference/161"; echo '/* snapshot */' > "$rel/reference/161/full_example.css"
+  (cd "$rel" && git init -q -b main && git add -A && git -c user.email=t@t -c user.name=t commit -qm test)
+  if "$BASH" "$rel/tools/build-release.sh" v1.2.3 "$work/rel-out" > "$work/out.txt" 2>&1; then ok "build-release.sh exits 0"; else not_ok "build-release.sh exits 0" "$work/out.txt"; fi
+  for f in classic-firefox.tar.gz classic-firefox.zip get.sh get.ps1 SHA256SUMS; do check "build: $f exists" test -s "$work/rel-out/$f"; done
+  list=$work/rel-list.txt
+  tar -tzf "$work/rel-out/classic-firefox.tar.gz" > "$list"
+  check "archive has install.sh" has "$list" '^classic-firefox/installer/install.sh$'
+  check "archive has chrome/classic" has "$list" '^classic-firefox/chrome/classic/core.css$'
+  check "archive has no reference/" lacks "$list" 'reference/'
+  check "archive has no installer/tests" lacks "$list" 'installer/tests'
+  for f in get.sh get.ps1; do
+    check "$f: tag baked in" has "$work/rel-out/$f" 'v1\.2\.3'
+    check "$f: no placeholder left" lacks "$work/rel-out/$f" '@\(VERSION\|SHA256_TGZ\|SHA256_ZIP\)@'
+  done
+  check "an unknown tag is refused" test "$("$BASH" "$rel/tools/build-release.sh" 1.2 "$work/x" >/dev/null 2>&1; echo $?)" = 2
+
+  # The baked get.sh against a fake curl that serves only this release's archive.
+  new_home s30
+  unset CLASSIC_FIREFOX_ARCHIVE
+  mkdir -p "$work/relcurl"
+  printf '#!/bin/sh\necho "$2" >> '"'%s'"'\ncase $2 in */releases/download/v1.2.3/classic-firefox.tar.gz) cp '"'%s'"' "$4"; exit 0 ;; */releases/latest/download/get.sh) exec cat '"'%s'"' ;; esac\necho "curl: (22) 404: $2" >&2; exit 22\n' \
+    "$work/relcurl/urls" "$work/rel-out/classic-firefox.tar.gz" "$work/rel-out/get.sh" > "$work/relcurl/curl"
+  chmod +x "$work/relcurl/curl"
+  if PATH=$work/relcurl:$PATH run "$work/rel-out/get.sh"; then ok "release get.sh: exits 0"; else not_ok "release get.sh: exits 0" "$work/out.txt"; fi
+  check "release get.sh: fetched its own tag's archive" has "$work/relcurl/urls" 'releases/download/v1\.2\.3/classic-firefox\.tar\.gz'
+  check "release get.sh: installed" links_to "$ff/a/chrome/classic" "$dest/chrome/classic"
+
+  echo "== release get.sh with a wrong checksum installs nothing"
+  new_home s31
+  sed 's/sha256=[0-9a-f]\{8\}/sha256=00000000/' "$work/rel-out/get.sh" > "$work/bad-get.sh"
+  if PATH=$work/relcurl:$PATH run "$work/bad-get.sh"; then not_ok "bad checksum: exits non-zero" "$work/out.txt"; else ok "bad checksum: exits non-zero"; fi
+  check "bad checksum: says so" has "$work/out.txt" 'checksum mismatch'
+  check "bad checksum: nothing downloaded" test ! -e "$dest"
+  check "bad checksum: profile untouched" test ! -e "$ff/a/chrome"
+
+  echo "== get.sh straight from the repository (the old main URL) hands over to the latest release"
+  new_home s32
+  if PATH=$work/relcurl:$PATH run "$repo/installer/get.sh" --parts core; then ok "unreleased get.sh: exits 0"; else not_ok "unreleased get.sh: exits 0" "$work/out.txt"; fi
+  check "unreleased get.sh: says what it does" has "$work/out.txt" 'not a release copy'
+  check "unreleased get.sh: installed from the release" links_to "$ff/a/chrome/classic" "$dest/chrome/classic"
+  check "unreleased get.sh: options passed on (core only)" test ! -e "$ff/a/chrome/userContent.css"
+  new_home s34
+  printf '#!/bin/sh\necho "curl: (22) 404" >&2; exit 22\n' > "$work/fakecurl/curl"
+  if PATH=$work/fakecurl:$PATH run "$repo/installer/get.sh"; then not_ok "unreleased get.sh, no release: exits non-zero" "$work/out.txt"; else ok "unreleased get.sh, no release: exits non-zero"; fi
+  check "unreleased get.sh, no release: says so" has "$work/out.txt" 'could not download'
+  check "unreleased get.sh, no release: profile untouched" test ! -e "$ff/a/chrome"
+
+  echo "== CLASSIC_FIREFOX_SHA256 checks an overridden archive"
+  new_home s33
+  export CLASSIC_FIREFOX_ARCHIVE=$work/full.tar.gz
+  if CLASSIC_FIREFOX_SHA256=0000 run "$repo/installer/get.sh"; then not_ok "override with a wrong hash: exits non-zero" "$work/out.txt"; else ok "override with a wrong hash: exits non-zero"; fi
+  check "override with a wrong hash: refused" has "$work/out.txt" 'checksum mismatch'
+  check "override with a wrong hash: nothing downloaded" test ! -e "$dest"
+  if command -v sha256sum >/dev/null; then good=$(sha256sum "$work/full.tar.gz" | cut -d' ' -f1); else good=$(shasum -a 256 "$work/full.tar.gz" | cut -d' ' -f1); fi
+  CLASSIC_FIREFOX_SHA256=$(printf %s "$good" | tr 'a-f' 'A-F') run "$repo/installer/get.sh"
+  check "override with the right hash in capitals: installed" links_to "$ff/a/chrome/classic" "$dest/chrome/classic"
+fi
+export CLASSIC_FIREFOX_ARCHIVE=$work/full.tar.gz
 
 echo "== install.sh without chrome/ next to its installer/ folder"
 new_home s22

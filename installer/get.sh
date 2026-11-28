@@ -1,19 +1,45 @@
 #!/usr/bin/env bash
-# One-line installer for Linux and macOS, no git needed:
-#   curl -fsSL https://raw.githubusercontent.com/tpaananen/firefox/main/installer/get.sh | bash
-#   curl -fsSL https://raw.githubusercontent.com/tpaananen/firefox/main/installer/get.sh | bash -s -- --parts core
-# Downloads installer/install.sh, installer/uninstall.sh and chrome/ from the main branch
-# into ${XDG_DATA_HOME:-~/.local/share}/classic-firefox and runs install.sh from there, passing
+# One-line installer for Linux and macOS, no git needed. Use the get.sh of a release (the
+# copy in the repository is not installable by itself):
+#   curl -fsSL https://github.com/tpaananen/firefox/releases/latest/download/get.sh | bash
+#   curl -fsSL https://github.com/tpaananen/firefox/releases/latest/download/get.sh | bash -s -- --parts core
+#   curl -fsSL https://github.com/tpaananen/firefox/releases/download/v161.0.0/get.sh | bash   (a fixed version)
+# tools/build-release.sh bakes the release tag and the archive's SHA-256 into the
+# release's copy. It downloads that release's classic-firefox.tar.gz, checks the hash,
+# unpacks installer/install.sh, installer/uninstall.sh and chrome/ into
+# ${XDG_DATA_HOME:-~/.local/share}/classic-firefox and runs install.sh from there, passing
 # every argument on (--parts, --all-profiles, -y/--yes, a profile path). Run it again to
 # update. install.sh lists its changes and asks first (on the terminal, not stdin).
-# CLASSIC_FIREFOX_ARCHIVE=<url or local .tar.gz> overrides the download (forks, testing).
-# Everything sits in main so a half-downloaded script never runs.
+# The unbaked copy in the repository (and the old raw .../main/installer/get.sh URL) fetches
+# the latest release's get.sh and runs that with the same arguments.
+# CLASSIC_FIREFOX_ARCHIVE=<url or local .tar.gz> overrides the download (forks, testing);
+# CLASSIC_FIREFOX_SHA256=<hash> checks it.
+# Everything sits in main() so a half-downloaded script never runs.
 set -euo pipefail
 
 main() {
-  local archive=${CLASSIC_FIREFOX_ARCHIVE:-https://codeload.github.com/tpaananen/firefox/tar.gz/refs/heads/main}
+  # Baked in by tools/build-release.sh. Unbaked values look like @...@, and are tested with
+  # a pattern, since the baking would replace the placeholder text itself.
+  local version=@VERSION@ sha256=@SHA256_TGZ@
+  local archive=${CLASSIC_FIREFOX_ARCHIVE:-}
   local dest="${XDG_DATA_HOME:-$HOME/.local/share}/classic-firefox"
-  local top
+  local top actual
+  if [ -n "$archive" ]; then
+    sha256=${CLASSIC_FIREFOX_SHA256:-}
+  else
+    case $version in
+      @*@)
+        # Not a release copy: hand over to the latest release's (baked, so no loop).
+        local url=https://github.com/tpaananen/firefox/releases/latest/download/get.sh script
+        echo "this is not a release copy of get.sh; using the latest release's: $url"
+        if command -v curl >/dev/null; then script=$(curl -fsSL "$url") || script=
+        elif command -v wget >/dev/null; then script=$(wget -qO- "$url") || script=
+        else echo "need curl or wget" >&2; exit 1; fi
+        [ -n "$script" ] || { echo "could not download $url" >&2; exit 1; }
+        exec bash -c "$script" get.sh "$@" ;;
+    esac
+    archive=https://github.com/tpaananen/firefox/releases/download/$version/classic-firefox.tar.gz
+  fi
   tmp=$(mktemp -d)  # global: the EXIT trap runs after main returns
   trap 'rm -rf "$tmp"' EXIT
 
@@ -28,9 +54,17 @@ main() {
     echo "need curl or wget" >&2; exit 1
   fi
 
-  # The archive's top directory (firefox-main/ from GitHub); only install.sh, chrome/
-  # and (if present) uninstall.sh are needed, not the reference snapshot. The download
-  # keeps the repo layout: install.sh finds chrome/ next to its installer/ folder.
+  if [ -n "$sha256" ]; then
+    if command -v sha256sum >/dev/null; then actual=$(sha256sum "$tmp/a.tar.gz" | cut -d' ' -f1)
+    elif command -v shasum >/dev/null; then actual=$(shasum -a 256 "$tmp/a.tar.gz" | cut -d' ' -f1)
+    else echo "need sha256sum or shasum to check the download" >&2; exit 1; fi
+    sha256=$(printf %s "$sha256" | tr 'A-F' 'a-f')
+    [ "$actual" = "$sha256" ] || { echo "checksum mismatch: expected $sha256, got $actual; nothing installed" >&2; exit 1; }
+  fi
+
+  # The archive's top directory (classic-firefox/); only install.sh, chrome/ and (if
+  # present) uninstall.sh are needed (an override may be a full repository archive).
+  # The download keeps the repo layout: install.sh finds chrome/ next to its installer/.
   top=$(tar -tzf "$tmp/a.tar.gz" | sed -n '1s|/.*||p')
   [ -n "$top" ] || { echo "empty or unreadable archive" >&2; exit 1; }
   mkdir "$tmp/x"

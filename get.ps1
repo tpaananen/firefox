@@ -1,6 +1,6 @@
 <#
-Moved to installer\get.ps1; kept so the old one-line installer URL still works.
-Fetches installer\get.ps1 and runs it with the same parameters. Never calls exit: under
+Kept for the old one-line installer URL; runs the latest release's get.ps1.
+Fetches the latest release's get.ps1 and runs it with the same parameters. Never calls exit: under
 iex that would close the user's PowerShell window.
 #>
 param(
@@ -13,7 +13,10 @@ param(
 & {
   $ErrorActionPreference = 'Stop'
   [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
-  $url = 'https://raw.githubusercontent.com/tpaananen/firefox/main/installer/get.ps1'
-  $get = [scriptblock]::Create((Invoke-RestMethod -Uri $url -UseBasicParsing))
+  $url = 'https://github.com/tpaananen/firefox/releases/latest/download/get.ps1'
+  $text = Invoke-RestMethod -Uri $url -UseBasicParsing
+  # A release asset may come back as bytes (application/octet-stream), not text.
+  if ($text -is [byte[]]) { $text = [Text.Encoding]::UTF8.GetString($text).TrimStart([char]0xFEFF) }
+  $get = [scriptblock]::Create($text)
   & $get -Parts $Parts -AllProfiles:$AllProfiles -ProfilePath $ProfilePath -Yes:$Yes
 }

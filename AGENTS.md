@@ -37,12 +37,16 @@ tools/nova_blocks.py                 dump every browser.nova.enabled-gated block
 tools/token_cascade.py               classic cascade of Nova-touched tokens, per document type
 tools/token_diff.py                  same-file classic value per token (component token files)
 tools/build-tokens.sh                reference/161 -> the three generated token files
+tools/build-release.sh               release assets for a tag: archives + baked get.*
+tools/release.sh                     the user's release command: checks, tags, pushes the tag
+tools/tests/test-release.sh          tests for release.sh (throwaway repo + bare origin)
+.github/workflows/release.yml        on a v* tag: tests, build-release.sh, gh release create
 installer/                           everything installer-related:
   install.sh, install.ps1              installer (bash; PowerShell without Git Bash)
-  get.sh, get.ps1                      one-line web installers
+  get.sh, get.ps1                      one-line web installers; templates, see "Releases"
   uninstall.sh, uninstall.ps1          offline uninstallers (--uninstall / -Uninstall)
   tests/test-install.sh, .ps1          installer tests; CI: .github/workflows/test.yml
-get.sh, get.ps1                      stubs for the old one-line URLs: run installer/get.*
+get.sh, get.ps1                      stubs for the old one-line URLs: run the latest release's get.*
 ```
 
 ## Installers
@@ -87,16 +91,62 @@ scenarios; those answer every question, the view one included.
   **Never `Remove-Item -Recurse` a junction** (5.1 deletes the target's files); use
   `Remove-LinkOrDir`. Resolve user-typed paths (`-Source`, `-ProfilePath`) with
   `Resolve-UserPath`, not `[IO.Path]::GetFullPath` (it ignores `cd`).
-- get.sh/get.ps1 download the main archive (installers, uninstallers, `chrome/` only, in the
-  repo layout) into the fixed `~/.local/share/classic-firefox` /
-  `%LOCALAPPDATA%\classic-firefox`, so the profile link survives updates, then run the
-  installer with all options passed on. get.ps1 reads the zip entry by entry (`reference/`
-  paths exceed 260 chars). `CLASSIC_FIREFOX_ARCHIVE` overrides the URL for testing.
-- The root `get.sh`/`get.ps1` only fetch and run `installer/get.*` (the one-line URLs
-  before the move). Keep them small; their tests fake `curl` / `Invoke-RestMethod`.
+- get.sh/get.ps1 download the release archive (`classic-firefox.tar.gz` / `.zip`:
+  installers, uninstallers and `chrome/` only, under `classic-firefox/`, in the repo layout)
+  into the fixed `~/.local/share/classic-firefox` / `%LOCALAPPDATA%\classic-firefox`, so the
+  profile link survives updates, then run the installer with all options passed on. They
+  are release templates: `tools/build-release.sh` bakes the tag and the archive's SHA-256
+  into `@VERSION@`, `@SHA256_TGZ@` / `@SHA256_ZIP@`. The copies in the repo are unbaked and
+  refuse to run (tested with a pattern, `@*@`: never compare with the placeholder text, the
+  baking would replace it). A checksum mismatch stops before `$dest` is touched.
+  `CLASSIC_FIREFOX_ARCHIVE` overrides the download (tests, forks; it skips the version
+  check, and the hash check unless `CLASSIC_FIREFOX_SHA256` is set). get.ps1 reads the zip
+  entry by entry.
+- The root `get.sh`/`get.ps1` only fetch and run the latest release's `get.*` (the old
+  one-line URLs). Keep them small; their tests fake `curl` / `Invoke-RestMethod`.
 - `--uninstall` removes the `classic` link (the link only, never through it), the generated
   files and an empty `chrome/`, restores the newest backups, and deletes get's download
   folder unless a profile still links into it. It leaves the stylesheets pref alone.
+
+## Releases
+
+Only a tagged release is installable by the one-liners; pushes to `main` change nothing for
+users. Versions are `FIREFOX_MAJOR.minor.patch`: the first release is `v161.0.0`, fixes `v161.0.x`,
+additions `v161.x.0`; a new Firefox major (`v162.0.0`) is decided by the user and always
+given in full (`release.sh` has no `major` bump and requires a new major to start at N.0.0).
+Tag `vX.Y.Z` = stable; `vX.Y.Z-name.N` (`tools/release.sh --preview` makes
+`-preview.N`) = preview, published as a GitHub pre-release (so never `releases/latest`; only
+its own `releases/download/<tag>/` URL installs it). Assets: `classic-firefox.tar.gz`,
+`.zip`, `get.sh`, `get.ps1`, `SHA256SUMS`, built by `tools/build-release.sh` from the tag
+(`git archive`, no `reference/`, no `installer/tests/`). `tools/release.sh` (the user runs it)
+checks main is clean and pushed, runs the tests and a dry build, asks, tags, pushes the tag;
+the workflow publishes. Exit 3 = stopped before changing anything. Fix a bad release with a
+new version, never by moving a tag.
+
+### When the user is ready to release
+
+If the user says they are ready to release (e.g. "release 161.1.0", "prepare a release",
+"make a preview"), prepare it, but never do the release:
+
+1. Resolve the version. Use the given one (`vX.Y.Z`, or `vX.Y.Z-name.N` for a preview, newer
+   than the latest stable tag); `patch|minor` (+ `--preview`) as `release.sh` computes it.
+   A new Firefox major is never proposed on your own. With none given, propose one from the
+   commits since the last tag (`feat:` -> minor, only `fix:`/`docs:`/`chore:` -> patch) and
+   confirm.
+2. Check readiness, read-only: clean tree on `main`, in sync with `origin/main`; commits
+   since the last tag (`git log --oneline <prev>..HEAD`); README and AGENTS.md match the
+   code (layout list, URLs, test commands); `reference/161/` still present.
+3. Run `bash installer/tests/test-install.sh`, `bash tools/tests/test-release.sh`, `pwsh
+   installer/tests/test-install.ps1` (if available) and `tools/release.sh <version>
+   --dry-run`. Report failures verbatim.
+4. Fix only what blocks the release (docs, tests) and say so. Leave it uncommitted and draft
+   the commit message.
+5. Hand over: the commits since the last tag grouped as notes (the GitHub release notes are
+   generated from commit and PR titles, so say if any title reads badly) and the exact
+   command for the user: `tools/release.sh <version>` (add `--preview` for a preview).
+
+**The agent never tags, never pushes and never runs `tools/release.sh` without
+`--dry-run`.** The user does the real release.
 
 ## Nova gating and the snapshot
 
@@ -166,7 +216,8 @@ a blanket `:root { --x: … !important }` would beat it. So:
 
 - Installer changes: `bash installer/tests/test-install.sh` and
   `pwsh installer/tests/test-install.ps1` (fake archive, throwaway HOME/APPDATA). Add a
-  scenario for every bug fixed. Only CI covers Windows junctions and PowerShell 5.1.
+  scenario for every bug fixed. Release script changes: `bash tools/tests/test-release.sh`.
+  Only CI covers Windows junctions and PowerShell 5.1.
 - Parse check: inline each sheet into an HTML page whose script walks `sheet.cssRules` and
   lists source `!important` properties that were dropped, then
   `firefox --headless --no-remote --profile <scratch> --screenshot out.png file://…`.
@@ -208,7 +259,8 @@ for renamed tokens and selectors. Keep generating tokens from 161.
 
 ## Commit messages
 
-Never commit or push. The user commits and asks for a message. Keep it compact: a subject
+Never commit or push (the one push is a release tag, made by the user running
+`tools/release.sh`). The user commits and asks for a message. Keep it compact: a subject
 with a `feat:`/`fix:`/`docs:`/`chore:` prefix (the main change decides for mixed commits),
 then a few brief bullets on what changed and why. A doc update or other simple change gets
 a one-line subject only. No `Co-Authored-By` or other attribution. For a small change (a

@@ -1,12 +1,19 @@
 <#
-One-line installer for Windows, no git or Git Bash needed. In PowerShell:
-  irm https://raw.githubusercontent.com/tpaananen/firefox/main/installer/get.ps1 | iex
-  & ([scriptblock]::Create((irm https://raw.githubusercontent.com/tpaananen/firefox/main/installer/get.ps1))) -Parts core
-Downloads installer\install.ps1, installer\uninstall.ps1 and chrome\ from the main branch into
-%LOCALAPPDATA%\classic-firefox (same layout as the repo) and runs install.ps1 from there
-(-Parts, -AllProfiles, -ProfilePath, -Yes pass through), which lists its changes and asks
-first. Run it again to update.
-$env:CLASSIC_FIREFOX_ARCHIVE = <url or local .zip> overrides the download.
+One-line installer for Windows, no git or Git Bash needed. Use the get.ps1 of a release
+(the copy in the repository is not installable by itself). In PowerShell:
+  irm https://github.com/tpaananen/firefox/releases/latest/download/get.ps1 | iex
+  & ([scriptblock]::Create((irm https://github.com/tpaananen/firefox/releases/latest/download/get.ps1))) -Parts core
+  irm https://github.com/tpaananen/firefox/releases/download/v161.0.0/get.ps1 | iex   (a fixed version)
+tools/build-release.sh bakes the release tag and the archive's SHA-256 into the release's
+copy. It downloads that release's classic-firefox.zip, checks the hash, unpacks
+installer\install.ps1, installer\uninstall.ps1 and chrome\ into %LOCALAPPDATA%\classic-firefox
+(same layout as the repo) and runs install.ps1 from there (-Parts, -AllProfiles,
+-ProfilePath, -Yes pass through), which lists its changes and asks first. Run it again to
+update.
+The unbaked copy in the repository (and the old raw .../main/installer/get.ps1 URL) fetches
+the latest release's get.ps1 and runs that with the same parameters.
+$env:CLASSIC_FIREFOX_ARCHIVE = <url or local .zip> overrides the download;
+$env:CLASSIC_FIREFOX_SHA256 = <hash> checks it.
 Never calls exit: under iex that would close the user's PowerShell window.
 #>
 param(
@@ -21,7 +28,25 @@ param(
   $ProgressPreference = 'SilentlyContinue'  # Invoke-WebRequest is very slow with it on (5.1)
   [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
-  $archive = if ($env:CLASSIC_FIREFOX_ARCHIVE) { $env:CLASSIC_FIREFOX_ARCHIVE } else { 'https://codeload.github.com/tpaananen/firefox/zip/refs/heads/main' }
+  # Baked in by tools/build-release.sh. Unbaked values look like @...@, and are tested with
+  # a pattern, since the baking would replace the placeholder text itself.
+  $version = '@VERSION@'
+  $sha256 = '@SHA256_ZIP@'
+  if ($env:CLASSIC_FIREFOX_ARCHIVE) {
+    $archive = $env:CLASSIC_FIREFOX_ARCHIVE
+    $sha256 = $env:CLASSIC_FIREFOX_SHA256
+  } elseif ($version -like '@*@') {
+    # Not a release copy: hand over to the latest release's (baked, so no loop).
+    $url = 'https://github.com/tpaananen/firefox/releases/latest/download/get.ps1'
+    Write-Host "this is not a release copy of get.ps1; using the latest release's: $url"
+    try { $text = Invoke-RestMethod -Uri $url -UseBasicParsing } catch { throw "could not download $($url): $($_.Exception.Message)" }
+    # A release asset may come back as bytes (application/octet-stream), not text.
+    if ($text -is [byte[]]) { $text = [Text.Encoding]::UTF8.GetString($text).TrimStart([char]0xFEFF) }
+    & ([scriptblock]::Create($text)) -Parts $Parts -AllProfiles:$AllProfiles -ProfilePath $ProfilePath -Yes:$Yes
+    return
+  } else {
+    $archive = "https://github.com/tpaananen/firefox/releases/download/$version/classic-firefox.zip"
+  }
   $dest = Join-Path $env:LOCALAPPDATA 'classic-firefox'
   # Short name: 5.1 has no long-path support, so keep every path well under 260 chars.
   $tmp = Join-Path ([IO.Path]::GetTempPath()) ('cf-' + ([guid]::NewGuid().ToString().Substring(0, 8)))
@@ -31,6 +56,10 @@ param(
     $zip = Join-Path $tmp 'a.zip'
     if (Test-Path -LiteralPath $archive -PathType Leaf) { Copy-Item -LiteralPath $archive -Destination $zip }
     else { Invoke-WebRequest -Uri $archive -OutFile $zip -UseBasicParsing }
+    if ($sha256) {
+      $actual = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash
+      if ($actual -ne $sha256) { throw "checksum mismatch: expected $sha256, got $actual; nothing installed" }
+    }
 
     # Same path every time, so the profile's chrome\classic junction survives updates.
     # $dest holds only plain files (no links), so a recursive delete is safe.
@@ -40,7 +69,7 @@ param(
 
     # Unpack only installer/install.ps1, installer/uninstall.ps1 and chrome/ (not the deep
     # reference/ paths, which can pass 260 chars), dropping the archive's top folder
-    # (firefox-main/).
+    # (classic-firefox/).
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $z = [IO.Compression.ZipFile]::OpenRead($zip)
     try {

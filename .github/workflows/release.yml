@@ -1,0 +1,37 @@
+name: release
+
+# Pushing a tag vX.Y.Z (tools/release.sh does it) publishes a GitHub release with the
+# installer assets (vX.Y.Z-name.N tags: as a pre-release). The one-line installers are fetched from the release, never from main.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  # The full matrix (Linux, macOS bash 3.2, Windows incl. PowerShell 5.1) gates publishing.
+  tests:
+    uses: ./.github/workflows/test.yml
+
+  release:
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: tag looks like vX.Y.Z or vX.Y.Z-name.N
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-z]+\.[0-9]+)?$ ]] || { echo "bad tag $GITHUB_REF_NAME"; exit 1; }
+
+      - name: build assets
+        run: tools/build-release.sh "$GITHUB_REF_NAME" dist
+
+      - name: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # A tag with -name.N is a preview: a pre-release, so never "releases/latest".
+          pre=; [[ "$GITHUB_REF_NAME" == *-* ]] && pre=--prerelease
+          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes --title "$GITHUB_REF_NAME" $pre \
+            dist/classic-firefox.tar.gz dist/classic-firefox.zip dist/get.sh dist/get.ps1 dist/SHA256SUMS

@@ -197,7 +197,7 @@ try {
   $stub = Join-Path $repo 'get.ps1'
   $stubCall = "& ([scriptblock]::Create([IO.File]::ReadAllText('$stub')))"
   # A function beats the cmdlet in the child session: no network in tests.
-  $fakeIrm = "function Invoke-RestMethod([string]`$Uri, [switch]`$UseBasicParsing) { if (`$Uri -notlike '*/main/installer/get.ps1') { throw `"404: `$Uri`" }; [IO.File]::ReadAllText('$get') }"
+  $fakeIrm = "function Invoke-RestMethod([string]`$Uri, [switch]`$UseBasicParsing) { if (`$Uri -notlike '*/releases/latest/download/get.ps1') { throw `"404: `$Uri`" }; [IO.File]::ReadAllText('$get') }"
   Invoke-Command2 "$fakeIrm; $stubCall -Parts core -Yes"
   Check 'root get.ps1: exits 0' { $script:code -eq 0 }
   Check 'root get.ps1: installed' { Test-LinksTo (Join-Path $pa 'chrome\classic') (Join-Path $dest 'chrome\classic') }
@@ -206,6 +206,87 @@ try {
   Invoke-Command2 "function Invoke-RestMethod { throw '404' }; $stubCall -Yes"
   Check 'root get.ps1, download fails: exits non-zero' { $script:code -ne 0 }
   Check 'root get.ps1, download fails: profile untouched' { -not (Test-Path (Join-Path $pa 'chrome')) }
+
+  Write-Host '== release get.ps1: baked tag and checksum'
+  $zipHash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash
+  $raw = [IO.File]::ReadAllText($get)
+  $bakedGet = Join-Path $work 'baked-get.ps1'
+  $badGet = Join-Path $work 'bad-get.ps1'
+  [IO.File]::WriteAllText($bakedGet, ($raw -replace '@VERSION@', 'v1.2.3' -replace '@SHA256_ZIP@', $zipHash))
+  [IO.File]::WriteAllText($badGet, ($raw -replace '@VERSION@', 'v1.2.3' -replace '@SHA256_ZIP@', ('0' * 64)))
+  Check 'baked get.ps1 has no placeholder left' { -not (Test-Contains $bakedGet '@VERSION@') -and -not (Test-Contains $bakedGet '@SHA256_ZIP@') }
+  # A function beats the cmdlet in the child session: serves only this release's zip.
+  $fakeIwr = "function Invoke-WebRequest([string]`$Uri, [string]`$OutFile, [switch]`$UseBasicParsing) { if (`$Uri -ne 'https://github.com/tpaananen/firefox/releases/download/v1.2.3/classic-firefox.zip') { throw `"404: `$Uri`" }; Copy-Item -LiteralPath '$zip' -Destination `$OutFile }"
+  Remove-Item -Path env:CLASSIC_FIREFOX_ARCHIVE -ErrorAction SilentlyContinue
+  New-Sandbox 's30'
+  Invoke-Command2 "$fakeIwr; & ([scriptblock]::Create([IO.File]::ReadAllText('$bakedGet'))) -Yes"
+  Check 'release get.ps1: exits 0' { $script:code -eq 0 }
+  Check 'release get.ps1: fetched its own tag zip, installed' { Test-LinksTo (Join-Path $pa 'chrome\classic') (Join-Path $dest 'chrome\classic') }
+  New-Sandbox 's31'
+  Invoke-Command2 "$fakeIwr; & ([scriptblock]::Create([IO.File]::ReadAllText('$badGet'))) -Yes"
+  Check 'bad checksum: exits non-zero' { $script:code -ne 0 }
+  Check 'bad checksum: says so' { $script:last -match 'checksum mismatch' }
+  Check 'bad checksum: nothing downloaded' { -not (Test-Path $dest) }
+  Check 'bad checksum: profile untouched' { -not (Test-Path (Join-Path $pa 'chrome')) }
+  # The unbaked copy (the old main URL) hands over to the latest release's get.ps1.
+  $fakeIrmLatest = "function Invoke-RestMethod([string]`$Uri, [switch]`$UseBasicParsing) { if (`$Uri -ne 'https://github.com/tpaananen/firefox/releases/latest/download/get.ps1') { throw `"404: `$Uri`" }; [IO.File]::ReadAllText('$bakedGet') }"
+  New-Sandbox 's32'
+  Invoke-Command2 "$fakeIrmLatest; $fakeIwr; $getCall -Parts core -Yes"
+  Check 'unreleased get.ps1: exits 0' { $script:code -eq 0 }
+  Check 'unreleased get.ps1: says what it does' { $script:last -match 'not a release copy' }
+  Check 'unreleased get.ps1: installed from the release' { Test-LinksTo (Join-Path $pa 'chrome\classic') (Join-Path $dest 'chrome\classic') }
+  Check 'unreleased get.ps1: options passed on (core only)' { -not (Test-Path (Join-Path $pa 'chrome\userContent.css')) }
+  New-Sandbox 's34'
+  Invoke-Command2 "function Invoke-RestMethod { throw '404' }; $getCall -Yes"
+  Check 'unreleased get.ps1, no release: exits non-zero' { $script:code -ne 0 }
+  Check 'unreleased get.ps1, no release: says so' { $script:last -match 'could not download' }
+  Check 'unreleased get.ps1, no release: profile untouched' { -not (Test-Path (Join-Path $pa 'chrome')) }
+  New-Sandbox 's33'
+  $env:CLASSIC_FIREFOX_ARCHIVE = $zip
+  $env:CLASSIC_FIREFOX_SHA256 = ('0' * 64)
+  Invoke-Command2 "$getCall -Yes"
+  Check 'override with a wrong hash: refused, nothing downloaded' { $script:code -ne 0 -and ($script:last -match 'checksum mismatch') -and -not (Test-Path $dest) }
+  $env:CLASSIC_FIREFOX_SHA256 = $zipHash
+  Invoke-Command2 "$getCall -Yes"
+  Check 'override with the right hash: installed' { $script:code -eq 0 -and (Test-Path (Join-Path $pa 'chrome\classic\core.css')) }
+  Remove-Item -Path env:CLASSIC_FIREFOX_SHA256 -ErrorAction SilentlyContinue
+
+  Write-Host '== irm | iex on a real response served as application/octet-stream (how a release asset comes)'
+  # Release assets have no text content type. Whether `irm` hands back a string or bytes
+  # differs between PowerShell versions; this runs the README's forms for real.
+  $port = Get-Random -Minimum 20000 -Maximum 40000
+  $listener = Start-Job -ArgumentList $port -ScriptBlock {
+    param($port)
+    $l = New-Object Net.HttpListener
+    $l.Prefixes.Add("http://localhost:$port/")
+    $l.Start()
+    'ready'
+    for ($i = 0; $i -lt 3; $i++) {
+      $c = $l.GetContext()
+      $bytes = [Text.Encoding]::ASCII.GetBytes("'served-ok'")
+      $c.Response.ContentType = 'application/octet-stream'
+      $c.Response.OutputStream.Write($bytes, 0, $bytes.Length)
+      $c.Response.Close()
+    }
+    $l.Stop()
+  }
+  $waited = 0
+  while ($waited -lt 50 -and -not (@(Receive-Job $listener -Keep -ErrorAction SilentlyContinue) -contains 'ready') -and $listener.State -eq 'Running') {
+    Start-Sleep -Milliseconds 200; $waited++
+  }
+  if (@(Receive-Job $listener -Keep -ErrorAction SilentlyContinue) -contains 'ready') {
+    $url = "http://localhost:$port/get.ps1"
+    Invoke-Command2 "irm $url | iex"
+    Check 'irm | iex runs the served script' { $script:last -match 'served-ok' }
+    Invoke-Command2 "& ([scriptblock]::Create((irm $url)))"
+    Check 'scriptblock::Create((irm ...)) runs the served script' { $script:last -match 'served-ok' }
+    Invoke-Command2 "(irm $url).GetType().Name"
+    Write-Host "     (irm returned: $($script:last.Trim()))"
+  } else {
+    Write-Host 'skip  could not start a local HTTP listener'
+  }
+  Stop-Job $listener -ErrorAction SilentlyContinue
+  Remove-Job $listener -Force -ErrorAction SilentlyContinue
 
   Write-Host '== -Parts'
   New-Sandbox 's5'

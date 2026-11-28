@@ -4,6 +4,7 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+  workflow_call:  # release.yml gates publishing on the whole matrix
 
 jobs:
   test:
@@ -22,6 +23,11 @@ jobs:
         run: |
           if [ "$RUNNER_OS" = macOS ]; then /bin/bash --version | head -n 1; /bin/bash installer/tests/test-install.sh
           else bash installer/tests/test-install.sh; fi
+
+      - name: tools/release.sh
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = macOS ]; then /bin/bash tools/tests/test-release.sh; else bash tools/tests/test-release.sh; fi
 
       - name: install.ps1 / get.ps1 / uninstall.ps1 (pwsh)
         shell: pwsh
