@@ -47,7 +47,13 @@ directory. It symlinks `chrome/classic` to the repo, so edits are live (the user
 restart Firefox), and generates `userChrome.css` (and, unless the part set is core,
 `userContent.css`) as import lists for the chosen parts. Re-run it to switch parts. It
 replaces the old whole-`chrome/` symlink and backs up any other `chrome/` that it didn't
-generate.
+generate. It finds the default profile on Linux, macOS (`~/Library/Application Support/Firefox`,
+which needs Full Disk Access for the terminal app. install.sh says so when it can't read it)
+and Windows under Git Bash (`%APPDATA%\Mozilla\Firefox`, CRLF `profiles.ini`). On Windows it
+tries a native symlink, then a directory junction, and copies only as a last resort. A copy
+isn't live, so re-run after every edit. WSL isn't supported. When `profiles.ini` has several
+`[Install…]` sections (for example release plus ESR), it picks the profile whose `prefs.js` is
+newest and prints the others.
 
 Keep the parts independent. Core files must not depend on extended ones, and new non-tab
 work goes into the extended files, so `--parts core` keeps looking exactly as it did.
