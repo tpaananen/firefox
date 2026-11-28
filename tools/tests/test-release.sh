@@ -15,7 +15,9 @@ not_ok() { fail=$((fail + 1)); echo "FAIL $1"; [ -z "${2:-}" ] || sed 's/^/     
 check() { local d=$1; shift; if "$@" >/dev/null 2>&1; then ok "$d"; else not_ok "$d" "$work/out.txt"; fi; }
 has() { grep -q -- "$2" "$1" 2>/dev/null; }
 
-git_() { git -c user.email=t@t -c user.name=t "$@"; }
+# CI runners have no git identity, and release.sh's annotated tag needs one.
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
+git_() { git "$@"; }
 stub_ok=$work/build-ok.sh
 printf '#!/bin/sh\nexit 0\n' > "$stub_ok"
 stub_bad=$work/build-bad.sh
