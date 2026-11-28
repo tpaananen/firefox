@@ -13,6 +13,8 @@ separately or together:
   container colours), the findbar, infobars, sidebar panel pages, and in-content pages
   such as about:preferences, through `userContent.css`.
 
+This work started because vertical tabs in Minimal are completely unusable with Nova's native style. Restoring the classic look is how this project makes vertical tabs usable again.
+
 ## Quick install
 
 1. In Firefox, open `about:config`, accept the warning, search for
@@ -41,7 +43,7 @@ The installer finds your default profile, then:
   download (`d`, a diff of the installer and the styles). In the viewer, space shows the
   next page and `q` quits it and moves on; Enter skips the view.
 - lists everything it will change (files, backups, the about:config setting) and asks
-  *Install the Classic Firefox styles by applying the changes listed above? [y/N]* before
+  _Install the Classic Firefox styles by applying the changes listed above? [y/N]_ before
   touching anything. If you skipped step 1, it adds the setting to the profile's `user.js`
   for you. Answering `n` during an update keeps the version you had.
 - points out `browser.nova.enabled` if the profile sets it to `false`. The styles are made
@@ -58,8 +60,8 @@ Before you answer `y`, compare the folder on the installer's `== …` line with 
 your Firefox actually uses:
 
 1. Before closing Firefox (or start it again, then close it before answering), open
-   `about:profiles`. The profile in use says *This is the profile in use and it cannot be
-   deleted*. Its **Root Directory** is the path to compare.
+   `about:profiles`. The profile in use says _This is the profile in use and it cannot be
+   deleted_. Its **Root Directory** is the path to compare.
 2. If the `== …` line shows a different folder, answer `n` and run the installer again
    with that path (see below). If you use several profiles, `--all-profiles` (Windows:
    `-AllProfiles`) lists and installs into all of them.
@@ -135,8 +137,8 @@ The `toolkit.legacyUserProfileCustomizations.stylesheets` setting stays on, whic
 harmless. To turn it off, set it to `false` in `about:config`, and remove its line
 from the profile's `user.js` if it's there.
 
-**By hand**, if the scripts are gone: open `about:support`, click *Open Folder* next to
-*Profile Folder*, close Firefox and delete the `chrome` folder. If there's a
+**By hand**, if the scripts are gone: open `about:support`, click _Open Folder_ next to
+_Profile Folder_, close Firefox and delete the `chrome` folder. If there's a
 `chrome.backup-…` folder, rename it to `chrome` to get your old customisations back.
 
 ## How it works
@@ -145,7 +147,7 @@ Firefox 161 gates its redesign behind `@media -moz-pref("browser.nova.enabled")`
 When the pref goes away, the classic branches go with it, so this sheet carries the
 classic values itself.
 
-It does **not** bring back the classic _sizes_. Nova pins the collapsed vertical
+It does **not** bring back the classic *sizes*. Nova pins the collapsed vertical
 strip at 50px, and the classic sizes (36px tabs, 24px buttons) no longer fit in it.
 With `browser.nova.enabled=false` on 161 they clip favicons and overlap the audio
 icons. So the layout stays Nova and the look is classic:
