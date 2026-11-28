@@ -1,0 +1,122 @@
+/* chrome/browser/content/browser/usercontext/usercontext.css: 14 nova-gated blocks */
+
+/* ==== NOVA  chrome/browser/content/browser/usercontext/usercontext.css:17
+ * context: .identity-color-blue
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    --identity-color: light-dark(var(--color-blue-50), var(--color-blue-40));
+  }
+
+/* ==== NOVA  chrome/browser/content/browser/usercontext/usercontext.css:26
+ * context: .identity-color-cyan
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    --identity-color: var(--color-cyan-40);
+  }
+
+/* ==== NOVA  chrome/browser/content/browser/usercontext/usercontext.css:35
+ * context: .identity-color-green
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    --identity-color: light-dark(var(--color-green-50), var(--color-green-40));
+  }
+
+/* ==== NOVA  chrome/browser/content/browser/usercontext/usercontext.css:44
+ * context: .identity-color-yellow
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    --identity-color: var(--color-yellow-30);
+  }
+
+/* ==== NOVA  chrome/browser/content/browser/usercontext/usercontext.css:53
+ * context: .identity-color-orange
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    --identity-color: var(--color-orange-40);
+  }
+
+/* ==== NOVA  chrome/browser/content/browser/usercontext/usercontext.css:62
+ * context: .identity-color-red
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    --identity-color: var(--color-red-40);
+  }
+
+/* ==== NOVA  chrome/browser/content/browser/usercontext/usercontext.css:71
+ * context: .identity-color-pink
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    --identity-color: var(--color-pink-40);
+  }
+
+/* ==== NOVA  chrome/browser/content/browser/usercontext/usercontext.css:80
+ * context: .identity-color-purple
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    --identity-color: var(--color-purple-40);
+  }
+
+/* ==== NOVA  chrome/browser/content/browser/usercontext/usercontext.css:89
+ * context: .identity-color-violet
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    --identity-color: var(--color-violet-50);
+  }
+
+/* ==== NOVA  chrome/browser/content/browser/usercontext/usercontext.css:98
+ * context: .identity-color-gray
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    --identity-color: light-dark(var(--color-gray-40), var(--color-gray-15));
+  }
+
+/* ==== NOVA  chrome/browser/content/browser/usercontext/usercontext.css:169
+ * context: #userContext-label
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    color: var(--identity-color);
+    /* Reorder hack; fix the DOM order and drop it once nova ships (Bug 2046350). */
+    order: 2;
+  }
+
+/* ==== NOVA  chrome/browser/content/browser/usercontext/usercontext.css:181
+ * context: #userContext-icons
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    gap: var(--space-xxsmall);
+    padding: var(--space-xxsmall) var(--space-small);
+    border-radius: var(--border-radius-circle);
+    cursor: pointer;
+
+    &:hover {
+      background-color: color-mix(in srgb, var(--identity-color) 14%, transparent);
+    }
+
+    &:hover:active,
+    &[open] {
+      background-color: color-mix(in srgb, var(--identity-color) 21%, transparent);
+    }
+  }
+
+/* ==== NOVA  chrome/browser/content/browser/usercontext/usercontext.css:209
+ * context: (top level)
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+  #userContext-indicator {
+    /* Reorder hack; fix the DOM order and drop it once nova ships (Bug 2046350). */
+    order: 1;
+    margin-inline-start: 0;
+    fill: var(--identity-color);
+  }
+
+  .subviewbutton[usercontextid] > .toolbarbutton-icon {
+    fill: var(--identity-color);
+  }
+}
+
+/* ==== NOVA  chrome/browser/content/browser/usercontext/usercontext.css:226
+ * context: .menuitem-iconic[data-usercontextid]
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    --menuitem-icon-fill: var(--identity-color);
+  }

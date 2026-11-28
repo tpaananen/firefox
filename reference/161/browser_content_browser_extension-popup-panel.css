@@ -1,0 +1,13 @@
+/* chrome/browser/content/browser/extension-popup-panel.css: 1 nova-gated blocks */
+
+/* ==== NOVA  chrome/browser/content/browser/extension-popup-panel.css:8
+ * context: body
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    /* TODO: Look into generating this CSS based on the Design Tokens
+     * to ensure the border radius is automatically kept in sync with
+     * the Design Tokens json data. */
+
+    /* NOTE: keep in sync with --popup-border-radius */
+    border-radius: 24px;
+  }

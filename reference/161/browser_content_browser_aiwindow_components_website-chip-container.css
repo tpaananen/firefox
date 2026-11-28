@@ -1,0 +1,23 @@
+/* chrome/browser/content/browser/aiwindow/components/website-chip-container.css: 3 nova-gated blocks */
+
+/* ==== NOVA  chrome/browser/content/browser/aiwindow/components/website-chip-container.css:13
+ * context: :host >> @media not ((prefers-contrast) or (forced-colors))
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+      --overflow-more-background-color: light-dark(color-mix(in srgb, var(--color-violet-desaturated-10) 70%, transparent), var(--color-violet-desaturated-60));
+      --overflow-more-background-color-hover: var(--overflow-more-background-color);
+    }
+
+/* ==== NOVA  chrome/browser/content/browser/aiwindow/components/website-chip-container.css:56
+ * context: .chip-container-scroller.smartwindow-overflow-row >> moz-button >> @media not ((prefers-contrast) or (forced-colors))
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+        --button-text-color-ghost: light-dark(var(--color-violet-desaturated-90), var(--color-violet-desaturated-0));
+      }
+
+/* ==== NOVA  chrome/browser/content/browser/aiwindow/components/website-chip-container.css:61
+ * context: .chip-container-scroller.smartwindow-overflow-row >> moz-button
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+      --button-border: var(--focus-outline-width) solid transparent;
+    }

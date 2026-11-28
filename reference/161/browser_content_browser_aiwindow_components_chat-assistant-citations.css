@@ -1,0 +1,16 @@
+/* chrome/browser/content/browser/aiwindow/components/chat-assistant-citations.css: 2 nova-gated blocks */
+
+/* ==== NOVA  chrome/browser/content/browser/aiwindow/components/chat-assistant-citations.css:14
+ * context: :host
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    --citations-background-color: light-dark(var(--color-violet-desaturated-10), var(--color-violet-desaturated-60));
+    --citations-background-color-hover: var(--citations-background-color);
+  }
+
+/* ==== NOVA  chrome/browser/content/browser/aiwindow/components/chat-assistant-citations.css:40
+ * context: .citations >> moz-button
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+      --button-text-color-ghost: light-dark(var(--color-violet-desaturated-90), var(--color-violet-desaturated-0));
+    }

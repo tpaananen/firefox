@@ -1,0 +1,48 @@
+/* chrome/browser/content/browser/aiwindow/components/smartwindow-panel-list.css: 3 nova-gated blocks */
+
+/* ==== CLASSIC  chrome/browser/content/browser/aiwindow/components/smartwindow-panel-list.css:30
+ * context: panel-list
+ * gate:    @media (not (forced-colors)) and (not -moz-pref("browser.nova.enabled")) */
+{
+    --panel-list-background-color: light-dark(color-mix(in srgb, var(--color-violet-30) 5%, white), var(--color-violet-110));
+    --panel-list-border-color: light-dark(var(--color-purple-20), var(--color-gray-70));
+    --panel-list-text-color: light-dark(var(--color-violet-110), var(--color-violet-0));
+    --button-background-color-hover: light-dark(var(--color-violet-0), var(--color-violet-100));
+    --button-text-color-hover: var(--panel-list-text-color);
+  }
+
+/* ==== NOVA  chrome/browser/content/browser/aiwindow/components/smartwindow-panel-list.css:44
+ * context: (top level)
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+  /* TODO: Bug 2033070 -  Nova tokens were implemented as the default value for the custom properties, and the fallbacks (and lint exceptions) will need to be removed after launch */
+  panel-list {
+    --panel-list-border-radius: var(--smartwindow-panel-item-border-radius);
+    --panel-section-header-padding-inline-start: var(--size-item-small);
+    --panel-item-button-border-radius: var(--smartwindow-panel-item-border-radius);
+
+    @media not (forced-colors) {
+      --panel-list-border-color: light-dark(var(--color-violet-desaturated-20), var(--color-violet-desaturated-50));
+      --panel-list-text-color: light-dark(var(--color-violet-90), var(--color-gray-0));
+      --panel-section-header-color: light-dark(
+        color-mix(in srgb, var(--color-violet-desaturated-90) 70%, transparent),
+        color-mix(in srgb, var(--color-violet-desaturated-0) 70%, transparent)
+      );
+      --button-background-color-hover: var(--smartwindow-panel-item-background-color-hover);
+      --button-background-color-active: var(--smartwindow-panel-item-background-color-active);
+      --button-text-color-hover: var(--panel-list-text-color);
+    }
+  }
+}
+
+/* ==== NOVA  chrome/browser/content/browser/aiwindow/components/smartwindow-panel-list.css:177
+ * context: (top level)
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+  panel-list smartwindow-chip::part(chip) {
+    --source-chip-background-color-hover: light-dark(
+      color-mix(in srgb, var(--color-violet-desaturated-10) 70%, transparent),
+      var(--color-violet-desaturated-60)
+    );
+  }
+}

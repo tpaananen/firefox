@@ -1,0 +1,42 @@
+/* Extended part: findbar and infobars (the bars that sit against the content area).
+ * Line numbers refer to reference/161/full_<file>.css. Nova heights and paddings stay. */
+
+/* ---- Findbar (toolkit findbar.css) ---------------------------------------- */
+findbar { /* :30 (keeps Nova's --findbar-container-height) */
+  border-top-color: ThreeDShadow !important;
+  background-color: -moz-dialog !important;
+}
+.findbar-textbox { /* :96 */
+  border-radius: var(--border-radius-small) !important;
+  border: 1px solid var(--input-border-color) !important;
+  &:focus {
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.23) !important;
+    outline-color: var(--toolbar-field-border-color-focus) !important;
+  }
+}
+.findbar-find-previous, /* :147 */
+.findbar-find-next,
+.close-icon.findbar-closebutton { /* :238 */
+  border-radius: var(--border-radius-small) !important;
+}
+
+/* ---- Infobars (toolkit elements/infobar.css) ------------------------------
+ * The host is a <moz-message-bar class="infobar">; user !important on it beats
+ * the shadow :host(.infobar) rules. Nova (:78) flattens it into a borderless strip
+ * with a top rule; classic (:4-60) is a small card with a shadow and the
+ * gradient accent stripe. The ::before stripe is the host's own pseudo-element,
+ * so it can be targeted from here too. */
+.infobar {
+  --info-bar-background-color: light-dark(var(--color-white), rgb(66, 65, 77)) !important;
+  --info-bar-box-shadow: 0 1px 2px rgba(58, 57, 68, 0.1) !important;
+  /* classic infobar values, not the plain message-bar ones in tokens-extended.css */
+  --message-bar-border-color: color-mix(in srgb, currentColor 9%, transparent) !important;
+  --message-bar-border-radius: var(--border-radius-small) !important;
+  --message-bar-icon-container-border: none !important;
+  --message-bar-icon-container-border-radius: 0 !important;
+  border: var(--message-bar-border-width) solid var(--message-bar-border-color) !important; /* moz-message-bar.css:11 */
+  border-radius: var(--message-bar-border-radius) !important;
+  &::before {
+    display: block !important;
+  }
+}

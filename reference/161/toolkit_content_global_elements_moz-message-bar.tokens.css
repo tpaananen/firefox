@@ -1,0 +1,40 @@
+/* chrome/toolkit/content/global/elements/moz-message-bar.tokens.css: 1 nova-gated blocks */
+
+/* ==== NOVA  chrome/toolkit/content/global/elements/moz-message-bar.tokens.css:66
+ * context: :root, :host
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    @layer tokens-foundation-nova {
+      --message-bar-background-color: var(--background-color-box);
+      --message-bar-background-color-critical: var(--background-color-box);
+      --message-bar-background-color-success: var(--background-color-box);
+      --message-bar-background-color-warning: var(--background-color-box);
+      --message-bar-border-color: oklch(from var(--message-bar-icon-color) l c h / 12%);
+      --message-bar-close-margin-block-start: var(--space-small);
+      --message-bar-close-margin-inline-end: 8px;
+      --message-bar-container-padding-block: 0;
+      --message-bar-container-padding-inline: 0;
+      --message-bar-content-padding-block: var(--space-small);
+      --message-bar-content-padding-inline: 8px;
+      --message-bar-icon-container-align-items: flex-start;
+      --message-bar-icon-container-border: 1px solid var(--message-bar-icon-container-border-color);
+      --message-bar-icon-container-border-color: transparent;
+      --message-bar-icon-container-border-radius: calc(var(--message-bar-border-radius) - 1px);
+      --message-bar-icon-container-border-radius-end-end: 0;
+      --message-bar-icon-container-border-radius-end-start: var(--message-bar-icon-container-border-radius);
+      --message-bar-icon-container-border-radius-start-end: 0;
+      --message-bar-icon-container-border-radius-start-start: var(--message-bar-icon-container-border-radius);
+      --message-bar-icon-container-height: auto;
+      --message-bar-icon-container-margin-block-start: 0px;
+      --message-bar-icon-container-margin-block-start-offset: 0px;
+      --message-bar-icon-container-padding: var(--space-small);
+      --message-bar-icon-container-padding-block-start: calc(var(--space-small) + var(--space-small));
+      --message-bar-text-container-padding-block: 0;
+    }
+
+    @layer tokens-forced-colors-nova {
+      @media (forced-colors) {
+        --message-bar-icon-container-border-color: var(--message-bar-icon-color);
+      }
+    }
+  }

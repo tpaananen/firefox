@@ -1,0 +1,20 @@
+/* chrome/toolkit/content/global/elements/moz-promo.tokens.css: 1 nova-gated blocks */
+
+/* ==== NOVA  chrome/toolkit/content/global/elements/moz-promo.tokens.css:36
+ * context: :root, :host
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    @layer tokens-foundation-nova {
+      --promo-background-color: var(--background-color-box-info);
+      --promo-background-color-vibrant: light-dark(var(--color-violet-desaturated-10), var(--color-violet-desaturated-70));
+      --promo-border-color: color-mix(in lch, currentColor 12%, transparent);
+      --promo-border-color-vibrant: var(--promo-border-color);
+    }
+
+    @layer tokens-forced-colors-nova {
+      @media (forced-colors) {
+        --promo-background-color-vibrant: Canvas;
+        --promo-border-color: CanvasText;
+      }
+    }
+  }

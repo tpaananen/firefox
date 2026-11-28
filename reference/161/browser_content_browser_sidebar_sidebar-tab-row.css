@@ -1,0 +1,33 @@
+/* chrome/browser/content/browser/sidebar/sidebar-tab-row.css: 3 nova-gated blocks */
+
+/* ==== NOVA  chrome/browser/content/browser/sidebar/sidebar-tab-row.css:116
+ * context: .fxview-tab-row-container-indicator
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    fill: var(--identity-color);
+  }
+
+/* ==== NOVA  chrome/browser/content/browser/sidebar/sidebar-tab-row.css:122
+ * context: :host([current])
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    outline: 1px solid var(--tab-border-color-selected);
+    outline-offset: -1px;
+
+    @media (not (prefers-contrast)) {
+      border: 1px solid transparent;
+      background:
+        var(--tab-border-color-accent) border-box border-area,
+        var(--tab-background-color-selected) padding-box;
+      color: var(--tab-text-color-selected);
+    }
+  }
+
+/* ==== NOVA  chrome/browser/content/browser/sidebar/sidebar-tab-row.css:137
+ * context: :host([current][inactive-window])
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    outline-color: color-mix(in srgb, var(--tab-border-color-selected) 60%, transparent);
+    --tab-border-color-selected-leading: color-mix(in srgb, var(--color-violet-30) 60%, transparent);
+    --tab-border-color-selected-trailing: color-mix(in srgb, light-dark(var(--color-orange-30), var(--color-violet-50)) 60%, transparent);
+  }

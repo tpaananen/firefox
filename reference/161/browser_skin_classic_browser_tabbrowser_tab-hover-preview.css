@@ -1,0 +1,36 @@
+/* chrome/browser/skin/classic/browser/tabbrowser/tab-hover-preview.css: 4 nova-gated blocks */
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tab-hover-preview.css:9
+ * context: #tab-preview-panel
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    --panel-padding: 0 var(--space-small) var(--space-small);
+    --panel-border-radius: var(--border-radius-large);
+  }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tab-hover-preview.css:86
+ * context: .tab-preview-container-icon
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    order: 1;
+    fill: var(--identity-color);
+  }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tab-hover-preview.css:98
+ * context: .tab-preview-container-label
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    order: 2;
+    color: var(--identity-color);
+  }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/tabbrowser/tab-hover-preview.css:276
+ * context: #tabgroup-panel-content
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    --panel-padding: var(--space-small);
+
+    .group-preview-button {
+      border: 1px solid var(--button-border-color-ghost);
+    }
+  }

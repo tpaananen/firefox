@@ -1,0 +1,52 @@
+/* chrome/browser/content/browser/ipprotection/ipprotection-content.css: 7 nova-gated blocks */
+
+/* ==== NOVA  chrome/browser/content/browser/ipprotection/ipprotection-content.css:11
+ * context: :host
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    --skeleton-container-bg-color: light-dark(var(--color-gray-0), var(--color-black-alpha-50));
+    --skeleton-placeholder-bg-color: light-dark(var(--color-black-alpha-10), var(--color-white-alpha-20));
+  }
+
+/* ==== NOVA  chrome/browser/content/browser/ipprotection/ipprotection-content.css:32
+ * context: #ipprotection-content-wrapper
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    margin-inline: var(--space-small);
+  }
+
+/* ==== CLASSIC  chrome/browser/content/browser/ipprotection/ipprotection-content.css:56
+ * context: .vpn-bottom-content >> moz-button
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+      --button-border-radius: var(--border-radius-small);
+    }
+
+/* ==== CLASSIC  chrome/browser/content/browser/ipprotection/ipprotection-content.css:126
+ * context: #unauthenticated-vpn-content
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+    color: var(--text-color);
+  }
+
+/* ==== CLASSIC  chrome/browser/content/browser/ipprotection/ipprotection-content.css:165
+ * context: #unauthenticated-get-started
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+    width: 100%;
+  }
+
+/* ==== NOVA  chrome/browser/content/browser/ipprotection/ipprotection-content.css:214
+ * context: .skeleton-title
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    margin-block: var(--space-xsmall) 0;
+  }
+
+/* ==== NOVA  chrome/browser/content/browser/ipprotection/ipprotection-content.css:234
+ * context: .skeleton-line-thick
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    padding-block: var(--space-xsmall);
+    border-radius: var(--border-radius-circle);
+  }

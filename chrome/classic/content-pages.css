@@ -1,0 +1,45 @@
+/* Extended part: in-content pages (userContent.css side).
+ * Every rule sits in an @-moz-document block, because userContent.css also applies
+ * to ordinary web pages. Line numbers refer to reference/161/full_<file>.css.
+ * Nova's page layouts stay (about:privatebrowsing, the about:addons card
+ * messages, about:welcome, new tab); this restores their colours and shapes. */
+
+/* ---- Container colours (usercontext.css:13-229) --------------------------
+ * Same mapping as panels.css, for the pages that show containers. */
+@-moz-document url-prefix("about:preferences"), url-prefix("about:settings"),
+               url-prefix("about:firefoxview") {
+  [class*="identity-color-"] {
+    --identity-color: var(--identity-tab-color) !important;
+  }
+  /* preferences.css:1608 */
+  .containers-identity-item {
+    --box-icon-start-fill: var(--identity-icon-color) !important;
+  }
+}
+
+/* ---- Firefox View (firefoxview.css:40) -----------------------------------
+ * Classic keeps utility-button hover states in Firefox View's own palette. */
+@-moz-document url-prefix("about:firefoxview") {
+  :root {
+    --button-background-color-hover: var(--fxview-element-background-hover) !important;
+    --button-background-color-active: var(--fxview-element-background-active) !important;
+    --button-text-color-hover: var(--fxview-text-color-hover) !important;
+  }
+}
+
+/* ---- Private browsing page (aboutPrivateBrowsing.css:8, :448, Nova :458) ---
+ * Classic is the purple gradient with white links. It matches the content
+ * backdrop that chrome-extras.css restores, so no grey flash shows before paint.
+ * The Nova layout (tagline, fox tail, centred search) stays. */
+@-moz-document url-prefix("about:privatebrowsing") {
+  @media not (prefers-contrast) {
+    html.private {
+      --background-color-canvas: #25003e !important;
+      --link-color: white !important;
+      --link-color-hover: white !important;
+      --link-color-active: white !important;
+      background: linear-gradient(45deg, #722291 0%, #45278d 50%, #393473 100%) !important;
+      color-scheme: dark !important;
+    }
+  }
+}

@@ -1,0 +1,82 @@
+/* chrome/browser/content/browser/aiwindow/components/ai-chat-content.css: 5 nova-gated blocks */
+
+/* ==== NOVA  chrome/browser/content/browser/aiwindow/components/ai-chat-content.css:42
+ * context: .chat-content-wrapper >> &[overflowing]
+ * gate:    @media -moz-pref("browser.nova.enabled") and (not (forced-colors)) */
+{
+      mask-image: none;
+
+      &::after,
+      &::before {
+        backdrop-filter: blur(2px);
+        content: "";
+        inset-inline: 0;
+        margin-inline: auto;
+        /* Also caps the backdrop-filter surface well under WebRender's
+        4096px limit so the blur doesn't silently drop on large screens. */
+        /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+        max-width: var(--smartwindow-content-max-width);
+        pointer-events: none;
+        position: fixed;
+      }
+
+      &::after {
+        background: linear-gradient(to bottom, var(--ai-background-color) 40%, rgb(from var(--ai-background-color) r g b / 0) 100%);
+        /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+        height: 110px;
+        mask: linear-gradient(var(--color-black) 30%, var(--color-black-alpha-60) 50%, transparent 70%);
+        inset-block-start: 0;
+      }
+
+      &::before {
+        height: var(--size-item-xlarge);
+        inset-block-end: 0;
+        mask: linear-gradient(transparent 30%, var(--color-black-alpha-60) 50%, var(--color-black) 70%);
+        z-index: 1;
+      }
+    }
+
+/* ==== NOVA  chrome/browser/content/browser/aiwindow/components/ai-chat-content.css:90
+ * context: .fullpage-top-box-shadow >> :host([mode="fullpage"]) &
+ * gate:    @media -moz-pref("browser.nova.enabled") and (not (forced-colors)) */
+{
+      display: block;
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+      box-shadow: var(--smartwindow-main-box-shadow);
+    }
+
+/* ==== NOVA  chrome/browser/content/browser/aiwindow/components/ai-chat-content.css:127
+ * context: .chat-inner-wrapper
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+    padding-inline: max(var(--space-medium), calc((100vw - var(--smartwindow-content-max-width) + var(--space-xlarge)) / 2));
+  }
+
+/* ==== NOVA  chrome/browser/content/browser/aiwindow/components/ai-chat-content.css:186
+ * context: .chat-bubble >> .chat-bubble-inner
+ * gate:    @media -moz-pref("browser.nova.enabled") and (not (forced-colors)) */
+{
+      --text-color: light-dark(
+        color-mix(in srgb, var(--color-violet-desaturated-90) 70%, transparent),
+        color-mix(in srgb, var(--color-violet-desaturated-0) 70%, transparent)
+      );
+    }
+
+/* ==== NOVA  chrome/browser/content/browser/aiwindow/components/ai-chat-content.css:219
+ * context: .chat-bubble-user >> .chat-bubble-inner
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+      border: var(--border-width) solid var(--border-color);
+      box-shadow: none;
+
+      @media not (forced-colors) {
+        --chat-bubble-background-color: light-dark(var(--color-white), var(--color-gray-75));
+        --chat-bubble-border-color: light-dark(var(--color-violet-desaturated-10), var(--color-violet-desaturated-50));
+        border-color: var(--chat-bubble-border-color);
+      }
+    }

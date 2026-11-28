@@ -1,0 +1,10 @@
+/* chrome/toolkit/content/mozapps/extensions/components/addons-promo.css: 1 nova-gated blocks */
+
+/* ==== CLASSIC  chrome/toolkit/content/mozapps/extensions/components/addons-promo.css:16
+ * context: (top level)
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+  :host {
+    display: none;
+  }
+}

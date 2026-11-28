@@ -1,0 +1,41 @@
+/* chrome/toolkit/skin/classic/global/findbar.css: 4 nova-gated blocks */
+
+/* ==== CLASSIC  chrome/toolkit/skin/classic/global/findbar.css:30
+ * context: xul|findbar
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+    border-top-color: ThreeDShadow;
+    background-color: -moz-dialog;
+    --findbar-container-height: 28px;
+  }
+
+/* ==== CLASSIC  chrome/toolkit/skin/classic/global/findbar.css:96
+ * context: .findbar-textbox
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+    border-radius: var(--border-radius-small);
+    border: 1px solid var(--input-border-color);
+    min-height: auto;
+    padding: 2px 5px;
+
+    &:focus {
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.23);
+      outline-color: var(--toolbar-field-border-color-focus);
+    }
+  }
+
+/* ==== CLASSIC  chrome/toolkit/skin/classic/global/findbar.css:147
+ * context: .findbar-find-previous, .findbar-find-next
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+    border-radius: var(--border-radius-small);
+    padding: 4px 7px;
+  }
+
+/* ==== CLASSIC  chrome/toolkit/skin/classic/global/findbar.css:238
+ * context: .close-icon.findbar-closebutton
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+    border-radius: var(--border-radius-small);
+    width: 24px;
+  }

@@ -1,0 +1,8 @@
+/* chrome/browser/skin/classic/browser/urlbar/dynamic-results.css: 1 nova-gated blocks */
+
+/* ==== CLASSIC  chrome/browser/skin/classic/browser/urlbar/dynamic-results.css:131
+ * context: .urlbarView-dynamic-calculator-action, .urlbarView-dynamic-unitConversion-action >> &::before
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+      content: "\2014";
+    }

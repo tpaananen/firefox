@@ -1,9 +1,10 @@
-/* Classic (2026) Firefox look on top of forced Nova.
+/* Classic (2026) Firefox look on top of forced Nova: both parts.
+ * install.sh writes its own copy into the profile so a part can be left out
+ * (./install.sh --parts core|extended|all); this one is for a manual copy.
  * Keeps Nova's layout (the collapsed vertical tab strip only fits at Nova sizes)
- * and restores classic colours, radii, borders and shadows on always-visible chrome.
+ * and restores classic colours, radii, borders and shadows.
  * Needs about:config toolkit.legacyUserProfileCustomizations.stylesheets = true. */
 @import url("classic/tokens.css");
-@import url("classic/vertical-tabs.css");
-@import url("classic/horizontal-tabs.css");
-@import url("classic/sidebar.css");
-@import url("classic/toolbars.css");
+@import url("classic/tokens-extended.css");
+@import url("classic/core.css");
+@import url("classic/extended.css");

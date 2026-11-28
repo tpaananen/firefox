@@ -1,0 +1,13 @@
+/* chrome/browser/content/browser/aiwindow/components/ai-chat-message.css: 1 nova-gated blocks */
+
+/* ==== NOVA  chrome/browser/content/browser/aiwindow/components/ai-chat-message.css:138
+ * context: (top level)
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+  .message-assistant {
+    a {
+      --smartwindow-assistant-link-color-active: light-dark(var(--color-violet-80), var(--color-violet-50));
+      --smartwindow-assistant-accent-color-focus: light-dark(var(--color-violet-50), var(--color-violet-10));
+    }
+  }
+}

@@ -1,0 +1,14 @@
+/* chrome/browser/content/browser/firefoxview/fxview-empty-state.css: 1 nova-gated blocks */
+
+/* ==== CLASSIC  chrome/browser/content/browser/firefoxview/fxview-empty-state.css:87
+ * context: (top level)
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+  .header {
+    font-weight: var(--font-weight-heading);
+  }
+
+  .description {
+    margin-block-start: 4px;
+  }
+}

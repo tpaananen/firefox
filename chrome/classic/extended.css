@@ -1,0 +1,6 @@
+/* Extended part, chrome side: popups and panels, findbar and infobars, and the
+ * remaining toolbar/sidebar colours. Classic colours and shapes, Nova spacing.
+ * Needs tokens.css and tokens-extended.css imported before it. */
+@import url("panels.css");
+@import url("content-bars.css");
+@import url("chrome-extras.css");

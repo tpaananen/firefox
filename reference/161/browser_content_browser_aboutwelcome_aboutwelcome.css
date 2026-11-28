@@ -1,0 +1,103 @@
+/* chrome/browser/content/browser/aboutwelcome/aboutwelcome.css: 7 nova-gated blocks */
+
+/* ==== NOVA  chrome/browser/content/browser/aboutwelcome/aboutwelcome.css:383
+ * context: (top level)
+ * gate:    @media (not (prefers-contrast)) and (-moz-pref("browser.nova.enabled")) */
+{
+  :root:not([lwtheme]) #feature-callout[hide-arrow=permanent][zap-border] .screen[pos=callout] .section-main .main-content,
+  :root:not([lwtheme]) #feature-callout[hide-arrow=permanent][zap-border] .background-arrow {
+    background: var(--fc-zap-border-background);
+  }
+  :root:not([lwtheme]) #feature-callout[hide-arrow=permanent][zap-border] .screen[pos=callout] .section-main .main-content,
+  :root:not([lwtheme]) #feature-callout[hide-arrow=permanent][zap-border] .shadow-arrow {
+    border-color: var(--fc-zap-border);
+  }
+  :root:not([lwtheme]) #feature-callout[hide-arrow=permanent][zap-shadow]:where(div) .screen[pos=callout] .section-main::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 7px;
+    border-radius: 60px;
+    filter: blur(30px);
+    box-shadow: -12px -12px 40px 0 light-dark(#E7D9FF, rgba(99, 47, 200, 0.4)), 10px 10px 40px 0 light-dark(#FFD3B7, rgba(255, 138, 87, 0.4));
+  }
+}
+
+/* ==== NOVA  chrome/browser/content/browser/aboutwelcome/aboutwelcome.css:900
+ * context: (top level)
+ * gate:    @media (-moz-pref("browser.nova.enabled")) */
+{
+  #feature-callout .screen[pos=callout] .action-checklist .action-checklist-divider {
+    color: var(--fc-button-background-active);
+  }
+}
+
+/* ==== NOVA  chrome/browser/content/browser/aboutwelcome/aboutwelcome.css:1884
+ * context: (top level)
+ * gate:    @media (not (prefers-contrast)) and (-moz-pref("browser.nova.enabled")) */
+{
+  .onboardingContainer .screen[pos=center].zap-border .main-content {
+    background: linear-gradient(96deg, #B89CFF 20.68%, #FF9565 79.34%) border-box border-area, image(var(--background-color-box)) padding-box;
+    border: 1px solid transparent;
+  }
+  .onboardingContainer .screen[pos=center].zap-shadow .section-main::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 7px;
+    border-radius: 60px;
+    box-shadow: -12px -12px 70px 0 light-dark(#E7D9FF, rgba(99, 47, 200, 0.8)), 10px 10px 70px 0 light-dark(#FFD3B7, rgba(255, 138, 87, 0.8));
+    transition: var(--transition);
+  }
+}
+
+/* ==== NOVA  chrome/browser/content/browser/aboutwelcome/aboutwelcome.css:2713
+ * context: (top level)
+ * gate:    @media (not (prefers-contrast)) and (-moz-pref("browser.nova.enabled")) */
+{
+  .onboardingContainer .screen[pos=split]:where(:not([fullscreen])).zap-border::before {
+    background: linear-gradient(96deg, #B89CFF 20.68%, #FF9565 79.34%) border-box border-area, image(var(--background-color-box)) padding-box;
+    border: 1px solid transparent;
+  }
+  .onboardingContainer .screen[pos=split]:where(:not([fullscreen])).zap-shadow::before {
+    box-shadow: -12px -12px 70px 0 light-dark(#E7D9FF, rgba(99, 47, 200, 0.8)), 10px 10px 70px 0 light-dark(#FFD3B7, rgba(255, 138, 87, 0.8));
+    transition: var(--transition);
+  }
+}
+
+/* ==== NOVA  chrome/browser/content/browser/aboutwelcome/aboutwelcome.css:4355
+ * context: (top level)
+ * gate:    @media (-moz-pref("browser.nova.enabled")) */
+{
+  .onboardingContainer .tiles-single-select-section.single-select .select-item .flair, .onboardingContainer .tiles-single-select-section.theme .select-item .flair {
+    border-radius: var(--border-radius-xlarge);
+    right: 10px;
+    top: -12px;
+    align-content: center;
+  }
+}
+
+/* ==== NOVA  chrome/browser/content/browser/aboutwelcome/aboutwelcome.css:4374
+ * context: (top level)
+ * gate:    @media (-moz-pref("browser.nova.enabled")) */
+{
+  .onboardingContainer .tiles-single-select-section.single-select .select-item .flair.centered, .onboardingContainer .tiles-single-select-section.theme .select-item .flair.centered {
+    top: -5px;
+    align-content: center;
+  }
+}
+
+/* ==== NOVA  chrome/browser/content/browser/aboutwelcome/aboutwelcome.css:4385
+ * context: (top level)
+ * gate:    @media (-moz-pref("browser.nova.enabled")) */
+{
+  .onboardingContainer .tiles-single-select-section.single-select .select-item .flair.centered.backup, .onboardingContainer .tiles-single-select-section.theme .select-item .flair.centered.backup {
+    border-radius: var(--border-radius-xlarge);
+    background-color: var(--button-background-color-primary);
+    color: var(--button-text-color-primary);
+    padding-inline: 12px;
+    align-content: center;
+    top: -9px;
+    width: unset;
+  }
+}

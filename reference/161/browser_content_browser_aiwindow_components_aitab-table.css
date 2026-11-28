@@ -1,0 +1,8 @@
+/* chrome/browser/content/browser/aiwindow/components/aitab-table.css: 1 nova-gated blocks */
+
+/* ==== NOVA  chrome/browser/content/browser/aiwindow/components/aitab-table.css:10
+ * context: :host
+ * gate:    @media (not (-moz-pref("browser.nova.enabled"))) and (not (forced-colors)) */
+{
+    --aitab-table-content-header-border-color: light-dark(var(--color-gray-30), var(--color-gray-60));
+  }

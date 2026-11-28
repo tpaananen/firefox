@@ -1,0 +1,18 @@
+/* chrome/browser/content/browser/aiwindow/components/assistant-message-footer.css: 1 nova-gated blocks */
+
+/* ==== NOVA  chrome/browser/content/browser/aiwindow/components/assistant-message-footer.css:16
+ * context: :host
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    --chat-assistant-footer-button-text-color-hover: light-dark(var(--color-violet-90), var(--color-gray-0));
+    --chat-assistant-footer-button-icon-fill: var(--smartwindow-icon-color-accent-primary-desaturated);
+    --chat-assistant-footer-button-icon-fill-hover: var(--chat-assistant-footer-button-text-color-hover);
+    --chat-assistant-footer-button-bg-hover: light-dark(
+      color-mix(in srgb, var(--color-violet-desaturated-60) 16%, transparent),
+      color-mix(in srgb, var(--color-violet-40) 24%, transparent)
+    );
+    --chat-assistant-footer-button-bg-active: light-dark(
+      color-mix(in srgb, var(--color-violet-desaturated-60) 30%, transparent),
+      color-mix(in srgb, var(--color-violet-40) 36%, transparent)
+    );
+  }

@@ -1,0 +1,3 @@
+/* Extended part, content side (userContent.css): in-content pages.
+ * Needs tokens-content.css imported before it (tokens limited to about:/chrome:). */
+@import url("content-pages.css");

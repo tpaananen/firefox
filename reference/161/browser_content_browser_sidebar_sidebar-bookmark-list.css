@@ -1,0 +1,15 @@
+/* chrome/browser/content/browser/sidebar/sidebar-bookmark-list.css: 2 nova-gated blocks */
+
+/* ==== CLASSIC  chrome/browser/content/browser/sidebar/sidebar-bookmark-list.css:118
+ * context: details summary, .bookmark-folder-label
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+    border-radius: var(--border-radius-small);
+  }
+
+/* ==== CLASSIC  chrome/browser/content/browser/sidebar/sidebar-bookmark-list.css:195
+ * context: sidebar-bookmark-row
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+    border-radius: var(--border-radius-medium);
+  }

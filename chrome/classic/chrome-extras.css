@@ -1,0 +1,57 @@
+/* Extended part: remaining colours on always-visible chrome and in the
+ * sidebar panel pages. Line numbers refer to reference/161/full_<file>.css. */
+
+/* ---- Sidebar border under an lwtheme (sidebar.css:794) --------------------
+ * Nova mixes an opaque border from the content backdrop when the theme leaves
+ * sidebar_border unset; classic falls back to the platform sidebar border
+ * (tokens-platform.css:63). An inline theme value still wins. */
+:root[lwtheme]:not([theme-in-app]):not([style*="--sidebar-border-color:"]) {
+  --sidebar-border-color: -moz-sidebarborder !important;
+}
+
+/* ---- Fire button (toolbarbutton-icons.css:230) ----------------------------
+ * The hover flare animation exists only for Nova; classic shows the static
+ * flame icon (:67). */
+#fire-button > .toolbarbutton-animatable-box {
+  display: none !important;
+}
+
+/* ---- Private windows (content-area.css:18) --------------------------------
+ * Classic content backdrop is the purple gradient; Nova swaps it for the Nova
+ * start-page grey (kept in sync with about:privatebrowsing, which
+ * content-pages.css restores too). */
+:root[privatebrowsingmode="temporary"] {
+  --tabpanel-background-color: linear-gradient(45deg, #722291 0%, #45278d 50%, #393473 100%) !important;
+}
+
+/* ---- Sidebar panel pages (browser/content/sidebar/*.css) -------------------
+ * History, synced tabs, bookmarks and customize are chrome documents in the
+ * sidebar browser, so userChrome.css reaches them. The selected open-tab row
+ * keeps Nova's look (it's tab styling, and it sits in a shadow :host). */
+@-moz-document url-prefix("chrome://browser/content/sidebar/") {
+  /* sidebar.css:52-75: Nova flattens the moz-card groups to bare lists.
+   * Classic card: box background, hairline border, 8px padding. */
+  moz-card {
+    --card-background-color: var(--background-color-box) !important; /* tokens-shared.css:179 */
+    --card-padding: 8px !important;
+    border: var(--sidebar-box-border) !important;
+  }
+  /* sidebar-bookmark-list.css:118, :195; sidebar-tab-list.css:25 */
+  details summary,
+  .bookmark-folder-label {
+    border-radius: var(--border-radius-small) !important;
+  }
+  sidebar-bookmark-row,
+  sidebar-tab-row {
+    border-radius: var(--border-radius-medium) !important;
+  }
+  /* sidebar-customize.css:49, :75, :89 (the checkbox padding stays Nova) */
+  .extensions,
+  moz-fieldset::part(inputs) {
+    background-color: var(--sidebar-box-background) !important;
+    border: var(--sidebar-box-border) !important;
+  }
+  moz-checkbox:not(:last-of-type) {
+    border-bottom: 0.5px solid var(--panel-separator-color) !important;
+  }
+}

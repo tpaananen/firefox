@@ -1,0 +1,61 @@
+/* chrome/browser/content/browser/aiwindow/components/applied-memories-button.css: 2 nova-gated blocks */
+
+/* ==== NOVA  chrome/browser/content/browser/aiwindow/components/applied-memories-button.css:66
+ * context: :host
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    --button-font-size: var(--font-size-small);
+
+    --aiwindow-popover-border-radius: var(--border-radius-xlarge);
+    --aiwindow-popover-gap: var(--space-small);
+    --aiwindow-popover-padding: var(--space-medium);
+
+    --aiwindow-action-row-padding: 0;
+
+    --aiwindow-action-row-button-alignment: left;
+    --aiwindow-action-row-button-padding: var(--space-xsmall) var(--space-small);
+    --aiwindow-action-row-button-width: 100%;
+
+    /* TODO: Bug 2030460 - replace with token when available */
+    --aiwindow-memory-item-border-radius: 20px;
+    --aiwindow-memory-item-color: var(--text-color);
+    --aiwindow-memory-item-font-weight: var(--font-weight);
+    --aiwindow-memory-item-padding: var(--space-small) var(--space-medium);
+
+    --aiwindow-remove-btn-margin-inline-end: var(--space-xsmall);
+
+    @media not (forced-colors) {
+      --aiwindow-popover-bg: light-dark(var(--color-white), var(--color-gray-75));
+      --aiwindow-popover-border-color: light-dark(var(--color-violet-desaturated-20), var(--color-violet-desaturated-50));
+
+      --aiwindow-action-row-btn-ghost-text: light-dark(var(--color-violet-60), var(--color-violet-30));
+
+      --aiwindow-memory-item-bg: light-dark(var(--color-violet-desaturated-0), color-mix(in srgb, var(--color-violet-30) 12%, transparent));
+
+      --aiwindow-remove-btn-bg-hover: light-dark(
+        color-mix(in srgb, var(--color-violet-desaturated-40) 38%, transparent),
+        color-mix(in srgb, var(--color-violet-30) 40%, transparent)
+      );
+
+      --button-background-color-ghost-hover: var(--chat-assistant-footer-button-bg-hover);
+      --button-background-color-ghost-active: var(--chat-assistant-footer-button-bg-active);
+      --button-background-color-ghost-selected: var(--button-background-color-ghost-hover);
+      --button-text-color-ghost-selected: var(--button-text-color-ghost-hover);
+
+      .retry-without-memories-button {
+        --button-background-color-ghost-hover: var(--smartwindow-panel-item-background-color-hover);
+        --button-background-color-ghost-active: var(--smartwindow-panel-item-background-color-active);
+        --button-text-color-ghost: light-dark(var(--color-violet-60), var(--color-violet-30));
+        --button-text-color-ghost-hover: light-dark(var(--color-violet-60), var(--color-violet-30));
+      }
+    }
+  }
+
+/* ==== CLASSIC  chrome/browser/content/browser/aiwindow/components/applied-memories-button.css:129
+ * context: @media (width > 250px) >> moz-button.memories-trigger >> :host([data-open]) &
+ * gate:    @media (not (forced-colors)) and (not -moz-pref("browser.nova.enabled")) */
+{
+        --button-background-color-ghost: var(--chat-assistant-footer-button-bg-hover);
+        --button-background-color-ghost-selected: var(--chat-assistant-footer-button-bg-hover);
+        --button-text-color-ghost-selected: var(--chat-assistant-footer-button-icon-fill);
+      }

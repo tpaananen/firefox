@@ -1,0 +1,8 @@
+/* chrome/browser/content/browser/firefoxview/opentabs-tab-row.css: 1 nova-gated blocks */
+
+/* ==== NOVA  chrome/browser/content/browser/firefoxview/opentabs-tab-row.css:84
+ * context: .fxview-tab-row-container-indicator
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    fill: var(--identity-color);
+  }

@@ -1,0 +1,9 @@
+/* chrome/browser/content/browser/aiwindow/components/input-model-select.css: 1 nova-gated blocks */
+
+/* ==== NOVA  chrome/browser/content/browser/aiwindow/components/input-model-select.css:75
+ * context: .model-item
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+    border-radius: var(--smartwindow-panel-item-border-radius);
+  }

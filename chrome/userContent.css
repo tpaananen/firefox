@@ -1,0 +1,4 @@
+/* Classic (2026) look for in-content pages on forced Nova (extended part).
+ * install.sh writes its own copy into the profile; this one is for a manual copy. */
+@import url("classic/tokens-content.css"); /* about:/chrome: pages only */
+@import url("classic/extended-content.css");

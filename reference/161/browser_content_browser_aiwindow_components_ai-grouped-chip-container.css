@@ -1,0 +1,9 @@
+/* chrome/browser/content/browser/aiwindow/components/ai-grouped-chip-container.css: 1 nova-gated blocks */
+
+/* ==== NOVA  chrome/browser/content/browser/aiwindow/components/ai-grouped-chip-container.css:17
+ * context: :host
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    --ai-grouped-chip-container-border-end-end-radius: var(--border-radius-xsmall);
+    --ai-grouped-chip-container-bg-color: light-dark(var(--color-violet-desaturated-10), var(--color-violet-desaturated-60));
+  }

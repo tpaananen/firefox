@@ -1,0 +1,47 @@
+/* chrome/toolkit/content/global/elements/infobar.css: 1 nova-gated blocks */
+
+/* ==== NOVA  chrome/toolkit/content/global/elements/infobar.css:78
+ * context: (top level)
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+  :host(.infobar) {
+    --info-bar-background-color: transparent;
+    --info-bar-box-shadow: none;
+    --message-bar-icon-container-align-items: center;
+    --message-bar-icon-container-border: none;
+    --message-bar-icon-container-border-radius-start-start: 0;
+    --message-bar-icon-container-border-radius-start-end: 0;
+    --message-bar-icon-container-border-radius-end-start: 0;
+    --message-bar-icon-container-border-radius-end-end: 0;
+    --message-bar-icon-container-padding: 0;
+    --message-bar-icon-container-padding-block-start: 0;
+    --message-bar-icon-container-height: var(--message-bar-icon-size);
+    --message-bar-container-padding-inline: 12px;
+    --message-bar-content-padding-inline: 0;
+    --message-bar-content-padding-block: 0;
+    --message-bar-close-margin-inline-end: 0;
+
+    border-width: 0;
+    border-radius: 0;
+    border-block-start: var(--border-width) solid var(--info-bar-border-color);
+
+    .icon-container {
+      align-self: flex-start;
+      /* Lines up with the first line, not the whole block. text-container already pads itself down, so we have to match that. */
+      /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+      margin-block-start: calc(1.5 * 1lh - var(--message-bar-icon-size));
+    }
+  }
+
+  @media (prefers-contrast) {
+    :host([message-bar-type="infobar"]:last-of-type) {
+      border-end-start-radius: var(--border-radius-medium);
+      border-end-end-radius: var(--border-radius-medium);
+      overflow-y: clip;
+    }
+  }
+
+  :host(.infobar)::before {
+    display: none;
+  }
+}

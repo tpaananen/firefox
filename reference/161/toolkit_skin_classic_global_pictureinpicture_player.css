@@ -1,0 +1,33 @@
+/* chrome/toolkit/skin/classic/global/pictureinpicture/player.css: 4 nova-gated blocks */
+
+/* ==== CLASSIC  chrome/toolkit/skin/classic/global/pictureinpicture/player.css:34
+ * context: body:fullscreen >> #fullscreen
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+      background-size: contain;
+    }
+
+/* ==== CLASSIC  chrome/toolkit/skin/classic/global/pictureinpicture/player.css:410
+ * context: body:not(:fullscreen) #fullscreen
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+    background-size: contain;
+  }
+
+/* ==== CLASSIC  chrome/toolkit/skin/classic/global/pictureinpicture/player.css:544
+ * context: #playback-rate-slider >> &::-moz-range-track
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+      /* stylelint-disable-next-line stylelint-plugin-mozilla/no-base-design-tokens */
+      background-color: var(--color-gray-70);
+    }
+
+/* ==== CLASSIC  chrome/toolkit/skin/classic/global/pictureinpicture/player.css:584
+ * context: .playback-rate-preset
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+    border-radius: var(--border-radius-small);
+    min-width: auto;
+    min-height: auto;
+    padding: var(--space-small);
+  }

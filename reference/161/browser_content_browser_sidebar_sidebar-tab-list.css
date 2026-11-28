@@ -1,0 +1,8 @@
+/* chrome/browser/content/browser/sidebar/sidebar-tab-list.css: 1 nova-gated blocks */
+
+/* ==== CLASSIC  chrome/browser/content/browser/sidebar/sidebar-tab-list.css:25
+ * context: sidebar-tab-row
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+    border-radius: var(--border-radius-medium);
+  }

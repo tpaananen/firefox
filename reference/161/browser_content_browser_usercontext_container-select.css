@@ -1,0 +1,11 @@
+/* chrome/browser/content/browser/usercontext/container-select.css: 1 nova-gated blocks */
+
+/* ==== NOVA  chrome/browser/content/browser/usercontext/container-select.css:28
+ * context: (top level)
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+  .select-option-icon,
+  panel-item[icon]::part(button) {
+    fill: var(--identity-color);
+  }
+}

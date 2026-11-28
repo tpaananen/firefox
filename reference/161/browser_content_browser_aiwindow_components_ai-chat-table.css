@@ -1,0 +1,8 @@
+/* chrome/browser/content/browser/aiwindow/components/ai-chat-table.css: 1 nova-gated blocks */
+
+/* ==== NOVA  chrome/browser/content/browser/aiwindow/components/ai-chat-table.css:28
+ * context: .table-copy-button >> @media not (forced-colors)
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+      --button-icon-fill: var(--smartwindow-icon-color-accent-primary-desaturated);
+    }

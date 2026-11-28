@@ -1,0 +1,160 @@
+/* chrome/browser/skin/classic/browser/controlcenter/panel.css: 12 nova-gated blocks */
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/controlcenter/panel.css:12
+ * context: :root
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    --trustpanel-highlight-bg: light-dark(var(--color-violet-10), var(--color-violet-desaturated-70));
+    /* White cards use the standard border token, like the breach alert card;
+       tinted states override these below. */
+    --trustpanel-card-border-color: var(--border-color);
+    --trustpanel-card-divider-color: var(--border-color);
+  }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/controlcenter/panel.css:24
+ * context: #trustpanel-popup:is([tracking-protection="enabled"], [tracking-protection="disabled"])
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    --trustpanel-card-border-color: light-dark(color-mix(in srgb, black 6%, transparent), color-mix(in srgb, white 12%, transparent));
+    --trustpanel-card-divider-color: light-dark(color-mix(in srgb, black 12%, transparent), color-mix(in srgb, white 12%, transparent));
+  }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/controlcenter/panel.css:931
+ * context: #trustpanel-graphic-section
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    padding-block-start: var(--space-large);
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-large);
+    align-self: stretch;
+    border: var(--border-width) solid var(--trustpanel-card-border-color);
+    border-radius: var(--border-radius-large);
+  }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/controlcenter/panel.css:942
+ * context: (top level)
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+  .trustpanel-card-main {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: var(--space-large);
+    align-self: stretch;
+  }
+
+  .trustpanel-card-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-small);
+    align-self: stretch;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  /* Only the text vbox inside the row needs to fill horizontal space alongside
+     the shield icon. */
+  .trustpanel-card-main > .trustpanel-card-content {
+    flex: 1 0 0;
+  }
+
+  .trustpanel-card-content > label,
+  .trustpanel-card-content > description,
+  .trustpanel-card-content > .trustpanel-header {
+    margin: 0;
+  }
+
+  .trustpanel-card-divided {
+    border-top: var(--border-width) solid var(--trustpanel-card-divider-color);
+  }
+}
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/controlcenter/panel.css:1012
+ * context: (top level)
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+  #trustpanel-popup[tracking-protection="warning"] #trustpanel-graphic-section,
+  #trustpanel-popup[connection="not-secure"] #trustpanel-graphic-section,
+  #trustpanel-popup[connection="cert-error-page"] #trustpanel-graphic-section {
+    background: none;
+  }
+
+  #trustpanel-popup[tracking-protection="disabled"] #trustpanel-graphic-section {
+    background: var(--background-color-box-info);
+  }
+
+  /* Only one secondary section in the card per state. When the insecure
+     callout is active (tracking-protection="warning"), it trumps the blocker
+     callout. When ETP is off (tracking-protection="disabled") the blocker
+     count is meaningless, so hide it too. */
+  #trustpanel-popup[tracking-protection="warning"] #trustpanel-blocker-section,
+  #trustpanel-popup[tracking-protection="disabled"] #trustpanel-blocker-section {
+    display: none;
+  }
+}
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/controlcenter/panel.css:1050
+ * context: #trustpanel-graphic-image-legacy
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    display: none;
+  }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/controlcenter/panel.css:1058
+ * context: #trustpanel-graphic-image
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    display: revert;
+    width: var(--size-image-medium);
+    height: var(--size-image-medium);
+    flex-shrink: 0;
+    background-image: var(--trustpanel-image-nova);
+  }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/controlcenter/panel.css:1071
+ * context: #trustpanel-graphic-section-text
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    align-self: flex-start;
+    margin-inline-start: 0;
+  }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/controlcenter/panel.css:1166
+ * context: .trustpanel-graphic-inner
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    margin: 0;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/controlcenter/panel.css:1177
+ * context: #trustpanel-blocker-section
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    border: none;
+    border-top: var(--border-width) solid var(--trustpanel-card-divider-color);
+    padding-top: var(--space-large);
+  }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/controlcenter/panel.css:1196
+ * context: #trustpanel-insecure-section
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    border: none;
+    border-top: var(--border-width) solid var(--trustpanel-card-divider-color);
+    padding-block-start: var(--space-large);
+  }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/controlcenter/panel.css:1215
+ * context: #trustpanel-insecure-section >> .trustpanel-header
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+      background-image: none;
+      padding-inline-start: 0;
+    }

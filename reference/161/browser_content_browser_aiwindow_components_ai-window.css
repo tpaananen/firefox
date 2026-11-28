@@ -1,0 +1,41 @@
+/* chrome/browser/content/browser/aiwindow/components/ai-window.css: 2 nova-gated blocks */
+
+/* ==== NOVA  chrome/browser/content/browser/aiwindow/components/ai-window.css:248
+ * context: moz-button.new-chat-icon-button, moz-button.close-sidebar-button >> @media not (forced-colors)
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+      --button-icon-fill: light-dark(var(--color-violet-desaturated-60), var(--color-violet-desaturated-40));
+      --button-background-color-ghost: light-dark(var(--color-white), var(--color-gray-70));
+      --button-background-color-ghost-hover: var(--button-background-color-ghost);
+      --button-background-color-ghost-active: var(--button-background-color-ghost);
+      --button-background-color-ghost-selected: var(--button-background-color-ghost);
+    }
+
+/* ==== NOVA  chrome/browser/content/browser/aiwindow/components/ai-window.css:262
+ * context: moz-button.new-chat-icon-button, moz-button.close-sidebar-button
+ * gate:    @media -moz-pref("browser.nova.enabled") and (not (forced-colors)) */
+{
+    &::part(button) {
+      --nova-border-gradient: linear-gradient(
+        180deg,
+        transparent 35%,
+        color-mix(in srgb, var(--color-violet-40) 30%, transparent) 80%,
+        color-mix(in srgb, var(--color-violet-40) 50%, transparent) 100%
+      );
+      border: var(--border-width) solid transparent;
+      background:
+        image(var(--button-background-color-ghost)) padding-box,
+        var(--nova-border-gradient) border-box;
+      color: var(--button-text-color-ghost);
+    }
+
+    &:is(:hover, :active)::part(button) {
+      --nova-border-gradient: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--color-violet-40) 10%, transparent) 5%,
+        color-mix(in srgb, var(--color-violet-40) 30%, transparent) 20%,
+        color-mix(in srgb, var(--color-violet-40) 40%, transparent) 40%,
+        color-mix(in srgb, var(--color-violet-40) 90%, transparent) 100%
+      );
+    }
+  }

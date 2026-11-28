@@ -1,0 +1,9 @@
+/* chrome/browser/skin/classic/browser/smartwindowGroupTabs.css: 1 nova-gated blocks */
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/smartwindowGroupTabs.css:158
+ * context: .swgt-group-icon
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    fill: var(--tab-group-background-color);
+    stroke: var(--tab-group-background-color);
+  }

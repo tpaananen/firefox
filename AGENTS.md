@@ -1,29 +1,56 @@
 # AGENTS.md
 
-This repo has a `userChrome.css`. It restores the classic, pre-Nova look of Firefox's
-always-visible chrome once Nova is forced on (December 2026). The main user runs vertical
-tabs in the narrow, collapsed strip at normal density, with a third-party AMOLED (all black)
-lightweight theme. Settings and other in-content pages are out of scope.
+This repo restores the classic, pre-Nova look of Firefox once Nova is forced on (December
+2026). The main user runs vertical tabs in the narrow, collapsed strip at normal density,
+with a third-party AMOLED (all black) lightweight theme.
+
+It ships as two parts that install separately or together
+(`./install.sh --parts core|extended|all`, default `all`):
+
+- **core**: tabs (vertical and horizontal), the sidebar frame, toolbars, and the closed
+  urlbar. This was the original scope.
+- **extended**: popups and panels (urlbar dropdown, app menu, trust panel, downloads,
+  container colours), findbar, infobars, sidebar panel pages, and in-content pages
+  (about:preferences, about:firefoxview, about:privatebrowsing, … through
+  `userContent.css`).
 
 ## Layout
 
 ```
-chrome/userChrome.css          @import list only
-chrome/classic/tokens.css      GENERATED: do not hand-edit, run tools/build-tokens.sh
+chrome/userChrome.css          both parts, for a manual copy (install.sh writes its own)
+chrome/userContent.css         extended part's content side, for a manual copy
+chrome/classic/tokens.css      GENERATED (tools/build-tokens.sh), shared base of both parts
+chrome/classic/tokens-extended.css  GENERATED, extended: urlbarview, panel-list/-item, moz-* tokens
+chrome/classic/tokens-content.css   GENERATED, both of the above wrapped to about:/chrome: documents
+chrome/classic/core.css        core part: @import list of the four files below
 chrome/classic/vertical-tabs.css  hand-written; the priority (also tab visuals shared with horizontal)
 chrome/classic/horizontal-tabs.css  hand-written; horizontal-only rules, incl. classic sizing
 chrome/classic/sidebar.css     hand-written
 chrome/classic/toolbars.css    hand-written
+chrome/classic/extended.css    extended part, chrome side: @import list of the three below
+chrome/classic/panels.css      hand-written; containers, trust panel, app menu, downloads
+chrome/classic/content-bars.css  hand-written; findbar, infobars
+chrome/classic/chrome-extras.css  hand-written; sidebar border, fire button, private bg, sidebar pages
+chrome/classic/extended-content.css  extended part, content side: @import list
+chrome/classic/content-pages.css  hand-written; about: pages, every rule inside @-moz-document
 reference/161/                 snapshot of Firefox 161 CSS (see below)
-tools/extract-reference.sh     snapshot the installed Firefox into reference/<version>/
+tools/extract-reference.sh     snapshot every Nova-gated file of the installed Firefox
 tools/nova_blocks.py           dump every browser.nova.enabled-gated block, with its context
-tools/token_diff.py            classic value for every token a *-nova layer redefines
-tools/build-tokens.sh          reference/161 -> chrome/classic/tokens.css
-install.sh                     symlink chrome/ into the default profile (backs up the old one)
+tools/token_cascade.py         classic cascade of every Nova-touched design token, per document type
+tools/token_diff.py            same-file classic value per Nova token (component token files)
+tools/build-tokens.sh          reference/161 -> the three generated token files
+install.sh                     install a part set into a profile (see below)
 ```
 
-`install.sh` symlinks `chrome/`, so edits to the repo are live in the profile. The user
-only has to restart Firefox.
+`install.sh [--parts core|extended|all] [profile]` makes the profile's `chrome/` a real
+directory. It symlinks `chrome/classic` to the repo, so edits are live (the user only has to
+restart Firefox), and generates `userChrome.css` (and, unless the part set is core,
+`userContent.css`) as import lists for the chosen parts. Re-run it to switch parts. It
+replaces the old whole-`chrome/` symlink and backs up any other `chrome/` that it didn't
+generate.
+
+Keep the parts independent. Core files must not depend on extended ones, and new non-tab
+work goes into the extended files, so `--parts core` keeps looking exactly as it did.
 
 ## How Nova is gated, and why the snapshot matters
 
@@ -33,6 +60,9 @@ also sit in `@layer tokens-*-nova` layers inside that gate. The pref
 (defaults/preferences/firefox.js) is due to be removed. The classic branches will most
 likely be deleted with it, so `reference/161/` is the only record of the classic values.
 Never delete it.
+
+The snapshot covers every CSS file in both omni.ja trees that mentions the pref (100 files
+in 161), including ones not styled yet, because they can't be recovered later.
 
 - `reference/161/<file>.css`: only the gated blocks, each with a header saying CLASSIC or
   NOVA, its source line and its enclosing selector chain.
@@ -52,28 +82,59 @@ favicons are clipped and the mute icon overlaps them. Nova pins the strip at 50p
 
 So **do not restore classic sizing or spacing tokens.** Restore only visuals: radii,
 colours, borders, shadows, the selected-tab treatment, the container stripe and tab-group
-styling. `token_diff.py` has a `SIZING` set of tokens it deliberately skips. Keep that list
-up to date when you add tokens.
+styling. `token_diff.py` has a `SIZING` set of tokens that both generators deliberately
+skip. Keep that list up to date when you add tokens.
 
 **Exception: horizontal tabs.** The horizontal strip is 44px in both designs (Nova: 32px
 tab plus 2×6px margin, classic: 36px plus 2×4px), so `horizontal-tabs.css` restores classic
 tab sizing under `@media not -moz-pref("sidebar.verticalTabs")`. It's hand-set there, and
 the tokens stay in `SIZING` so tokens.css never applies them globally.
 
+**Extended part.** Outside the tab strip there is no 50px constraint, but the rule is the
+same for consistency: radii, borders, shadows and colours, not spacing.
+`token_diff.py --no-spacing` (used for tokens-extended.css) also skips every token whose
+name matches `SPACING_RE`. The one exception is padding that is part of a restored box: a
+classic bordered card without its padding looks broken (the trust panel inner boxes, the
+sidebar `moz-card`).
+
 Example of working within Nova's geometry: Nova gives every `.tab-background` a 1px
 transparent border. It is kept, because removing it changes the tab size. As a result, the
 classic container stripe gets negative 1px margins so it sits on that border and isn't
 hidden under the audio/mute overlay.
+
+## How tokens are generated
+
+Chrome windows load `tokens-shared` + `tokens-platform` (global-shared.css), and
+in-content pages load `tokens-shared` + `tokens-brand` (in-content/common-shared.css).
+A token's classic value often comes from a different file than Nova's override. For
+example, Nova sets `--text-color` in tokens-shared's foundation-nova layer, and classic takes
+it from platform or brand. So `token_cascade.py` re-emits, for each token any Nova gate
+touches, every classic declaration from the files that document type loads, in author
+cascade order (layer, file, source). The classic forced-colors/prefers-contrast branches
+come along too. Selectors are `:where()`-wrapped, so within the user sheet source order
+decides and any hand-written override with real specificity wins. tokens.css is the
+chrome set (plus tab and urlbar tokens). tokens-content.css is the content set.
+
+Component token files (panel-list, moz-toggle, urlbarview, …) are self-contained, so
+`token_diff.py` (same file, same context) still handles them, into tokens-extended.css.
 
 ## Override mechanics
 
 - userChrome.css is a user-level sheet. **User `!important` beats author CSS, including
   inline styles and `@layer` tokens.** Every override needs `!important`. Nesting is
   fine (Firefox supports CSS nesting).
-- Shadow DOM: only inherited custom properties cross into it. Shadow `:host` rules
-  re-declare tokens on the host, so target the host element directly when needed. An
-  example is `.urlbar` for urlbar variables. The sidebar launcher (sidebar-main.css) only
-  had Nova *sizing* changes, so nothing there needed overriding.
+- Shadow DOM: shadow `:host` rules re-declare tokens on the host, so set tokens on the
+  host element itself (for example `.urlbar` for urlbar variables). A user `!important` on
+  the host beats `:host`. **User-sheet rules also match elements inside shadow trees**
+  (verified headless on 161), so a bare selector like `.icon-container` or `moz-card`
+  reaches into components. A `:root`-prefixed selector can't, because it stops at the
+  shadow boundary. That's why token_diff emits a bare host selector next to `:root`
+  (`file.css=HOST` arguments in build-tokens.sh). The sidebar launcher (sidebar-main.css)
+  only had Nova *sizing* changes, so nothing there needed overriding.
+- **userContent.css also applies to every website.** Every content-side rule must sit
+  inside `@-moz-document url-prefix("about:"…)`. tokens-content.css is the token set
+  wrapped that way. A site's own `--text-color` and similar must never change. The headless
+  check uses a file:// page that sets those variables.
 - `-moz-pref()` media queries work in userChrome.css, so the sheet can branch on
   `sidebar.revamp`, `sidebar.visibility` and similar prefs.
 
@@ -98,6 +159,10 @@ would beat the theme's inline values, so overrides are scoped like this:
   property that never shows up. Then run
   `firefox --headless --no-remote --profile <scratch profile> --screenshot out.png file://…`
   and read the PNG.
+- In-content pages *can* be checked headless. Install a part set into a scratch profile
+  (`./install.sh --parts all <dir>`, plus a `user.js` that enables
+  `toolkit.legacyUserProfileCustomizations.stylesheets`) and screenshot `about:preferences`
+  etc. Compare against a profile with `browser.nova.enabled=false`.
 - Headless screenshots only capture page content, not the browser's own toolbars and
   tabs. Visual checks need the user's real browser. They send screenshots: compare against
   Nova (`browser.nova.enabled=true`, the default and the December target) and against
@@ -106,13 +171,24 @@ would beat the theme's inline values, so overrides are scoped like this:
   tab groups collapsed and expanded), expanded or expand-on-hover sidebar, the selected
   tab, the sidebar panel, the urlbar, light/dark/lwtheme. Horizontal tabs
   (`sidebar.verticalTabs=false`): strip height, close-button shrink on hover, audio
-  button, group label chip and line end, split view, compact density.
+  button, group label chip and line end, split view, compact density. Extended: urlbar
+  dropdown, app menu, trust panel, downloads panel, container menu and urlbar label,
+  findbar, an infobar, the sidebar bookmarks/history panel, about:preferences,
+  about:privatebrowsing (both in and outside a private window).
 
 ## Known gaps
 
 - The urlbar's *open* dropdown keeps Nova's joint-background geometry. Classic's
   "grow over the toolbar" values were removed along with it.
 - The content-area frame keeps Nova's border and shape, with the classic 8px radius.
+- Structural Nova redesigns keep Nova's layout, with classic colours and shapes: the trust
+  panel card and shield graphic, the app-menu update banner (pulse ring), the Nova FxA
+  label, the downloads blocked subview, the about:addons card messages, the
+  about:privatebrowsing page, about:welcome, and the new tab page (a separate Nova
+  stylesheet, so tokens only).
+- The extension popup body keeps Nova's 24px radius (extension-popup-panel.css:8). It
+  can't be scoped to popups only from userContent.css.
+- The selected open-tab row in the sidebar keeps Nova's look (it's tab styling).
 - The colour palette (`--color-*`) is restored globally. Nova-only shades
   (gray-05/15/…, violet-desaturated-*) remain, so a Nova rule that uses them may look
   slightly off.

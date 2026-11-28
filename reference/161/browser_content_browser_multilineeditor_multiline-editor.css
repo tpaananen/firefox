@@ -1,0 +1,12 @@
+/* chrome/browser/content/browser/multilineeditor/multiline-editor.css: 1 nova-gated blocks */
+
+/* ==== NOVA  chrome/browser/content/browser/multilineeditor/multiline-editor.css:20
+ * context: (top level)
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+  /* TODO: Bug 2033070 -  Nova tokens were implemented as the default value for the custom properties, and the fallbacks (and lint exceptions) will need to be removed after launch */
+  :host {
+    --multiline-editor-mention-placeholder-background-color: light-dark(var(--color-violet-desaturated-10), var(--color-violet-desaturated-60));
+    --multiline-editor-mention-placeholder-border-color: light-dark(var(--color-violet-desaturated-10), var(--color-violet-desaturated-60));
+  }
+}

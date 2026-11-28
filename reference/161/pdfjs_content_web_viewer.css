@@ -1,0 +1,927 @@
+/* chrome/pdfjs/content/web/viewer.css: 80 nova-gated blocks */
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:78
+ * context: :root
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+    --hover-filter: none;
+    --button-disabled-opacity: var(--button-opacity-disabled);
+    --button-secondary-hover-border-color: var(--button-border-color-hover);
+    --button-secondary-active-border-color: var(--button-border-color-active);
+  }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:267
+ * context: .messageBar
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+    --message-bar-close-button-border-radius: var(--button-border-radius);
+  }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:389
+ * context: #editorUndoBar
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+    --message-bar-icon-color: var(--icon-color-information);
+    --message-bar-bg-color: var(--background-color-box);
+    --message-bar-border-color: var(--border-color-deemphasized);
+  }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:444
+ * context: .dialog
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+    --dialog-border-color: var(--border-color-deemphasized);
+    --dialog-shadow: var(--box-shadow-level-3);
+    --separator-color: var(--border-color-deemphasized);
+  }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:1798
+ * context: :root
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+    --button-signature-hover-bg: var(--button-background-color-hover);
+    --button-signature-active-bg: var(--button-background-color-active);
+  }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:2143
+ * context: #addSignatureDialog >> .mainContainer >> #addSignatureActionContainer >> > [role="tabpanel"] >> &#addSignatureDrawContainer >> #thickness >> > div
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+                border-radius: var(--border-radius-small)
+                  var(--border-radius-small) 0 0;
+              }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:2388
+ * context: #editorSignatureParamsToolbar >> #addSignatureDoorHanger >> .toolbarAddSignatureButtonContainer >> button
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+          border-radius: var(--border-radius-small);
+        }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:2433
+ * context: #editorSignatureParamsToolbar >> #addSignatureDoorHanger >> .toolbarAddSignatureButtonContainer >> .toolbarAddSignatureButton
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+          border-radius: var(--border-radius-small);
+        }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:2457
+ * context: #editorSignatureParamsToolbar >> #addSignatureDoorHanger >> .toolbarAddSignatureButtonContainer >> .toolbarAddSignatureButton >> > svg
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+            border-radius: var(--border-radius-small);
+          }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:2479
+ * context: #editorSignatureParamsToolbar >> #addSignatureDoorHanger >> .toolbarAddSignatureButtonContainer >> .toolbarAddSignatureButton >> &:is(:hover, :active) > svg
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+            border-radius: var(--border-radius-small) 0 0
+              var(--border-radius-small);
+          }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:2539
+ * context: .commentPopup, #commentManagerDialog
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+    border-radius: var(--border-radius-medium);
+  }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:2777
+ * context: #editorCommentsSidebar, .commentPopup
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+    --comment-date-fg-color: color-mix(
+      in srgb,
+      var(--comment-fg-color) 69%,
+      transparent
+    );
+    --comment-bg-color: var(--background-color-box-info);
+    --comment-border-color: var(--border-color-deemphasized);
+    --comment-count-bg-color: var(--background-color-information);
+    --comment-indicator-active-fg-color: var(--color-accent-primary-active);
+    --comment-indicator-focus-fg-color: var(--icon-color);
+
+    --button-comment-color: var(--toolbarbutton-icon-fill);
+    --button-comment-active-bg: var(--toolbarbutton-background-color-active);
+    --button-comment-hover-bg: var(--toolbarbutton-background-color-hover);
+  }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:2862
+ * context: #editorCommentsSidebar >> #editorCommentsSidebarHeader >> .commentCount >> #editorCommentsSidebarCount
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+          border-radius: var(--border-radius-small);
+        }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:2915
+ * context: #editorCommentsSidebar >> #editorCommentsSidebarHeader >> #editorCommentsSidebarCloseButton
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+        border-radius: var(--button-border-radius);
+
+        &:focus-visible {
+          outline: var(--focus-outline);
+          outline-offset: var(--focus-outline-offset);
+        }
+      }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:2951
+ * context: #editorCommentsSidebar >> #editorCommentsSidebarListContainer >> #editorCommentsSidebarList >> .sidebarComment
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+          border-radius: var(--border-radius-medium);
+          border-width: 1px;
+        }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:3654
+ * context: .annotationEditorLayer :is( .freeTextEditor, .inkEditor, .stampEditor, .highlightEditor, .signatureEditor ), .textLayer >> .editToolbar
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+      --editor-toolbar-bg-color: var(--background-color-box);
+      --editor-toolbar-fg-color: var(--toolbarbutton-icon-fill);
+      --editor-toolbar-border-color: var(--border-color-deemphasized);
+      --editor-toolbar-hover-bg-color: var(
+        --toolbarbutton-background-color-hover
+      );
+      --editor-toolbar-shadow: var(--box-shadow-level-2);
+      --editor-toolbar-height: var(--size-item-large);
+      --alt-text-warning-color: var(--icon-color-information);
+    }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:3716
+ * context: .annotationEditorLayer :is( .freeTextEditor, .inkEditor, .stampEditor, .highlightEditor, .signatureEditor ), .textLayer >> .editToolbar
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+      border-radius: var(--panel-border-radius);
+    }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:3813
+ * context: .annotationEditorLayer :is( .freeTextEditor, .inkEditor, .stampEditor, .highlightEditor, .signatureEditor ), .textLayer >> .editToolbar >> .buttons >> > :not(.divider)
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+          &:is(:hover, :focus-visible) {
+            border-radius: var(--button-border-radius);
+          }
+        }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:3897
+ * context: .annotationEditorLayer :is( .freeTextEditor, .inkEditor, .stampEditor, .highlightEditor, .signatureEditor ), .textLayer >> .editToolbar >> .buttons >> .altText >> .tooltip >> &.show
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+              --alt-text-tooltip-bg: var(--background-color-box);
+              --alt-text-tooltip-border: var(--border-color-deemphasized);
+              --alt-text-tooltip-shadow: var(--box-shadow-level-2);
+
+              border-radius: var(--border-radius-xsmall);
+            }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:4030
+ * context: .annotationEditorLayer .stampEditor >> .noAltTextBadge
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+      --no-alt-text-badge-border-color: var(--border-color-deemphasized);
+      --no-alt-text-badge-bg-color: var(--background-color-box);
+      --no-alt-text-badge-fg-color: var(--icon-color);
+    }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:4058
+ * context: .annotationEditorLayer .stampEditor >> .noAltTextBadge
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+      border-radius: var(--border-radius-xsmall);
+    }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:4262
+ * context: .dialog.newAltText
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+    --preview-image-bg-color: var(--background-color-box-info);
+  }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:4448
+ * context: .colorPicker
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+    --selected-outline-color: var(--color-accent-primary);
+    --swatch-border-color: var(--border-color-deemphasized);
+  }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:4476
+ * context: .basicColorPicker
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+    width: auto;
+    aspect-ratio: 1;
+    padding: var(--space-small);
+  }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:4581
+ * context: .annotationEditorLayer >> .highlightEditor >> .editToolbar >> .buttons >> .colorPicker >> &:has(.dropdown:not(.hidden))
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+              background-color: var(--toolbarbutton-background-color-active);
+              border-radius: var(--button-border-radius);
+            }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:4632
+ * context: .annotationEditorLayer >> .highlightEditor >> .editToolbar >> .buttons >> .colorPicker >> .dropdown
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+              flex-direction: row;
+              gap: var(--space-small);
+              padding: var(--space-small);
+              width: max-content;
+              inset-inline-start: 50%;
+              translate: calc(-50% * var(--dir-factor));
+              border-radius: var(--border-radius-medium);
+
+              button {
+                width: auto;
+                flex: 0 0 auto;
+
+                > .swatch {
+                  width: var(--size-item-medium);
+                  height: var(--size-item-medium);
+                }
+              }
+            }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:4884
+ * context: .popupMenu
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+    --menuitem-gap: var(--space-small);
+    --menuitem-border-radius: var(--panel-menuitem-border-radius);
+    --menu-box-shadow: var(--box-shadow-level-2);
+    --menu-border-color: var(--border-color-deemphasized);
+    --menuitem-hover-bg: var(--button-background-color-menu-hover);
+    --menuitem-text-hover-fg: var(--button-text-color-menu-hover);
+    --menuitem-active-bg: var(--button-background-color-menu-active);
+    --menuitem-text-active-fg: var(--button-text-color-menu-active);
+    --menuitem-focus-border-color: transparent;
+    --disabled-opacity: var(--button-opacity-disabled);
+  }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:4934
+ * context: .popupMenu
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+    padding: var(--space-small) 0;
+    border-radius: var(--panel-border-radius);
+  }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:5020
+ * context: .popupMenu >> > button >> &:not(:disabled) >> &:focus-visible
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+          outline: var(--focus-outline);
+          outline-offset: var(--focus-outline-inset);
+        }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:5054
+ * context: .popupMenu >> > button
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+      height: auto;
+      min-height: var(--size-item-large);
+      width: auto;
+      margin: var(--panel-menuitem-margin);
+      padding: var(--panel-menuitem-padding);
+
+      &.selected::after {
+        inset-inline-start: var(--panel-menuitem-padding-inline);
+      }
+
+      > span {
+        padding-inline-start: 0;
+      }
+    }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:5071
+ * context: .popupMenu
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+    &.withMark > button {
+      padding-inline-start: calc(
+        var(--panel-menuitem-padding-inline) + var(--menu-mark-icon-size) +
+          var(--menuitem-gap)
+      );
+    }
+  }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:5095
+ * context: .treeView
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+    --treeitem-color: var(--text-color);
+    --treeitem-bg-color: var(--toolbarbutton-background-color-hover);
+    --treeitem-hover-color: var(--text-color);
+    --treeitem-selected-color: var(--text-color);
+    --treeitem-selected-bg-color: var(--toolbarbutton-background-color-active);
+
+    padding-inline: var(--panel-menuitem-margin-inline);
+  }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:5143
+ * context: .treeView >> &.withNesting >> .treeItemToggler >> &:hover + a, &:hover ~ .treeItems
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+          border-radius: var(--panel-menuitem-border-radius);
+        }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:5186
+ * context: .treeView >> .treeItem >> > a
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+        box-sizing: border-box;
+        min-width: 100%;
+        padding-block: var(--space-xsmall);
+        padding-inline: var(--space-small);
+        border-radius: var(--panel-menuitem-border-radius);
+      }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:5200
+ * context: .treeView >> .treeItem >> > a >> &:hover
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+          border-radius: var(--panel-menuitem-border-radius);
+        }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:5347
+ * context: #viewsManager
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+    --sidebar-bg-color: var(--background-color-box);
+    --sidebar-backdrop-filter: none;
+    --header-bg: var(--background-color-box);
+    --status-undo-bg: color-mix(
+      in srgb,
+      var(--color-accent-primary) 8%,
+      transparent
+    );
+    --status-warning-bg: var(--background-color-box-info);
+    --indicator-warning-color: var(--icon-color-critical);
+    --image-border-color: var(--border-color-deemphasized);
+    --image-hover-border-color: var(--border-color-interactive);
+    --image-page-number-bg: var(--background-color-box-info);
+    --image-current-page-number-fg: var(--button-text-color-primary);
+    --image-dragging-placeholder-bg: color-mix(
+      in srgb,
+      var(--color-accent-primary) 8%,
+      transparent
+    );
+    --multiple-dragging-bg: var(--background-color-box);
+  }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:5903
+ * context: #viewsManager >> #viewsManagerContent >> #thumbnailsView >> &.pasteMode >> > .thumbnail >> > .thumbnailPasteButton
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+              border-radius: var(--button-border-radius);
+            }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:5949
+ * context: #viewsManager >> #viewsManagerContent >> #thumbnailsView >> > .thumbnail >> &:not(.isDragging) > .thumbnailImageContainer::after
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+            border-radius: var(--border-radius-circle);
+          }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:6003
+ * context: #viewsManager >> #viewsManagerContent >> #thumbnailsView >> > .thumbnail >> > .thumbnailImageContainer
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+            border-radius: var(--border-radius-medium);
+          }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:6016
+ * context: #viewsManager >> #viewsManagerContent >> #thumbnailsView >> > .thumbnail >> > .thumbnailImageContainer >> img
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+              border-radius: var(--border-radius-medium);
+            }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:6142
+ * context: #viewsManager >> #viewsManagerContent >> #thumbnailsView >> > .thumbnail >> > .thumbnailImageContainer >> &.draggingThumbnail >> &.multiple >> > .thumbnailImageContainer
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+                  border-radius: var(--border-radius-medium);
+                }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:6151
+ * context: #viewsManager >> #viewsManagerContent >> #thumbnailsView >> > .thumbnail >> > .thumbnailImageContainer >> &.draggingThumbnail >> &.multiple >> &::after
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+                  border-radius: calc(
+                    var(--border-radius-medium) *
+                      var(--thumbnail-dragging-scale)
+                  );
+                }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:6188
+ * context: #viewsManager >> #viewsManagerContent >> #attachmentsView
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+        --attachment-color: var(--text-color);
+        --attachment-hover-color: var(--text-color);
+        --attachment-bg-color: var(--toolbarbutton-background-color-hover);
+      }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:6197
+ * context: #viewsManager >> #viewsManagerContent >> #attachmentsView >> > ul
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+          padding-inline: var(--panel-menuitem-margin-inline);
+        }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:6223
+ * context: #viewsManager >> #viewsManagerContent >> #attachmentsView >> > ul >> > li > a
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+            box-sizing: border-box;
+            min-width: 100%;
+            padding-block: var(--space-xsmall);
+            padding-inline: var(--space-small);
+
+            &,
+            &:hover {
+              border-radius: var(--panel-menuitem-border-radius);
+            }
+          }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:6261
+ * context: .sidebar
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+    --sidebar-border-color: var(--border-color-deemphasized);
+    --sidebar-box-shadow: var(--box-shadow-level-2);
+    --sidebar-border-radius: var(--panel-border-radius);
+  }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:6311
+ * context: .sidebar >> .sidebarResizer
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+      border-inline-width: 0;
+      border-radius: var(--border-radius-large);
+    }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:6349
+ * context: :root
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+    --new-badge-bg: var(--background-color-success);
+    --new-badge-color: var(--text-color);
+    --new-badge-border-color: transparent;
+  }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:6377
+ * context: .newBadge
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+    border-radius: var(--border-radius-circle);
+    padding-inline: var(--space-small);
+  }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:6593
+ * context: :root
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+    --sig-card-border: var(--border-color-deemphasized);
+    --sig-card-nested-bg: var(--background-color-box-info);
+    --sig-row-color: var(--text-color);
+    --sig-detail-color: var(--text-color-deemphasized);
+    --sig-divider-color: var(--border-color-deemphasized);
+    --sig-summary-hover-color: var(--link-color-hover);
+    --sig-link-hover-bg: var(--button-background-color-ghost-hover);
+    --sig-banner-verified-bg: var(--background-color-box-info);
+    --sig-banner-warn-bg: var(--background-color-box-info);
+    --sig-banner-error-bg: var(--background-color-box-info);
+    --sig-banner-verified-color: var(--text-color);
+    --sig-banner-warn-color: var(--text-color);
+    --sig-banner-error-color: var(--text-color);
+    --sig-icon-default: var(--text-color-deemphasized);
+  }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:6713
+ * context: .sigBanner
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+    border-radius: var(--border-radius-medium);
+  }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:6752
+ * context: .sigCard
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+    border-radius: var(--border-radius-medium);
+  }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:6837
+ * context: .sigCard >> .viewCert
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+      padding-inline: var(--space-small);
+      border-radius: var(--button-border-radius);
+    }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:6850
+ * context: .sigCard >> .viewCert >> &:focus-visible
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+        outline: var(--focus-outline);
+        outline-offset: var(--focus-outline-offset);
+      }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:6862
+ * context: .sigCard >> .subSignatures
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+      border-top-style: solid;
+    }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:6913
+ * context: .sigCard >> .subSignatures .sigCard, .nested .sigCard
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+      border-radius: var(--border-radius-small);
+    }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:7034
+ * context: :root
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+    font-size: var(--font-size-root);
+
+    --toolbarButton-menuArrowNova-icon: url(images/toolbarButton-menuArrowNova.svg);
+
+    --toolbar-height: 40px;
+    --toolbar-horizontal-padding: 6px;
+    --toolbar-vertical-padding: 4px;
+
+    --toolbar-icon-opacity: 1;
+    --doorhanger-icon-opacity: 1;
+
+    --main-color: var(--text-color);
+    --body-bg-color: light-dark(var(--color-gray-15), var(--color-gray-85));
+    --progressBar-color: var(--color-accent-primary);
+    --progressBar-bg-color: var(--background-color-box-info);
+    --progressBar-blend-color: color-mix(
+      in srgb,
+      var(--color-accent-primary) 40%,
+      var(--background-color-box)
+    );
+    --toolbar-icon-bg-color: var(--toolbarbutton-icon-fill);
+    --toolbar-icon-hover-bg-color: var(--toolbarbutton-icon-fill);
+
+    --sidebar-narrow-bg-color: color-mix(
+      in srgb,
+      var(--background-color-canvas) 90%,
+      transparent
+    );
+    --sidebar-toolbar-bg-color: var(--toolbar-background-color);
+    --toolbar-bg-color: var(--toolbar-background-color);
+    --toolbar-border-color: var(--border-color-deemphasized);
+    --toggled-btn-color: var(--toolbarbutton-icon-fill);
+    --toggled-btn-text-color: var(--text-color);
+    --toggled-btn-bg-color: var(--toolbarbutton-background-color-active);
+    --toggled-hover-active-btn-color: var(
+      --toolbarbutton-background-color-active
+    );
+    --dropdown-btn-bg-color: var(--button-background-color);
+    --dropdown-btn-border: 1px solid var(--border-color-interactive);
+    --separator-color: var(--border-color-deemphasized);
+    --field-color: var(--text-color);
+    --field-bg-color: var(--background-color-box);
+    --field-border-color: var(--border-color-interactive);
+    --doorhanger-bg-color: var(--background-color-box);
+    --doorhanger-border-color: var(--border-color-deemphasized);
+    --doorhanger-hover-color: var(--text-color);
+    --doorhanger-separator-color: var(--border-color-deemphasized);
+  }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:7137
+ * context: html >> &[data-toolbar-density="compact"]
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+      --toolbar-height: 32px;
+    }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:7143
+ * context: html >> &[data-toolbar-density="touch"]
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+      --toolbar-height: 48px;
+    }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:7372
+ * context: .doorHanger, .doorHangerRight
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+    border-radius: var(--panel-border-radius);
+    border: 1px solid var(--doorhanger-border-color);
+    box-shadow: var(--box-shadow-level-2);
+
+    &::after,
+    &::before {
+      display: none;
+    }
+  }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:7395
+ * context: .doorHangerRight
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+    inset-inline-end: 0;
+  }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:7412
+ * context: .doorHanger
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+    inset-inline-start: 0;
+  }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:7504
+ * context: .pdfSidebarNotification::after
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+    background-color: var(--color-accent-attention);
+  }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:7567
+ * context: .toolbarField
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+    border-radius: var(--border-radius-small);
+    padding: var(--space-xsmall) var(--space-small);
+
+    &:focus {
+      border-color: var(--field-border-color);
+    }
+
+    &:focus-visible {
+      outline: var(--focus-outline);
+      outline-offset: var(--focus-outline-inset);
+    }
+  }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:7679
+ * context: (top level)
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+  dialog:not(.dialog) {
+    padding: var(--space-large);
+    font-size: var(--font-size-small);
+    line-height: 150%;
+    border-spacing: var(--space-xsmall);
+    background-color: var(--background-color-canvas);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--box-shadow-level-3);
+
+    .separator {
+      margin-block: var(--space-small);
+    }
+
+    :link {
+      color: var(--link-color);
+    }
+  }
+}
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:7853
+ * context: .toolbarButton
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+    border-radius: var(--button-border-radius);
+
+    &:focus-visible {
+      outline: var(--focus-outline);
+      outline-offset: var(--focus-outline-inset);
+    }
+
+    &.toggled:hover:focus-visible {
+      --toggled-hover-btn-outline: var(--focus-outline);
+      --toggled-hover-btn-outline-offset: var(--focus-outline-inset);
+    }
+
+    &.labeled {
+      border-radius: var(--panel-menuitem-border-radius);
+      gap: var(--space-small);
+      padding-inline-start: var(--space-small);
+    }
+  }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:7888
+ * context: .toolbarButtonWithContainer >> .menu
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+      padding-block: var(--space-small);
+      padding-inline: var(--space-small);
+    }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:7945
+ * context: .toolbarButtonWithContainer >> .editorParamsToolbar >> .editorParamsToolbarContainer
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+        padding-inline: var(--space-medium);
+        padding-block: var(--space-medium);
+      }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:7981
+ * context: .toolbarButtonWithContainer >> .editorParamsToolbar >> .editorParamsToolbarContainer >> .editorParamsSlider
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+          &::-moz-range-progress {
+            background-color: var(--color-accent-primary);
+          }
+
+          &::-moz-range-track {
+            background-color: var(--border-color-interactive);
+          }
+
+          &::-moz-range-thumb {
+            background-color: var(--color-accent-primary);
+          }
+        }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:8087
+ * context: #secondaryToolbar >> #secondaryToolbarButtonContainer
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+      > [role="radiogroup"] {
+        display: contents;
+      }
+
+      .toolbarButton.labeled {
+        flex: 0 1 var(--menuitem-height);
+        min-height: min-content;
+
+        > span {
+          min-height: var(--size-item-medium);
+          align-content: center;
+        }
+      }
+    }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:8122
+ * context: #findbar
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+    --input-horizontal-padding: var(--space-medium);
+
+    border-radius: var(--border-radius-medium);
+    padding-inline: var(--space-small);
+  }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:8162
+ * context: #findbar >> #findInputContainer >> #findInput >> &[data-status="notFound"]
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+          background-color: var(--background-color-critical);
+        }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:8166
+ * context: #findbar >> #findInputContainer >> #findInput
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+        border-radius: var(--input-search-border-radius);
+      }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:8184
+ * context: #findbar >> #findbarMessageContainer >> #findResultsCount
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+        background-color: var(--background-color-box-info);
+        color: var(--text-color-deemphasized);
+      }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:8299
+ * context: .toolbarLabel
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+    padding-inline: var(--space-small);
+    border-radius: var(--button-border-radius);
+  }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:8331
+ * context: .toolbarHorizontalGroup
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+    gap: var(--space-xxsmall);
+  }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:8405
+ * context: .dropdownToolbarButton
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+    overflow: hidden;
+    border-radius: var(--button-border-radius);
+    background-color: var(--button-background-color);
+    color: var(--button-text-color);
+
+    &:is(:hover, :has(> select:open)) {
+      border-color: var(--border-color-interactive-hover);
+      background-color: var(--button-background-color-hover);
+      color: var(--button-text-color-hover);
+    }
+
+    &:has(> select:focus-visible) {
+      outline: var(--focus-outline);
+      outline-offset: var(--focus-outline-offset);
+    }
+
+    > select {
+      height: auto;
+      min-height: var(--button-min-height);
+      border-radius: inherit;
+      padding-block: var(--button-padding-block);
+      padding-inline: var(--button-padding-inline)
+        calc(
+          var(--button-padding-inline) + var(--icon-size) + var(--space-small)
+        );
+      font-size: var(--font-size-root);
+      font-weight: var(--button-font-weight);
+      color: inherit;
+      background-color: var(--background-color-box);
+
+      > option {
+        color: var(--text-color);
+        font-weight: var(--font-weight);
+      }
+
+      &:is(:hover, :focus-visible) {
+        background-color: var(--background-color-box);
+        color: inherit;
+      }
+
+      &:focus-visible {
+        outline: none;
+      }
+
+      html[data-toolbar-density="compact"] & {
+        min-height: var(--button-min-height-small);
+        padding-block: var(--button-padding-block-small);
+      }
+    }
+
+    &:is(:hover, :has(> select:open)) > select {
+      background-image: linear-gradient(
+        var(--button-background-color-hover),
+        var(--button-background-color-hover)
+      );
+    }
+
+    &::after,
+    &:is(:hover, :focus-visible, :active)::after {
+      inset-inline-end: var(--button-padding-inline);
+      background-color: currentColor;
+      mask-image: var(--toolbarButton-menuArrowNova-icon);
+    }
+  }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:8474
+ * context: #toolbarContainer
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+    --menuitem-height: var(--size-item-large);
+  }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:8509
+ * context: #toolbarContainer >> #toolbarViewer >> #toolbarViewerLeft
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+        margin-inline-start: 0;
+      }
+
+/* ==== NOVA  chrome/pdfjs/content/web/viewer.css:8607
+ * context: (top level)
+ * gate:    @media -moz-pref("pdfjs.enableNova") and -moz-pref("browser.nova.enabled") */
+{
+  @media (max-width: 880px) {
+    #outerContainer .hiddenMediumView {
+      display: none !important;
+    }
+    #outerContainer .visibleMediumView:not(.hidden, [hidden]) {
+      display: contents !important;
+    }
+  }
+
+  @media (max-width: 800px) {
+    .hiddenSmallView,
+    .hiddenSmallView * {
+      display: none !important;
+    }
+
+    #toolbarContainer #toolbarViewer .toolbarButtonSpacer {
+      width: 0;
+    }
+  }
+
+  @media (max-width: 700px) {
+    #scaleSelectContainer {
+      display: none;
+    }
+  }
+}

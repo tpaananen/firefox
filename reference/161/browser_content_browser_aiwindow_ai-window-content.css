@@ -1,0 +1,10 @@
+/* chrome/browser/content/browser/aiwindow/ai-window-content.css: 1 nova-gated blocks */
+
+/* ==== NOVA  chrome/browser/content/browser/aiwindow/ai-window-content.css:26
+ * context: #ai-window-wrapper
+ * gate:    @media -moz-pref("browser.nova.enabled") and (not (forced-colors)) */
+{
+    /* Background color is needed in order to have the blur effect on the edges of the chat but keep the box-shadow working in the ai-window fullpage host */
+    /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+    background-color: var(--ai-background-color);
+  }

@@ -1,0 +1,37 @@
+/* chrome/browser/content/browser/sidebar/sidebar-opentabs.css: 3 nova-gated blocks */
+
+/* ==== NOVA  chrome/browser/content/browser/sidebar/sidebar-opentabs.css:8
+ * context: .pinned-tabs moz-button::part(button)
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    border-color: transparent;
+  }
+
+/* ==== NOVA  chrome/browser/content/browser/sidebar/sidebar-opentabs.css:14
+ * context: .pinned-tabs moz-button.selected::part(button)
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    outline: 1px solid var(--tab-border-color-selected);
+    outline-offset: -1px;
+
+    @media (not (prefers-contrast)) {
+      border: 1px solid transparent;
+      /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+      background:
+        var(--tab-border-color-accent) border-box border-area,
+        var(--tab-background-color-selected) padding-box;
+      color: var(--tab-text-color-selected);
+    }
+  }
+
+/* ==== NOVA  chrome/browser/content/browser/sidebar/sidebar-opentabs.css:30
+ * context: .pinned-tabs moz-button.selected.inactive::part(button)
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    outline-color: color-mix(in srgb, var(--tab-border-color-selected) 60%, transparent);
+    --tab-border-color-accent: linear-gradient(
+      96deg,
+      color-mix(in srgb, var(--color-violet-30) 60%, transparent) 20.68%,
+      color-mix(in srgb, light-dark(var(--color-orange-30), var(--color-violet-50)) 60%, transparent) 79.34%
+    );
+  }

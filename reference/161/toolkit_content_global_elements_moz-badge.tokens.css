@@ -1,0 +1,23 @@
+/* chrome/toolkit/content/global/elements/moz-badge.tokens.css: 1 nova-gated blocks */
+
+/* ==== NOVA  chrome/toolkit/content/global/elements/moz-badge.tokens.css:36
+ * context: :root, :host
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    @layer tokens-foundation-nova {
+      --badge-background-color-filled: light-dark(var(--color-green-50), var(--color-green-20));
+      --badge-border-color: light-dark(rgba(21, 20, 26, 0.4), rgba(251, 251, 254, 0.4));
+      --badge-border-radius: var(--border-radius-circle);
+      --badge-padding-block: 1px;
+      --badge-padding-inline: calc(var(--space-xsmall) + var(--space-xxsmall));
+      --badge-text-color: var(--text-color);
+      --badge-text-color-filled: var(--button-text-color-primary);
+    }
+
+    @layer tokens-forced-colors-nova {
+      @media (forced-colors) {
+        --badge-background-color-filled: AccentColor;
+        --badge-border-color: CanvasText;
+      }
+    }
+  }

@@ -1,0 +1,8 @@
+/* chrome/browser/content/browser/aiwindow/components/smartwindow-heading.css: 1 nova-gated blocks */
+
+/* ==== NOVA  chrome/browser/content/browser/aiwindow/components/smartwindow-heading.css:8
+ * context: :host
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    --heading-text-color: var(--text-color);
+  }

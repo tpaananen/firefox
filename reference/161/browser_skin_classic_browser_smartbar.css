@@ -1,0 +1,60 @@
+/* chrome/browser/skin/classic/browser/smartbar.css: 4 nova-gated blocks */
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/smartbar.css:31
+ * context: :host, :root
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    --smartbar-outline-color: var(--toolbar-field-border-color-focus);
+    --smartbar-outline-width: var(--urlbar-input-container-border-width-open);
+  }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/smartbar.css:232
+ * context: .smartbar > .urlbar-background
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+    border-radius: 24px;
+  }
+
+/* ==== CLASSIC  chrome/browser/skin/classic/browser/smartbar.css:325
+ * context: (top level)
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+  .smartbar .urlbarView-results {
+    padding-block: var(--space-medium);
+    padding-inline: var(--space-large);
+  }
+}
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/smartbar.css:355
+ * context: (top level)
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+  .smartbar {
+    @media not (forced-colors) {
+      --urlbarview-background-color-hover: light-dark(
+        color-mix(in srgb, var(--color-violet-desaturated-40) 25%, transparent),
+        color-mix(in srgb, var(--color-violet-30) 20%, transparent)
+      );
+      --urlbarview-background-color-selected: light-dark(
+        color-mix(in srgb, var(--color-violet-desaturated-40) 38%, transparent),
+        color-mix(in srgb, var(--color-violet-30) 40%, transparent)
+      );
+      --link-color: var(--color-accent-primary);
+    }
+  }
+
+  .smartbar > .urlbarView {
+    /* The view's max-height budgets the padding, so keep it inside the box. */
+    box-sizing: border-box;
+    padding: calc(var(--space-medium) - var(--urlbarview-row-gutter)) var(--space-large);
+  }
+
+  .urlbarView-row {
+    cursor: pointer;
+
+    &:before {
+      cursor: none;
+    }
+  }
+}

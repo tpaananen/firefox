@@ -1,0 +1,22 @@
+/* chrome/browser/content/browser/asrouter/components/menu-message.css: 1 nova-gated blocks */
+
+/* ==== NOVA  chrome/browser/content/browser/asrouter/components/menu-message.css:208
+ * context: (top level)
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+  :host {
+    margin: var(--space-medium);
+  }
+
+  #container {
+    border-radius: var(--border-radius-medium);
+    border: 1px solid var(--border-color-deemphasized);
+    padding: var(--space-medium);
+    margin-block-start: 0;
+  }
+
+  #secondary,
+  #close-button {
+    color: var(--text-color-deemphasized);
+  }
+}

@@ -1,0 +1,89 @@
+/* Extended part: popups and panels.
+ * Line numbers refer to reference/161/full_<file>.css. Colours, borders, radii and
+ * shadows go back to classic. Nova's layout and spacing stay (trust panel card layout,
+ * app-menu banner layout and pulse ring, Nova FxA label, blocked-download subview). */
+
+/* ---- Containers (usercontext.css:13-229) ----------------------------------
+ * Nova moves every container surface (urlbar label and pill, menus, subview
+ * icons, editor swatches) to a new per-colour --identity-color. Classic uses
+ * the legacy literal (--identity-tab-color == --identity-icon-color). */
+[class*="identity-color-"] {
+  --identity-color: var(--identity-tab-color) !important;
+}
+#userContext-icons {
+  border-radius: 0 !important;
+  &:hover,
+  &:hover:active,
+  &[open] {
+    background-color: transparent !important;
+  }
+}
+
+/* ---- Compact density panel radius (design-system/panel.css:12) ------------
+ * Nova derives a pill-ish radius from the menu-item height; classic keeps the
+ * normal --panel-border-radius / --panel-menuitem-border-radius in compact. */
+:root[uidensity="compact"] {
+  --panel-border-radius: var(--popup-border-radius) !important; /* tokens-shared.css:446 */
+  --panel-menuitem-border-radius: var(--border-radius-small) !important; /* :451 */
+}
+
+/* ---- Trust panel / control centre (controlcenter/panel.css) --------------- */
+:root {
+  /* :7 (Nova :13 uses violet-desaturated-70) */
+  --trustpanel-highlight-bg: light-dark(var(--color-violet-10), var(--color-violet-90)) !important;
+}
+/* Classic paints the graphic section with the state colour (:1009) and no
+ * border; Nova turns it into a bordered white card (:931, :1012). */
+#trustpanel-graphic-section {
+  border: none !important;
+  border-radius: var(--border-radius-medium) !important;
+  background: var(--trustpanel-background, none) !important;
+}
+/* Classic draws the blocker / insecure sections as filled, bordered inner
+ * boxes (:146-196); Nova flattens them into a divider. The inner padding is
+ * part of the box, so it comes back with it. */
+.trustpanel-graphic-inner {
+  padding: var(--space-medium) !important;
+  border-radius: var(--border-radius-medium) !important;
+  background: light-dark(var(--color-white-alpha-60), color-mix(in srgb, white 12%, transparent)) !important;
+}
+#trustpanel-blocker-section {
+  border: var(--trustpanel-inner-border) !important;
+}
+#trustpanel-insecure-section {
+  border: var(--trustpanel-inner-warning-border) !important;
+  .trustpanel-header {
+    background-image: url(chrome://global/skin/icons/security-broken.svg) !important;
+    padding-inline-start: calc(var(--icon-size) + var(--space-small)) !important;
+  }
+}
+
+/* ---- App menu (customizableui/panelUI-shared.css) ------------------------- */
+/* Banners (:613): classic is a plain button-coloured item (:11-14, :723-740),
+ * not a bordered vibrant promo card. */
+#appMenu-popup :is(.panel-banner-item, .addon-banner-item) {
+  --panel-banner-item-color: var(--button-text-color) !important;
+  --panel-banner-item-background-color: var(--button-background-color) !important;
+  --panel-banner-item-hover-bgcolor: var(--button-background-color-hover) !important;
+  --panel-banner-item-active-bgcolor: var(--button-background-color-active) !important;
+  border: none !important;
+  border-radius: var(--panel-menuitem-border-radius) !important;
+}
+/* Update badge colour on the banner icon (:122-134). */
+#appMenu-popup .panel-banner-item > .toolbarbutton-icon {
+  --panel-banner-item-icon-color: var(--panel-banner-item-update-supported-bgcolor) !important;
+}
+/* Zap separator (:1808): classic gradient instead of the tab accent colour. */
+.PanelUI-subView toolbarseparator.proton-zap::before {
+  border-image: var(--panel-separator-zap-gradient, none) 1 !important;
+}
+
+/* ---- Downloads (downloads/downloads.inc.css, progressmeter.css) ----------- */
+#downloadsListBox > richlistitem, /* :52 */
+.downloadButton { /* :184 */
+  border-radius: var(--border-radius-small) !important;
+}
+/* progressmeter.css:43: Nova repaints the track with a canvas grey. */
+.downloadProgress {
+  background-color: color-mix(in srgb, currentColor 15%, transparent) !important;
+}

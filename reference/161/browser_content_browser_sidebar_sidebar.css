@@ -1,0 +1,31 @@
+/* chrome/browser/content/browser/sidebar/sidebar.css: 3 nova-gated blocks */
+
+/* ==== NOVA  chrome/browser/content/browser/sidebar/sidebar.css:56
+ * context: moz-card
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    --card-background-color: transparent;
+  }
+
+/* ==== NOVA  chrome/browser/content/browser/sidebar/sidebar.css:64
+ * context: moz-card
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    --card-padding: 0;
+    border: none;
+
+    &::part(moz-card-heading-wrapper) {
+      padding-inline: var(--space-small);
+    }
+    .notabs {
+      padding-inline: var(--space-small);
+      color: var(--text-color-deemphasized);
+    }
+  }
+
+/* ==== NOVA  chrome/browser/content/browser/sidebar/sidebar.css:97
+ * context: .sidebar-panel
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    padding-block-start: var(--space-small);
+  }

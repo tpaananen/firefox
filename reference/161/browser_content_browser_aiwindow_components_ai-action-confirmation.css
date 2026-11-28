@@ -1,0 +1,8 @@
+/* chrome/browser/content/browser/aiwindow/components/ai-action-confirmation.css: 1 nova-gated blocks */
+
+/* ==== NOVA  chrome/browser/content/browser/aiwindow/components/ai-action-confirmation.css:16
+ * context: :host
+ * gate:    @media -moz-pref("browser.nova.enabled") and (not (forced-colors)) */
+{
+    --ai-action-confirmation-background-color: light-dark(var(--color-violet-desaturated-10), var(--color-violet-desaturated-70));
+  }

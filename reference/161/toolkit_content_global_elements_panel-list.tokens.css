@@ -1,0 +1,12 @@
+/* chrome/toolkit/content/global/elements/panel-list.tokens.css: 1 nova-gated blocks */
+
+/* ==== NOVA  chrome/toolkit/content/global/elements/panel-list.tokens.css:21
+ * context: :root, :host
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    @layer tokens-foundation-nova {
+      --panel-list-border-color: var(--panel-border-color);
+      --panel-list-box-shadow: var(--panel-box-shadow);
+      --panel-list-padding-block: var(--space-small);
+    }
+  }

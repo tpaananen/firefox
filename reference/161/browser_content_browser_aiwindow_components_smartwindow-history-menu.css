@@ -1,0 +1,143 @@
+/* chrome/browser/content/browser/aiwindow/components/smartwindow-history-menu.css: 8 nova-gated blocks */
+
+/* ==== CLASSIC  chrome/browser/content/browser/aiwindow/components/smartwindow-history-menu.css:22
+ * context: (top level)
+ * gate:    @media (not -moz-pref("browser.nova.enabled")) and (not (forced-colors)) */
+{
+  moz-button.fullpage-action-button {
+    --button-background-color-ghost: var(--smartwindow-ghost-button-background);
+    --button-background-color-ghost-hover: var(--smartwindow-ghost-button-background-hover);
+    --button-background-color-ghost-active: var(--smartwindow-ghost-button-background-active);
+    /* Hold the hover fill while the menu is open. */
+    --button-background-color-ghost-selected: var(--button-background-color-ghost-hover);
+    --button-text-color-ghost: var(--smartwindow-text-color);
+    --button-icon-fill: currentColor;
+  }
+}
+
+/* ==== CLASSIC  chrome/browser/content/browser/aiwindow/components/smartwindow-history-menu.css:35
+ * context: (top level)
+ * gate:    @media (not -moz-pref("browser.nova.enabled")) */
+{
+  moz-button.fullpage-action-button {
+    --button-border-radius: var(--border-radius-circle);
+  }
+}
+
+/* ==== NOVA  chrome/browser/content/browser/aiwindow/components/smartwindow-history-menu.css:51
+ * context: (top level)
+ * gate:    @media -moz-pref("browser.nova.enabled") and (not (forced-colors)) */
+{
+  moz-button.fullpage-action-button {
+    --button-text-color-ghost: light-dark(var(--color-violet-desaturated-60), var(--color-violet-desaturated-30));
+    --button-text-color-ghost-hover: var(--button-text-color);
+    --button-text-color-ghost-active: var(--button-text-color);
+    --button-text-color-ghost-selected: var(--button-text-color);
+    --button-icon-fill: currentColor;
+    /* No resting fill (transparent ghost; the top scrim provides legibility).
+       Design button/background/color/ghost/hover: #584a7d @16% light, #b89cff
+       @24% dark. Not a shared token, so define it once locally and reuse for
+       the pressed and menu-open (selected) states. */
+    --fullpage-ghost-bg: light-dark(
+      color-mix(in srgb, var(--color-violet-desaturated-60) 16%, transparent),
+      color-mix(in srgb, var(--color-violet-30) 24%, transparent)
+    );
+    --button-background-color-ghost-hover: var(--fullpage-ghost-bg);
+    --button-background-color-ghost-active: var(--fullpage-ghost-bg);
+    --button-background-color-ghost-selected: var(--fullpage-ghost-bg);
+  }
+}
+
+/* ==== NOVA  chrome/browser/content/browser/aiwindow/components/smartwindow-history-menu.css:84
+ * context: moz-button.history-menu-button >> @media not (forced-colors)
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+      --button-icon-fill: light-dark(var(--color-violet-desaturated-60), var(--color-violet-desaturated-40));
+      --button-background-color-ghost: light-dark(var(--color-white), var(--color-gray-70));
+      --button-background-color-ghost-hover: var(--button-background-color-ghost);
+      --button-background-color-ghost-active: var(--button-background-color-ghost);
+      --button-background-color-ghost-selected: var(--button-background-color-ghost);
+    }
+
+/* ==== NOVA  chrome/browser/content/browser/aiwindow/components/smartwindow-history-menu.css:98
+ * context: moz-button.history-menu-button
+ * gate:    @media -moz-pref("browser.nova.enabled") and (not (forced-colors)) */
+{
+    &::part(button) {
+      --nova-border-gradient: linear-gradient(
+        180deg,
+        transparent 35%,
+        color-mix(in srgb, var(--color-violet-40) 30%, transparent) 80%,
+        color-mix(in srgb, var(--color-violet-40) 50%, transparent) 100%
+      );
+      border: var(--border-width) solid transparent;
+      /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+      background:
+        image(var(--button-background-color-ghost)) padding-box,
+        var(--nova-border-gradient) border-box;
+      color: var(--button-text-color-ghost);
+    }
+
+    &:is(:hover, :active)::part(button) {
+      --nova-border-gradient: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--color-violet-40) 10%, transparent) 5%,
+        color-mix(in srgb, var(--color-violet-40) 30%, transparent) 20%,
+        color-mix(in srgb, var(--color-violet-40) 40%, transparent) 40%,
+        color-mix(in srgb, var(--color-violet-40) 90%, transparent) 100%
+      );
+    }
+  }
+
+/* ==== NOVA  chrome/browser/content/browser/aiwindow/components/smartwindow-history-menu.css:212
+ * context: (top level)
+ * gate:    @media -moz-pref("browser.nova.enabled") and (not (forced-colors)) */
+{
+  .history-menu .history-menu-back {
+    --button-icon-fill: var(--smartwindow-icon-color-accent-primary-desaturated);
+    --button-background-color-ghost-hover: var(--smartwindow-panel-item-background-color-hover);
+    --button-background-color-ghost-active: var(--smartwindow-panel-item-background-color-active);
+  }
+}
+
+/* ==== CLASSIC  chrome/browser/content/browser/aiwindow/components/smartwindow-history-menu.css:245
+ * context: (top level)
+ * gate:    @media (not -moz-pref("browser.nova.enabled")) */
+{
+  .history-menu panel-item::part(button) {
+    margin-inline: var(--space-small);
+    /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+    max-width: calc(100% - 2 * var(--space-small));
+    border-radius: var(--panel-menuitem-border-radius);
+  }
+}
+
+/* ==== NOVA  chrome/browser/content/browser/aiwindow/components/smartwindow-history-menu.css:255
+ * context: (top level)
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+  .history-menu {
+    --panel-list-box-shadow: var(--box-shadow-level-3);
+
+    @media not (forced-colors) {
+      --panel-list-border-color: light-dark(var(--color-violet-desaturated-20), var(--color-violet-desaturated-50));
+      --panel-list-text-color: light-dark(var(--color-violet-desaturated-90), var(--color-gray-0));
+      --panel-separator-color: light-dark(var(--color-gray-20), var(--color-gray-50));
+      --button-background-color-menu-hover: var(--smartwindow-panel-item-background-color-hover);
+      --button-background-color-menu-active: var(--smartwindow-panel-item-background-color-active);
+      --button-text-color-menu-hover: var(--panel-list-text-color);
+      --button-text-color-menu-active: var(--panel-list-text-color);
+      /* Level-3 elevation spelled out, since ai-window-shared.css tints the
+         shared box-shadow colors violet for the whole document. */
+      --panel-list-box-shadow:
+        0 0.375px 1.5px light-dark(rgba(0, 0, 0, 0.02), rgba(0, 0, 0, 0.06)), 0 3px 12px light-dark(rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.12));
+    }
+  }
+
+  .history-menu panel-item::part(button) {
+    border-radius: var(--panel-menuitem-border-radius);
+    margin-inline: var(--panel-menuitem-margin-inline);
+    /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+    max-width: calc(100% - 2 * var(--panel-menuitem-margin-inline));
+  }
+}

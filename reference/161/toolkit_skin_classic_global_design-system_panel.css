@@ -1,0 +1,9 @@
+/* chrome/toolkit/skin/classic/global/design-system/panel.css: 1 nova-gated blocks */
+
+/* ==== NOVA  chrome/toolkit/skin/classic/global/design-system/panel.css:12
+ * context: :root >> &[uidensity="compact"]
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+      --panel-border-radius: calc(var(--panel-menuitem-border-radius) + var(--panel-menuitem-margin-inline));
+      --panel-menuitem-border-radius: calc((var(--icon-size) + 2 * var(--panel-menuitem-padding-block)) / 2);
+    }

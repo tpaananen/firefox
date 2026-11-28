@@ -1,0 +1,8 @@
+/* chrome/devtools/content/aboutdebugging/src/components/shared/Message.css: 1 nova-gated blocks */
+
+/* ==== NOVA  chrome/devtools/content/aboutdebugging/src/components/shared/Message.css:42
+ * context: .message
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    border-radius: var(--border-radius-large);
+  }

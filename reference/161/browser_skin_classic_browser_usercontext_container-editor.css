@@ -1,0 +1,15 @@
+/* chrome/browser/skin/classic/browser/usercontext/container-editor.css: 1 nova-gated blocks */
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/usercontext/container-editor.css:81
+ * context: .container-editor
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    .color-swatches .userContext-icon {
+      background-image: none;
+      background-color: var(--identity-color);
+      border-radius: var(--border-radius-circle);
+      inline-size: var(--size-item-medium);
+      block-size: var(--size-item-medium);
+      margin: auto;
+    }
+  }

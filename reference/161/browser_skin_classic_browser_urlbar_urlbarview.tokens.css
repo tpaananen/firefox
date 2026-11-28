@@ -1,0 +1,44 @@
+/* chrome/browser/skin/classic/browser/urlbar/urlbarview.tokens.css: 2 nova-gated blocks */
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/urlbar/urlbarview.tokens.css:43
+ * context: :root, :host
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    @layer tokens-foundation-nova {
+      --urlbarview-action-button-background-color: var(--urlbar-box-background-color);
+      --urlbarview-action-button-background-color-hover: var(--urlbar-box-background-color-hover);
+      --urlbarview-background-color-hover: var(--button-background-color-ghost-hover);
+      --urlbarview-background-color-selected: SelectedItem;
+      --urlbarview-border-radius: var(--urlbar-border-radius);
+      --urlbarview-separator-color: color-mix(in srgb, currentColor 14%, transparent);
+      --urlbarview-text-color-action: LinkText;
+      --urlbarview-text-color-secondary: color-mix(in srgb, currentColor 73%, transparent);
+      --urlbarview-text-color-selected: SelectedItemText;
+    }
+
+    @layer tokens-forced-colors-nova {
+      @media (forced-colors) {
+        --urlbarview-separator-color: #ffffff;
+        --urlbarview-text-color-secondary: #ffffff;
+      }
+    }
+  }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/urlbar/urlbarview.tokens.css:83
+ * context: :root:is([theme-in-app], :not([lwtheme])), :host
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    @layer tokens-browser-theme-nova {
+      @media not ((forced-colors) or (-moz-native-theme)) {
+        --urlbarview-background-color-hover: light-dark(color-mix(in srgb, currentColor 17%, transparent), color-mix(in srgb, currentColor 20%, transparent));
+        --urlbarview-background-color-selected: light-dark(
+          color-mix(in srgb, currentColor 27%, transparent),
+          color-mix(in srgb, currentColor 32%, transparent)
+        );
+        --urlbarview-separator-color: light-dark(var(--color-gray-20), var(--color-gray-60));
+        --urlbarview-text-color-action: var(--toolbar-field-text-color-focus);
+        --urlbarview-text-color-secondary: light-dark(#3e315f, #e7e1f8);
+        --urlbarview-text-color-selected: currentColor;
+      }
+    }
+  }

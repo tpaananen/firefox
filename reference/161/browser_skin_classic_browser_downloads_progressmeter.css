@@ -1,0 +1,10 @@
+/* chrome/browser/skin/classic/browser/downloads/progressmeter.css: 1 nova-gated blocks */
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/downloads/progressmeter.css:43
+ * context: .downloadProgress
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    /* Note: It is not ideal to reset the value of a base background color token. See follow-up Bug 2053911 */
+    --background-color-canvas: light-dark(var(--color-gray-05), var(--color-gray-85));
+    background-color: var(--background-color-canvas);
+  }

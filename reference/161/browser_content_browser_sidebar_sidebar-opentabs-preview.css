@@ -1,0 +1,8 @@
+/* chrome/browser/content/browser/sidebar/sidebar-opentabs-preview.css: 1 nova-gated blocks */
+
+/* ==== NOVA  chrome/browser/content/browser/sidebar/sidebar-opentabs-preview.css:35
+ * context: .preview-row
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    border-radius: var(--border-radius-circle);
+  }

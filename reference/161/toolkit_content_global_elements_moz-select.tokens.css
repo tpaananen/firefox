@@ -1,0 +1,18 @@
+/* chrome/toolkit/content/global/elements/moz-select.tokens.css: 1 nova-gated blocks */
+
+/* ==== NOVA  chrome/toolkit/content/global/elements/moz-select.tokens.css:39
+ * context: :root, :host
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    @layer tokens-foundation-nova {
+      --select-border-color: var(--border-color-interactive);
+      --select-border-color-hover: var(--border-color-interactive-hover);
+      --select-border-color-disabled: var(--border-color-interactive-disabled);
+      --select-font-size: var(--font-size-root);
+      --select-font-size-small: var(--font-size-small);
+      --select-min-height-small: var(--button-min-height-small);
+      --select-padding-block: var(--button-padding-block);
+      --select-space-inline: var(--button-padding-inline);
+      --select-space-inline-small: var(--space-medium);
+    }
+  }

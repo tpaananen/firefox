@@ -1,0 +1,75 @@
+/* chrome/browser/skin/classic/browser/downloads/downloads.inc.css: 6 nova-gated blocks */
+
+/* ==== CLASSIC  chrome/browser/skin/classic/browser/downloads/downloads.inc.css:52
+ * context: #downloadsListBox > richlistitem
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+    border-radius: var(--border-radius-small);
+  }
+
+/* ==== CLASSIC  chrome/browser/skin/classic/browser/downloads/downloads.inc.css:184
+ * context: .downloadButton
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+    border-radius: var(--border-radius-small);
+  }
+
+/* ==== CLASSIC  chrome/browser/skin/classic/browser/downloads/downloads.inc.css:255
+ * context: #downloadsPanel-blockedSubview-title
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+    font-size: var(--font-size-small);
+    font-weight: normal;
+    margin-block-end: var(--space-xlarge);
+  }
+
+/* ==== CLASSIC  chrome/browser/skin/classic/browser/downloads/downloads.inc.css:264
+ * context: #downloadsPanel-blockedSubview-buttons
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+    margin-block-start: var(--space-xlarge);
+  }
+
+/* ==== CLASSIC  chrome/browser/skin/classic/browser/downloads/downloads.inc.css:273
+ * context: #downloadsPanel-blockedSubview-details1, #downloadsPanel-blockedSubview-details2
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+    margin-block-end: var(--space-small);
+    font-size: var(--font-size-small);
+  }
+
+/* ==== NOVA  chrome/browser/skin/classic/browser/downloads/downloads.inc.css:279
+ * context: (top level)
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+  #downloadsPanel-blockedSubview {
+    padding: var(--space-small);
+
+    .subviewbutton-back {
+      padding: var(--space-small);
+    }
+
+    > .panel-view-body-unscrollable {
+      padding: var(--space-small);
+    }
+  }
+
+  /* TODO: Bug 2056428 - Post-Nova this should be removed along with the defunct styles
+   * for icons in the blocked subview.
+   */
+  .downloadsPanel-blockedSubview-image {
+    display: none;
+  }
+
+  .downloadsPanel-blockedSubview-title-box {
+    margin-block: var(--space-xsmall);
+  }
+
+  #downloadsPanel-blockedSubview-buttons {
+    justify-content: flex-start;
+
+    .footer-button {
+      padding: var(--space-small) var(--space-xlarge);
+    }
+  }
+}

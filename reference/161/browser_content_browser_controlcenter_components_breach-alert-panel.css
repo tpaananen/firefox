@@ -1,0 +1,51 @@
+/* chrome/browser/content/browser/controlcenter/components/breach-alert-panel.css: 7 nova-gated blocks */
+
+/* ==== CLASSIC  chrome/browser/content/browser/controlcenter/components/breach-alert-panel.css:15
+ * context: .container
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+    --card-background-color: var(--background-color-warning);
+  }
+
+/* ==== NOVA  chrome/browser/content/browser/controlcenter/components/breach-alert-panel.css:19
+ * context: .container
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    --card-border: var(--border-width) solid var(--border-color);
+  }
+
+/* ==== NOVA  chrome/browser/content/browser/controlcenter/components/breach-alert-panel.css:30
+ * context: .card
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    gap: var(--space-medium);
+  }
+
+/* ==== NOVA  chrome/browser/content/browser/controlcenter/components/breach-alert-panel.css:42
+ * context: .main
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    align-items: flex-start;
+  }
+
+/* ==== NOVA  chrome/browser/content/browser/controlcenter/components/breach-alert-panel.css:66
+ * context: .fox-icon-legacy
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    display: none;
+  }
+
+/* ==== NOVA  chrome/browser/content/browser/controlcenter/components/breach-alert-panel.css:74
+ * context: .shield-icon
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    width: var(--size-image-medium);
+    display: revert;
+  }
+
+/* ==== NOVA  chrome/browser/content/browser/controlcenter/components/breach-alert-panel.css:81
+ * context: .action-buttons
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    align-self: flex-start;
+  }

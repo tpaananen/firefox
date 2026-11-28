@@ -1,0 +1,16 @@
+/* chrome/toolkit/content/global/elements/panel-item.tokens.css: 1 nova-gated blocks */
+
+/* ==== NOVA  chrome/toolkit/content/global/elements/panel-item.tokens.css:23
+ * context: :root, :host
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    @layer tokens-foundation-nova {
+      --panel-item-badge-inset-block-start: var(--space-xsmall);
+      --panel-item-badge-inset-inline-start: calc(var(--panel-menuitem-padding-inline) + var(--icon-size));
+      --panel-item-button-border-radius: var(--panel-menuitem-border-radius);
+      --panel-item-button-margin: var(--panel-menuitem-margin);
+      --panel-item-button-padding: var(--panel-menuitem-padding);
+      --panel-item-button-padding-inline-start: calc(var(--panel-menuitem-padding-inline) + var(--icon-size));
+      --panel-item-button-padding-inline-start-offset: var(--space-small);
+    }
+  }

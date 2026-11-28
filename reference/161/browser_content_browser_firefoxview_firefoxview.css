@@ -1,0 +1,26 @@
+/* chrome/browser/content/browser/firefoxview/firefoxview.css: 2 nova-gated blocks */
+
+/* ==== CLASSIC  chrome/browser/content/browser/firefoxview/firefoxview.css:40
+ * context: :root
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+    /* ensure utility button hover states match those of the rest of the page */
+    --button-background-color-hover: var(--fxview-element-background-hover);
+    --button-background-color-active: var(--fxview-element-background-active);
+    --button-text-color-hover: var(--fxview-text-color-hover);
+  }
+
+/* ==== NOVA  chrome/browser/content/browser/firefoxview/firefoxview.css:159
+ * context: fxview-empty-state
+ * gate:    @media not (-moz-pref("browser.nova.enabled")) */
+{
+    /* center align the empty state image */
+    &.recentlyclosed::part(image-container) {
+      margin-inline-start: 50px;
+      min-width: 150px;
+    }
+    /* align empty state text with synced tabs on recent browsing page */
+    &.recentlyclosed::part(main) {
+      padding-inline-start: 50px;
+    }
+  }

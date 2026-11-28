@@ -1,0 +1,9 @@
+/* chrome/browser/content/browser/aiwindow/components/ai-clarifying-question.css: 1 nova-gated blocks */
+
+/* ==== NOVA  chrome/browser/content/browser/aiwindow/components/ai-clarifying-question.css:21
+ * context: :host
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    --clarifying-option-background-color: light-dark(var(--color-violet-desaturated-0), var(--color-violet-desaturated-80));
+    --clarifying-badge-background-color: light-dark(var(--color-violet-desaturated-10), var(--color-violet-desaturated-70));
+  }

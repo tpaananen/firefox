@@ -1,0 +1,16 @@
+/* chrome/browser/content/browser/aiwindow/components/ai-chat-card.css: 2 nova-gated blocks */
+
+/* ==== NOVA  chrome/browser/content/browser/aiwindow/components/ai-chat-card.css:11
+ * context: :host
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+    --card-border-radius: var(--border-radius-medium);
+  }
+
+/* ==== NOVA  chrome/browser/content/browser/aiwindow/components/ai-chat-card.css:142
+ * context: .ai-chat-card-thumbnail-fallback >> .background
+ * gate:    @media -moz-pref("browser.nova.enabled") and (not (forced-colors)) */
+{
+      /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens -- Figma design */
+      fill: light-dark(var(--color-violet-desaturated-10), var(--color-violet-desaturated-70));
+    }

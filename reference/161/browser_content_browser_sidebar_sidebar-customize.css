@@ -1,0 +1,41 @@
+/* chrome/browser/content/browser/sidebar/sidebar-customize.css: 4 nova-gated blocks */
+
+/* ==== CLASSIC  chrome/browser/content/browser/sidebar/sidebar-customize.css:49
+ * context: .extensions
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+    background-color: var(--sidebar-box-background);
+    border: var(--sidebar-box-border);
+  }
+
+/* ==== CLASSIC  chrome/browser/content/browser/sidebar/sidebar-customize.css:75
+ * context: moz-fieldset >> &::part(inputs)
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+      background-color: var(--sidebar-box-background);
+      border: var(--sidebar-box-border);
+    }
+
+/* ==== CLASSIC  chrome/browser/content/browser/sidebar/sidebar-customize.css:89
+ * context: moz-checkbox
+ * gate:    @media not -moz-pref("browser.nova.enabled") */
+{
+    padding-block: 8px;
+
+    &:not(:last-of-type) {
+      border-bottom: 0.5px solid var(--panel-separator-color);
+    }
+  }
+
+/* ==== NOVA  chrome/browser/content/browser/sidebar/sidebar-customize.css:117
+ * context: (top level)
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+  .medium-top-margin {
+    margin-block-start: 0;
+  }
+
+  moz-checkbox:is(#expand-on-hover, #hide-sidebar) {
+    margin-block-start: var(--space-small);
+  }
+}

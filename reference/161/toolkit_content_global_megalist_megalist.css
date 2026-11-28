@@ -1,0 +1,10 @@
+/* chrome/toolkit/content/global/megalist/megalist.css: 1 nova-gated blocks */
+
+/* ==== NOVA  chrome/toolkit/content/global/megalist/megalist.css:35
+ * context: (top level)
+ * gate:    @media -moz-pref("browser.nova.enabled") */
+{
+  .empty-state-card {
+    --card-padding: var(--space-medium);
+  }
+}

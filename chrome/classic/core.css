@@ -1,0 +1,6 @@
+/* Core part: tabs (vertical and horizontal), the sidebar frame, toolbars and the
+ * closed urlbar. Needs tokens.css imported before it (see ../userChrome.css). */
+@import url("vertical-tabs.css");
+@import url("horizontal-tabs.css");
+@import url("sidebar.css");
+@import url("toolbars.css");
