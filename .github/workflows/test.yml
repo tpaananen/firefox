@@ -20,14 +20,14 @@ jobs:
       - name: install.sh / get.sh / uninstall.sh (bash)
         shell: bash
         run: |
-          if [ "$RUNNER_OS" = macOS ]; then /bin/bash --version | head -n 1; /bin/bash tests/test-install.sh
-          else bash tests/test-install.sh; fi
+          if [ "$RUNNER_OS" = macOS ]; then /bin/bash --version | head -n 1; /bin/bash installer/tests/test-install.sh
+          else bash installer/tests/test-install.sh; fi
 
       - name: install.ps1 / get.ps1 / uninstall.ps1 (pwsh)
         shell: pwsh
-        run: ./tests/test-install.ps1
+        run: ./installer/tests/test-install.ps1
 
       - name: install.ps1 / get.ps1 / uninstall.ps1 (Windows PowerShell 5.1)
         if: runner.os == 'Windows'
         shell: powershell
-        run: ./tests/test-install.ps1
+        run: ./installer/tests/test-install.ps1

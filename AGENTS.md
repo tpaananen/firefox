@@ -4,7 +4,8 @@ Restores the classic (pre-Nova) Firefox look once Nova is forced on (December 20
 main user runs collapsed vertical tabs at normal density with a third-party AMOLED (all
 black) lightweight theme.
 
-Two parts, installable separately (`./install.sh --parts core|extended|all`, default `all`):
+Two parts, installable separately (`./installer/install.sh --parts core|extended|all`,
+default `all`):
 
 - **core**: tabs (vertical and horizontal), sidebar frame, toolbars, closed urlbar.
 - **extended**: popups/panels (urlbar dropdown, app menu, trust panel, downloads, container
@@ -36,13 +37,19 @@ tools/nova_blocks.py                 dump every browser.nova.enabled-gated block
 tools/token_cascade.py               classic cascade of Nova-touched tokens, per document type
 tools/token_diff.py                  same-file classic value per token (component token files)
 tools/build-tokens.sh                reference/161 -> the three generated token files
-install.sh, install.ps1              installer (bash; Windows PowerShell without Git Bash)
-get.sh, get.ps1                      one-line web installers
-uninstall.sh, uninstall.ps1          offline uninstallers (wrap --uninstall / -Uninstall)
-tests/test-install.sh, .ps1          installer tests; CI: .github/workflows/test.yml
+installer/                           everything installer-related:
+  install.sh, install.ps1              installer (bash; PowerShell without Git Bash)
+  get.sh, get.ps1                      one-line web installers
+  uninstall.sh, uninstall.ps1          offline uninstallers (--uninstall / -Uninstall)
+  tests/test-install.sh, .ps1          installer tests; CI: .github/workflows/test.yml
+get.sh, get.ps1                      stubs for the old one-line URLs: run installer/get.*
 ```
 
 ## Installers
+
+The installers find `chrome/classic` in their folder's parent (`root` in install.sh,
+`-Source` in install.ps1), so a checkout and get's download share one layout:
+`installer/` next to `chrome/`.
 
 `install.sh [--parts …] [--all-profiles | profile]` makes the profile's `chrome/` a real
 directory, symlinks `chrome/classic` to the repo (edits are live after a Firefox restart)
@@ -80,11 +87,13 @@ scenarios; those answer every question, the view one included.
   **Never `Remove-Item -Recurse` a junction** (5.1 deletes the target's files); use
   `Remove-LinkOrDir`. Resolve user-typed paths (`-Source`, `-ProfilePath`) with
   `Resolve-UserPath`, not `[IO.Path]::GetFullPath` (it ignores `cd`).
-- get.sh/get.ps1 download the main archive (installers, uninstallers, `chrome/` only) into
-  the fixed `~/.local/share/classic-firefox` / `%LOCALAPPDATA%\classic-firefox`, so the
-  profile link survives updates, then run the installer with all options passed on. get.ps1
-  reads the zip entry by entry (`reference/` paths exceed 260 chars).
-  `CLASSIC_FIREFOX_ARCHIVE` overrides the URL for testing.
+- get.sh/get.ps1 download the main archive (installers, uninstallers, `chrome/` only, in the
+  repo layout) into the fixed `~/.local/share/classic-firefox` /
+  `%LOCALAPPDATA%\classic-firefox`, so the profile link survives updates, then run the
+  installer with all options passed on. get.ps1 reads the zip entry by entry (`reference/`
+  paths exceed 260 chars). `CLASSIC_FIREFOX_ARCHIVE` overrides the URL for testing.
+- The root `get.sh`/`get.ps1` only fetch and run `installer/get.*` (the one-line URLs
+  before the move). Keep them small; their tests fake `curl` / `Invoke-RestMethod`.
 - `--uninstall` removes the `classic` link (the link only, never through it), the generated
   files and an empty `chrome/`, restores the newest backups, and deletes get's download
   folder unless a profile still links into it. It leaves the stylesheets pref alone.
@@ -155,14 +164,14 @@ a blanket `:root { --x: … !important }` would beat it. So:
 
 ## Verifying
 
-- Installer changes: `bash tests/test-install.sh` and `pwsh tests/test-install.ps1` (fake
-  archive, throwaway HOME/APPDATA). Add a scenario for every bug fixed. Only CI covers
-  Windows junctions and PowerShell 5.1.
+- Installer changes: `bash installer/tests/test-install.sh` and
+  `pwsh installer/tests/test-install.ps1` (fake archive, throwaway HOME/APPDATA). Add a
+  scenario for every bug fixed. Only CI covers Windows junctions and PowerShell 5.1.
 - Parse check: inline each sheet into an HTML page whose script walks `sheet.cssRules` and
   lists source `!important` properties that were dropped, then
   `firefox --headless --no-remote --profile <scratch> --screenshot out.png file://…`.
-- about: pages: install into a scratch profile (`./install.sh --parts all <dir>` plus the
-  stylesheets pref in `user.js`), screenshot, compare with `browser.nova.enabled=false`.
+- about: pages: install into a scratch profile (`./installer/install.sh --parts all <dir>`
+  plus the stylesheets pref in `user.js`), screenshot, compare with `browser.nova.enabled=false`.
 - Headless can't capture browser chrome. The user sends screenshots from their real
   browser; compare against Nova (the default) and `browser.nova.enabled=false`.
 - Check list. Vertical: collapsed strip (favicon centred, mute overlay, pinned, container,

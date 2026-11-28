@@ -21,13 +21,13 @@ separately or together:
    **Linux and macOS** (Terminal):
 
    ```sh
-   curl -fsSL https://raw.githubusercontent.com/tpaananen/firefox/main/get.sh | bash
+   curl -fsSL https://raw.githubusercontent.com/tpaananen/firefox/main/installer/get.sh | bash
    ```
 
    **Windows** (PowerShell, from the Start menu):
 
    ```powershell
-   irm https://raw.githubusercontent.com/tpaananen/firefox/main/get.ps1 | iex
+   irm https://raw.githubusercontent.com/tpaananen/firefox/main/installer/get.ps1 | iex
    ```
 
 4. Start Firefox.
@@ -67,13 +67,13 @@ installer picks the most recently used one and lists the others above the plan.
 Only the core part (tabs, sidebar, toolbars), or a specific profile:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/tpaananen/firefox/main/get.sh | bash -s -- --parts core
-curl -fsSL https://raw.githubusercontent.com/tpaananen/firefox/main/get.sh | bash -s -- ~/path/to/profile
+curl -fsSL https://raw.githubusercontent.com/tpaananen/firefox/main/installer/get.sh | bash -s -- --parts core
+curl -fsSL https://raw.githubusercontent.com/tpaananen/firefox/main/installer/get.sh | bash -s -- ~/path/to/profile
 ```
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/tpaananen/firefox/main/get.ps1))) -Parts core
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/tpaananen/firefox/main/get.ps1))) -ProfilePath C:\path\to\profile
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/tpaananen/firefox/main/installer/get.ps1))) -Parts core
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/tpaananen/firefox/main/installer/get.ps1))) -ProfilePath C:\path\to\profile
 ```
 
 The files are kept in `~/.local/share/classic-firefox` (Windows:
@@ -102,7 +102,7 @@ without an internet connection.
    **Linux and macOS:**
 
    ```sh
-   ~/.local/share/classic-firefox/uninstall.sh
+   ~/.local/share/classic-firefox/installer/uninstall.sh
    ```
 
    If you set `XDG_DATA_HOME`, the folder is `$XDG_DATA_HOME/classic-firefox`.
@@ -110,10 +110,15 @@ without an internet connection.
    **Windows** (PowerShell):
 
    ```powershell
-   powershell -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\classic-firefox\uninstall.ps1"
+   powershell -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\classic-firefox\installer\uninstall.ps1"
    ```
 
-   From a git clone, run `./uninstall.sh` (or `install.ps1 -Uninstall`) in the clone instead.
+   Downloaded before the installers moved into `installer/`? Then the file is directly in
+   the `classic-firefox` folder (`uninstall.sh` / `uninstall.ps1`), or run the install line
+   again first to update.
+
+   From a git clone, run `./installer/uninstall.sh` (or `installer\install.ps1 -Uninstall`)
+   in the clone instead.
 
 3. Start Firefox. It looks like plain Firefox again.
 
@@ -159,13 +164,13 @@ third-party theme.
 For editing the styles. From a git clone, run:
 
 ```sh
-./install.sh                          # both parts, default profile
-./install.sh --parts core             # tabs, sidebar, toolbars only
-./install.sh --parts extended         # popups, panels, in-content pages only
-./install.sh ~/path/to/profile        # a specific profile (see about:profiles)
-./install.sh --all-profiles           # every profile in profiles.ini
-./install.sh --yes                    # or -y: don't ask first (it lists the changes either way)
-./install.sh --help
+./installer/install.sh                          # both parts, default profile
+./installer/install.sh --parts core             # tabs, sidebar, toolbars only
+./installer/install.sh --parts extended         # popups, panels, in-content pages only
+./installer/install.sh ~/path/to/profile        # a specific profile (see about:profiles)
+./installer/install.sh --all-profiles           # every profile in profiles.ini
+./installer/install.sh --yes                    # or -y: don't ask first (it lists the changes either way)
+./installer/install.sh --help
 ```
 
 Then restart Firefox. If `toolkit.legacyUserProfileCustomizations.stylesheets` isn't
@@ -199,9 +204,10 @@ no longer exists are skipped.
   (used when there is no normal install). A native symlink needs
   Developer Mode or an admin shell; without either it uses a directory junction. If both
   fail it copies the files and warns you, and then edits aren't live: re-run install.sh
-  after every change. Without Git Bash, use `install.ps1` instead, which takes the same
-  options (`-Parts`, `-AllProfiles`, `-ProfilePath`) and uses a junction, falling back to a copy if that fails (then re-run it after every
-  edit): `powershell -ExecutionPolicy Bypass -File install.ps1 -Parts core`.
+  after every change. Without Git Bash, use `installer\install.ps1` instead, which takes
+  the same options (`-Parts`, `-AllProfiles`, `-ProfilePath`) and uses a junction, falling
+  back to a copy if that fails (then re-run it after every edit):
+  `powershell -ExecutionPolicy Bypass -File installer\install.ps1 -Parts core`.
 
 To install by hand instead, copy `chrome/` into the profile. Its `userChrome.css` and
 `userContent.css` load both parts.
@@ -212,8 +218,8 @@ The installers have tests that build a fake download and install into throwaway
 profiles, so your real Firefox profiles are never touched:
 
 ```sh
-bash tests/test-install.sh        # install.sh, get.sh, uninstall.sh
-pwsh tests/test-install.ps1       # install.ps1, get.ps1, uninstall.ps1 (any OS with PowerShell)
+bash installer/tests/test-install.sh  # install.sh, get.sh, uninstall.sh
+pwsh installer/tests/test-install.ps1 # install.ps1, get.ps1, uninstall.ps1 (any OS with PowerShell)
 ```
 
 GitHub Actions runs both on Linux, macOS and Windows (including Windows PowerShell 5.1).

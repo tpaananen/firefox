@@ -1,8 +1,8 @@
 <#
 Tests for install.ps1, uninstall.ps1 and get.ps1. Runs on Windows PowerShell 5.1 and on
 pwsh (Windows, Linux, macOS):
-  powershell -ExecutionPolicy Bypass -File tests\test-install.ps1
-  pwsh tests/test-install.ps1                 ($env:KEEP = 1 keeps the temp dir)
+  powershell -ExecutionPolicy Bypass -File installer\tests\test-install.ps1
+  pwsh installer/tests/test-install.ps1       ($env:KEEP = 1 keeps the temp dir)
 Builds a fake GitHub zip (firefox-main\...) from the working tree and runs every scenario
 in a throwaway APPDATA/LOCALAPPDATA, so real Firefox profiles are never touched. Each
 script runs in a child process of the same PowerShell, as a user would run it.
@@ -11,7 +11,7 @@ On Windows the installer makes junctions; elsewhere it falls back to symlinks.
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
-$repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $ps = (Get-Process -Id $PID).Path
 $onWindows = [Environment]::OSVersion.Platform -eq 'Win32NT'
 $work = Join-Path ([IO.Path]::GetTempPath()) ('cft-' + [guid]::NewGuid().ToString().Substring(0, 8))
@@ -88,7 +88,8 @@ try {
   # Like GitHub's zip: one top folder. reference\ gets a long stand-in path, to check
   # that get.ps1 skips it (and so never hits the 260-character limit with it).
   $stage = New-Dir (Join-Path $work 'stage\firefox-main')
-  Copy-Item -LiteralPath (Join-Path $repo 'install.ps1'), (Join-Path $repo 'uninstall.ps1') -Destination $stage
+  $stageInstaller = New-Dir (Join-Path $stage 'installer')
+  Copy-Item -LiteralPath (Join-Path $repo 'installer\install.ps1'), (Join-Path $repo 'installer\uninstall.ps1') -Destination $stageInstaller
   Copy-Item -LiteralPath (Join-Path $repo 'chrome') -Destination (Join-Path $stage 'chrome') -Recurse
   $refDir = New-Dir (Join-Path $stage 'reference\161')
   [IO.File]::WriteAllText((Join-Path $refDir (('x' * 120) + '.css')), '/* snapshot */')
@@ -96,7 +97,7 @@ try {
   [IO.Compression.ZipFile]::CreateFromDirectory($stage, $zip, [IO.Compression.CompressionLevel]::Optimal, $true)
   $stageOld = New-Dir (Join-Path $work 'stage-old')
   Copy-Item -LiteralPath $stage -Destination (Join-Path $stageOld 'firefox-main') -Recurse
-  Remove-Item -LiteralPath (Join-Path $stageOld 'firefox-main\uninstall.ps1')
+  Remove-Item -LiteralPath (Join-Path $stageOld 'firefox-main\installer\uninstall.ps1')
   $zipOld = Join-Path $work 'old.zip'
   [IO.Compression.ZipFile]::CreateFromDirectory((Join-Path $stageOld 'firefox-main'), $zipOld, [IO.Compression.CompressionLevel]::Optimal, $true)
   # A newer version: one changed line, for the "changes since the last download" view.
@@ -123,10 +124,10 @@ try {
 
   # A clone-style copy for scenarios that run install.ps1 directly (never the repo).
   $clone = New-Dir (Join-Path $work 'clone')
-  Copy-Item -LiteralPath (Join-Path $stage 'install.ps1'), (Join-Path $stage 'uninstall.ps1') -Destination $clone
+  Copy-Item -LiteralPath (Join-Path $stage 'installer') -Destination (Join-Path $clone 'installer') -Recurse
   Copy-Item -LiteralPath (Join-Path $stage 'chrome') -Destination (Join-Path $clone 'chrome') -Recurse
-  $install = Join-Path $clone 'install.ps1'
-  $get = Join-Path $repo 'get.ps1'
+  $install = Join-Path $clone 'installer\install.ps1'
+  $get = Join-Path $repo 'installer\get.ps1'
   $getCall = "& ([scriptblock]::Create([IO.File]::ReadAllText('$get')))"
 
   Write-Host '== get.ps1: install into every profile, then update'
@@ -134,8 +135,8 @@ try {
   $env:CLASSIC_FIREFOX_ARCHIVE = $zip
   Invoke-Command2 "$getCall -AllProfiles -Yes"
   Check 'get.ps1 exits 0' { $script:code -eq 0 }
-  Check 'download folder has install.ps1' { Test-Path (Join-Path $dest 'install.ps1') }
-  Check 'download folder has uninstall.ps1' { Test-Path (Join-Path $dest 'uninstall.ps1') }
+  Check 'download folder has install.ps1' { Test-Path (Join-Path $dest 'installer\install.ps1') }
+  Check 'download folder has uninstall.ps1' { Test-Path (Join-Path $dest 'installer\uninstall.ps1') }
   Check 'download folder has chrome\classic' { Test-Path (Join-Path $dest 'chrome\classic') -PathType Container }
   Check 'download folder has no reference\' { -not (Test-Path (Join-Path $dest 'reference')) }
   foreach ($p in $pa, $pb) {
@@ -156,12 +157,12 @@ try {
 
   Write-Host '== uninstall.ps1: the shared download stays until the last profile is gone'
   $before = Get-FileCount (Join-Path $dest 'chrome\classic')
-  Invoke-File (Join-Path $dest 'uninstall.ps1')
+  Invoke-File (Join-Path $dest 'installer\uninstall.ps1')
   Check 'uninstall default profile exits 0' { $script:code -eq 0 }
   Check 'uninstall default profile: chrome\ gone' { -not (Test-Path (Join-Path $pa 'chrome')) }
   Check 'uninstall default profile: download kept' { $script:last -match 'still used by' }
   Check 'download files not deleted through the link' { (Get-FileCount (Join-Path $dest 'chrome\classic')) -eq $before }
-  Invoke-File (Join-Path $dest 'uninstall.ps1') @('-ProfilePath', $pb)
+  Invoke-File (Join-Path $dest 'installer\uninstall.ps1') @('-ProfilePath', $pb)
   Check 'uninstall last profile: download removed' { -not (Test-Path $dest) }
   Check 'uninstall last profile: chrome\ gone' { -not (Test-Path (Join-Path $pb 'chrome')) }
 
@@ -187,9 +188,24 @@ try {
   $env:CLASSIC_FIREFOX_ARCHIVE = $zipOld
   Invoke-Command2 "$getCall -Yes"
   Check 'old zip: exits 0' { $script:code -eq 0 }
-  Check 'old zip: no uninstall.ps1' { -not (Test-Path (Join-Path $dest 'uninstall.ps1')) }
+  Check 'old zip: no uninstall.ps1' { -not (Test-Path (Join-Path $dest 'installer\uninstall.ps1')) }
   Check 'old zip: installed' { Test-Path (Join-Path $pa 'chrome\classic\core.css') }
   $env:CLASSIC_FIREFOX_ARCHIVE = $zip
+
+  Write-Host '== root get.ps1 (the old one-line URL) forwards to installer\get.ps1'
+  New-Sandbox 's20'
+  $stub = Join-Path $repo 'get.ps1'
+  $stubCall = "& ([scriptblock]::Create([IO.File]::ReadAllText('$stub')))"
+  # A function beats the cmdlet in the child session: no network in tests.
+  $fakeIrm = "function Invoke-RestMethod([string]`$Uri, [switch]`$UseBasicParsing) { if (`$Uri -notlike '*/main/installer/get.ps1') { throw `"404: `$Uri`" }; [IO.File]::ReadAllText('$get') }"
+  Invoke-Command2 "$fakeIrm; $stubCall -Parts core -Yes"
+  Check 'root get.ps1: exits 0' { $script:code -eq 0 }
+  Check 'root get.ps1: installed' { Test-LinksTo (Join-Path $pa 'chrome\classic') (Join-Path $dest 'chrome\classic') }
+  Check 'root get.ps1: options passed on (core only)' { -not (Test-Path (Join-Path $pa 'chrome\userContent.css')) }
+  New-Sandbox 's21'
+  Invoke-Command2 "function Invoke-RestMethod { throw '404' }; $stubCall -Yes"
+  Check 'root get.ps1, download fails: exits non-zero' { $script:code -ne 0 }
+  Check 'root get.ps1, download fails: profile untouched' { -not (Test-Path (Join-Path $pa 'chrome')) }
 
   Write-Host '== -Parts'
   New-Sandbox 's5'
@@ -275,7 +291,7 @@ try {
     Check "$($what): profile link still valid" { Test-Path (Join-Path $pa 'chrome\classic\core.css') }
   }
   Invoke-Command2 "$getCall -Yes"
-  Invoke-File (Join-Path $dest 'install.ps1') -Ask -Answer '', 'n'
+  Invoke-File (Join-Path $dest 'installer\install.ps1') -Ask -Answer '', 'n'
   Check 'install.ps1 run directly, n: no rollback' { Test-Contains (Join-Path $dest 'chrome\classic\core.css') 'changed in v2' }
   New-Sandbox 's15'
   Invoke-Command2 "$getCall" -Answer '', 'n'
@@ -388,7 +404,7 @@ try {
   Check 'get.ps1 without -Yes and terminal: fails' { $script:code -ne 0 }
   Check 'get.ps1 without -Yes: profile untouched' { -not (Test-Path (Join-Path $p 'user.js')) }
   Check 'get.ps1 without -Yes, first download: download removed' { -not (Test-Path $dest) }
-  Invoke-File (Join-Path $clone 'uninstall.ps1') @('-ProfilePath', $p) -Ask
+  Invoke-File (Join-Path $clone 'installer\uninstall.ps1') @('-ProfilePath', $p) -Ask
   Check 'uninstall.ps1 without -Yes and terminal: fails' { $script:code -ne 0 }
   Invoke-File $install @('-ProfilePath', $p)
   Check 'plan: lists the profile' { $script:last.Contains("== $p") }
@@ -416,7 +432,7 @@ try {
   Invoke-File $install @('-Uninstall', '-ProfilePath', $q) -Ask -Answer ''
   Check 'empty answer: not uninstalled' { Test-Path (Join-Path $q 'chrome\userChrome.css') }
   Check 'uninstall question says what y does' { $script:last.Contains('Uninstall the Classic Firefox styles by applying') }
-  Invoke-File (Join-Path $clone 'uninstall.ps1') @('-ProfilePath', $q) -Ask -Answer 'yes'
+  Invoke-File (Join-Path $clone 'installer\uninstall.ps1') @('-ProfilePath', $q) -Ask -Answer 'yes'
   Check 'answer yes (uninstall.ps1): uninstalled' { -not (Test-Path (Join-Path $q 'chrome')) }
   Invoke-File $install @('-ProfilePath', $q) -Ask -Answer 'y', 'n'
   Check 'view: install.ps1 shown before the plan' { $script:last.Contains('Like yay: offer to read install.ps1') }
@@ -440,11 +456,11 @@ try {
   Check 'update: offers the changes' { $script:last.Contains('[y/d/N]') }
   Check 'update: d names the changed file' { $script:last -match 'changed: chrome[\\/]classic[\\/]core\.css' }
   Check 'update: d shows the changed line' { $script:last.Contains('+ /* changed in v2 */') }
-  Check 'update: unchanged files not in the diff' { -not ($script:last -match 'changed: install\.ps1') }
+  Check 'update: unchanged files not in the diff' { -not ($script:last -match 'changed: installer.install\.ps1') }
   Check 'update: installed after y' { Test-Contains (Join-Path $dest 'chrome\classic\core.css') 'changed in v2' }
   Invoke-Command2 "$getCall -Yes"
   Check 'next update: .previous not nested' { -not (Test-Path (Join-Path $dest '.previous\.previous')) }
-  Invoke-File (Join-Path $dest 'uninstall.ps1') -Ask -Answer 'n'
+  Invoke-File (Join-Path $dest 'installer\uninstall.ps1') -Ask -Answer 'n'
   Check 'uninstall: no view question' { -not $script:last.Contains('View install') }
   Check 'uninstall: the one answer goes to the real question' { $script:last.Contains('aborted; nothing changed') }
   $env:CLASSIC_FIREFOX_ARCHIVE = $zipV3

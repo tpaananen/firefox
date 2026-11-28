@@ -2,8 +2,8 @@
 Install this repo's styles into a Firefox profile on Windows, without Git Bash.
 Mirrors install.sh: keep the two in step (profile choice, backups, generated header).
 
-  powershell -ExecutionPolicy Bypass -File install.ps1 [-Parts core|extended|all] [-Yes] [-AllProfiles | -ProfilePath <dir>]
-  powershell -ExecutionPolicy Bypass -File install.ps1 -Uninstall [-Yes] [-AllProfiles | -ProfilePath <dir>]   (or uninstall.ps1)
+  powershell -ExecutionPolicy Bypass -File installer\install.ps1 [-Parts core|extended|all] [-Yes] [-AllProfiles | -ProfilePath <dir>]
+  powershell -ExecutionPolicy Bypass -File installer\install.ps1 -Uninstall [-Yes] [-AllProfiles | -ProfilePath <dir>]   (or installer\uninstall.ps1)
     core      tabs, sidebar frame, toolbars, closed urlbar (the original set)
     extended  popups/panels, findbar, infobars, in-content pages
     all       both (default)
@@ -31,9 +31,9 @@ param(
   # before the question; install.ps1 can't exit with a code): get.ps1 puts back the
   # download it just replaced.
   [Parameter(DontShow)][scriptblock]$OnDecline,
-  # Directory holding chrome\classic; get.ps1 passes it because $PSScriptRoot is empty
-  # in a scriptblock.
-  [string]$Source = $PSScriptRoot
+  # The checkout or download root, holding chrome\classic and installer\ (this script's
+  # parent folder); get.ps1 passes it because $PSScriptRoot is empty in a scriptblock.
+  [string]$Source = $(if ($PSScriptRoot) { Split-Path -Parent $PSScriptRoot })
 )
 
 & {
@@ -439,7 +439,7 @@ param(
   # the plan and the real question follow.
   function Invoke-Review {
     if ($Yes -or $Uninstall) { return }  # nothing to read before removing
-    $self = Join-Path $Source 'install.ps1'
+    $self = Join-Path $Source 'installer\install.ps1'
     $prev = Join-Path $Source '.previous'
     $changes = @()
     if (Test-Path -LiteralPath $prev -PathType Container) { $changes = @(Get-Changes $prev $Source) }
