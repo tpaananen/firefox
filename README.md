@@ -5,7 +5,10 @@ of Firefox once Nova is forced on (December 2026). It comes in two parts that in
 separately or together:
 
 - **core**: tabs (vertical, including the narrow collapsed strip, and horizontal), the
-  sidebar frame, toolbar buttons and the closed urlbar.
+  sidebar frame, toolbar buttons and the closed urlbar. One deliberate change: in the
+  collapsed vertical strip the tab close button appears only after you rest the pointer
+  on a tab for 1 s, so a quick click on an icon switches tabs instead of closing them
+  (touch can't reach it; middle-click or Ctrl+W still close).
 - **extended**: popups and panels (urlbar dropdown, app menu, trust panel, downloads,
   container colours), the findbar, infobars, sidebar panel pages, and in-content pages
   such as about:preferences, through `userContent.css`.
