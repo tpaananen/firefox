@@ -290,6 +290,7 @@ tools/release.sh minor           # a feature release: v161.1.0
 tools/release.sh v162.0.0        # a new Firefox major: always typed in full
 tools/release.sh minor --preview # a preview: v161.1.0-preview.1, then .2, ...
 tools/release.sh --dry-run       # check and build only, change nothing
+tools/rerelease.sh v161.0.0      # redo a release whose workflow failed (see below)
 ```
 
 It needs to run on `main`, clean and pushed. It runs the tests, builds the assets once as a
@@ -297,8 +298,15 @@ dry run, shows the commits since the last release and asks. Then it tags and pus
 `.github/workflows/release.yml` builds the assets (`tools/build-release.sh`) and publishes the
 release. A preview becomes a GitHub pre-release. Only the newest line is maintained: once
 `v163.0.0` exists, `release.sh` refuses `v161.x.y`, so Firefox 161 and 162 users keep the last
-`v161` release. To fix a bad release, release a new version
-instead of moving a tag. A fork needs its own repository name in `installer/get.*`,
+`v161` release.
+
+A published release is never changed: to fix a bad one, release a new version. But when the
+release workflow failed (tests red, publishing broke) and GitHub has no release for the tag,
+nothing was installable, so fix the problem, commit and push it, and run
+`tools/rerelease.sh vX.Y.Z`. It asks GitHub whether the tag has a release (refusing if it
+does), then moves the tag to the current `main` and pushes it, so the workflow runs again on
+the fixed commit. If the tag was already deleted, a plain `tools/release.sh vX.Y.Z` makes it
+again. A fork needs its own repository name in `installer/get.*`,
 `get.*` and this README.
 
 ## Make it your own

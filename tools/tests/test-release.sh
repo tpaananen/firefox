@@ -22,6 +22,8 @@ stub_ok=$work/build-ok.sh
 printf '#!/bin/sh\nexit 0\n' > "$stub_ok"
 stub_bad=$work/build-bad.sh
 printf '#!/bin/sh\necho "stub build fails" >&2\nexit 1\n' > "$stub_bad"
+# Stubs for "is this tag published?": they print the HTTP status curl would.
+for code in 404 302 000; do printf '#!/bin/sh\necho %s\n' "$code" > "$work/pub-$code.sh"; chmod +x "$work/pub-$code.sh"; done
 chmod +x "$stub_ok" "$stub_bad"
 
 # new_repo NAME: $origin (bare) and $clone on main with one commit pushed; release.sh
@@ -31,14 +33,14 @@ new_repo() {
   git init -q --bare -b main "$origin"
   git clone -q "$origin" "$clone" 2>/dev/null
   mkdir -p "$clone/tools"
-  cp "$repo/tools/release.sh" "$clone/tools/release.sh"
+  cp "$repo/tools/release.sh" "$repo/tools/rerelease.sh" "$clone/tools/"
   (cd "$clone" && git checkout -q -b main 2>/dev/null; echo 1 > f; git add -A && git_ commit -qm "feat: first" && git push -q origin main)
 }
 # more: one more commit, pushed.
 more() { (cd "$clone" && echo "$RANDOM" >> f && git add -A && git_ commit -qm "fix: more" && git push -q origin main); }
 # rel ARGS...: runs release.sh in the clone; output in out.txt, status in $code.
 rel() {
-  (cd "$clone" && RELEASE_BUILD_SCRIPT=${BUILD:-$stub_ok} "$BASH" tools/release.sh --skip-tests "$@") > "$work/out.txt" 2>&1
+  (cd "$clone" && RELEASE_PUBLISHED_CHECK=$work/pub-${PUB:-404}.sh RELEASE_BUILD_SCRIPT=${BUILD:-$stub_ok} "$BASH" tools/release.sh --skip-tests "$@") > "$work/out.txt" 2>&1
   code=$?
 }
 tags() { git -C "$clone" tag --list | tr '\n' ' '; }
@@ -169,6 +171,62 @@ check "stable minor after previews" test -n "$(git -C "$origin" tag --list v161.
 more
 rel --yes
 check "after the stable, the latest is the stable one" has "$work/out.txt" 'v161.1.0 -> v161.1.1'
+
+echo "== redoing a release whose workflow failed (--redo / tools/rerelease.sh)"
+new_repo r5
+rel v161.0.0 --yes
+first=$(git -C "$clone" rev-parse v161.0.0^{commit})
+more
+rel v161.0.0 --redo --dry-run
+check "redo dry run: describes the move" has "$work/out.txt" 'redo: v161.0.0 has no published release'
+check "redo dry run: nothing moved" test "$(git -C "$clone" rev-parse v161.0.0^{commit})" = "$first"
+rel --redo --dry-run
+check "redo without a version refused" refused x 1 'exact version'
+rel patch --redo --dry-run
+check "redo with a bump keyword refused" refused x 1 'exact version'
+rel v161.5.0 --redo --dry-run
+check "redo of a tag that doesn't exist refused" refused x 1 'nothing to redo'
+PUB=302 rel v161.0.0 --redo --yes
+check "redo of a published release refused" refused x 1 'is published'
+check "published: the tag stays where it was" test "$(git -C "$clone" rev-parse v161.0.0^{commit})" = "$first" -a "$(git -C "$origin" rev-parse v161.0.0^{commit})" = "$first"
+PUB=000 rel v161.0.0 --redo --yes
+check "redo when GitHub can't be asked refused" refused x 1 'could not check'
+check "no answer: the tag stays" test "$(git -C "$origin" rev-parse v161.0.0^{commit})" = "$first"
+rel v161.0.0 --redo --yes
+check "redo exits 0" test "$code" -eq 0
+head=$(git -C "$clone" rev-parse HEAD)
+check "redo: the tag moved to HEAD locally" test "$(git -C "$clone" rev-parse v161.0.0^{commit})" = "$head"
+check "redo: the tag moved to HEAD on origin" test "$(git -C "$origin" rev-parse v161.0.0^{commit})" = "$head"
+check "redo: still an annotated tag" test "$(git -C "$clone" cat-file -t v161.0.0)" = tag
+check "redo: no other tag appeared" test "$(remote_tags)" = "v161.0.0 "
+rel v161.0.0 --redo --yes
+check "redo on the same commit again works" test "$code" -eq 0
+# the redo wrapper
+more
+(cd "$clone" && RELEASE_PUBLISHED_CHECK=$work/pub-404.sh RELEASE_BUILD_SCRIPT=$stub_ok "$BASH" tools/rerelease.sh v161.0.0 --skip-tests --yes) > "$work/out.txt" 2>&1
+check "rerelease.sh moves the tag" test "$(git -C "$origin" rev-parse v161.0.0^{commit})" = "$(git -C "$clone" rev-parse HEAD)"
+(cd "$clone" && "$BASH" tools/rerelease.sh) > "$work/out.txt" 2>&1; code=$?
+check "rerelease.sh without a version: usage, exit 2" refused x 2 'usage'
+# a preview and the later version arithmetic
+more
+rel v161.1.0-preview.1 --yes
+more
+rel v161.1.0-preview.1 --redo --yes
+check "a preview can be redone" test "$(git -C "$origin" rev-parse v161.1.0-preview.1^{commit})" = "$(git -C "$clone" rev-parse HEAD)"
+rel --dry-run
+check "redone tags don't disturb the next version" has "$work/out.txt" 'v161.0.0 -> v161.0.1'
+# a failed push after deleting: the tag is gone, and a redo works again
+more
+printf '#!/bin/sh\nwhile read old new ref; do case $ref in refs/tags/*) [ "$new" = 0000000000000000000000000000000000000000 ] || exit 1 ;; esac; done\n' > "$origin/hooks/pre-receive"
+chmod +x "$origin/hooks/pre-receive"
+rel v161.0.0 --redo --yes
+check "redo with a refusing remote: exits 1" test "$code" -eq 1
+check "refused push: no tag left locally or on origin" test -z "$(git -C "$clone" tag --list v161.0.0)" -a -z "$(git -C "$origin" tag --list v161.0.0)"
+rm -f "$origin/hooks/pre-receive"
+rel v161.0.0 --redo --yes
+check "the tag is gone, so redo points at release.sh" refused x 1 'nothing to redo'
+rel v161.0.0 --yes
+check "a plain release.sh makes the tag again" test "$(git -C "$origin" rev-parse v161.0.0^{commit})" = "$(git -C "$clone" rev-parse HEAD)"
 
 echo
 echo "$pass passed, $fail failed"

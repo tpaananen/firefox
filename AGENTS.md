@@ -39,6 +39,7 @@ tools/token_diff.py                  same-file classic value per token (componen
 tools/build-tokens.sh                reference/161 -> the three generated token files
 tools/build-release.sh               release assets for a tag: archives + baked get.*
 tools/release.sh                     the user's release command: checks, tags, pushes the tag
+tools/rerelease.sh                   release.sh --redo: redo a release that never published
 tools/tests/test-release.sh          tests for release.sh (throwaway repo + bare origin)
 .github/workflows/release.yml        on a v* tag: tests, build-release.sh, gh release create
 installer/                           everything installer-related:
@@ -121,10 +122,14 @@ Tag `vX.Y.Z` = stable; `vX.Y.Z-name.N` (`tools/release.sh --preview` makes
 `-preview.N`) = preview, published as a GitHub pre-release (so never `releases/latest`; only
 `--version <tag>` or its own `releases/download/<tag>/get.sh` installs it). Assets:
 `classic-firefox.tar.gz`, `.zip`, `get.sh`, `get.ps1`, `SHA256SUMS`, built by
-`tools/build-release.sh` from the tag (`git archive`, no `reference/`, no `installer/tests/`). `tools/release.sh` (the user runs it)
+`tools/build-release.sh` from the tag (`git archive`, no `reference/`, no `installer/tests/`).
+`tools/release.sh` (the user runs it)
 checks main is clean and pushed, runs the tests and a dry build, asks, tags, pushes the tag;
-the workflow publishes. Exit 3 = stopped before changing anything. Fix a bad release with a
-new version, never by moving a tag.
+the workflow publishes. Exit 3 = stopped before changing anything. A published release is never
+changed: fix it with a new version. A tag whose workflow failed before publishing (GitHub
+has no release for it) is redone with `tools/rerelease.sh vX.Y.Z` (= `release.sh vX.Y.Z
+--redo`: asks GitHub, refuses a published tag, deletes and re-pushes the tag on the current
+main; the user runs it, after the fix is committed and pushed).
 
 ### When the user is ready to release
 
@@ -148,8 +153,10 @@ If the user says they are ready to release (e.g. "release 161.1.0", "prepare a r
    generated from commit and PR titles, so say if any title reads badly) and the exact
    command for the user: `tools/release.sh <version>` (add `--preview` for a preview).
 
-**The agent never tags, never pushes and never runs `tools/release.sh` without
-`--dry-run`.** The user does the real release.
+**The agent never tags, never pushes and never runs `tools/release.sh` or
+`tools/rerelease.sh` without `--dry-run`.** The user does the real release. If a release
+workflow failed, the agent finds the cause, fixes it (uncommitted, with a drafted commit
+message) and hands over `tools/rerelease.sh <tag>` for the user.
 
 ### Matching the release to the user's Firefox
 
