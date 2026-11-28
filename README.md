@@ -200,3 +200,8 @@ tools/build-tokens.sh        # regenerate chrome/classic/tokens.css from referen
 
 After a Firefox update, diff the new `reference/<version>/full_*` files against 161 to
 find renamed tokens or selectors.
+
+## License
+
+[MPL-2.0](LICENSE), the same licence as Firefox. `reference/161/` holds Firefox's own CSS,
+and the generated `chrome/classic/tokens*.css` files are derived from it.

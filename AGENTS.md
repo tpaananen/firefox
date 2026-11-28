@@ -254,7 +254,8 @@ from 161, because newer snapshots will not contain classic values.
 
 ## Commit messages
 
-When asked for a commit message, keep it compact: a short subject line and a few
+Never commit (or push). The user commits themselves and asks for a message based on the
+current changes. When asked for a commit message, keep it compact: a short subject line and a few
 brief lines or bullets on what changed and why, not a full write-up. Never add
 `Co-Authored-By` or other attribution lines.
 
