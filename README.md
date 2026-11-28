@@ -227,6 +227,19 @@ pwsh installer/tests/test-install.ps1 # install.ps1, get.ps1, uninstall.ps1 (any
 
 GitHub Actions runs both on Linux, macOS and Windows (including Windows PowerShell 5.1).
 
+## Make it your own
+
+Fork this repo and change it to suit you. Forking gives you a copy you can edit freely,
+and you can still pull in updates from the original later.
+
+- Edit the styles in `chrome/classic/`. Start with `vertical-tabs.css` for tabs,
+  `panels.css` for popups, and `chrome-extras.css` for the sidebar and small extras.
+- Install your fork from its clone with `./installer/install.sh`, so your edits are live
+  after a Firefox restart.
+- Keep `core` and `extended` apart: put tab work in core and everything else in extended,
+  so `--parts core` keeps its look.
+- Before you share changes, run the tests in [Tests](#tests).
+
 ## Updating for newer Firefox
 
 `reference/161/` is a snapshot of every Nova-gated CSS block, with both branches, plus
