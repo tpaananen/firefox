@@ -1,0 +1,74 @@
+/* Classic horizontal tab strip.
+ *
+ * Unlike the vertical strip, horizontal tabs get classic *sizing* back too. The
+ * "keep Nova geometry" rule exists for the 50px collapsed vertical strip. The
+ * horizontal strip is 44px in both designs (Nova: 32px tab + 2 * 6px margin,
+ * classic: 36px + 2 * 4px), so the classic sizes fit unchanged.
+ * Tokens are gated on sidebar.verticalTabs, like Firefox's own vertical sizing
+ * (tabs.css:136), so the vertical layout is untouched.
+ * Source line refs: reference/161/full_browser_skin_classic_browser_tabbrowser_tabs.css
+ */
+
+/* ---- Sizing tokens (tabs.css:31-43 classic vs 9-24 + tab.tokens nova layer) ---
+ * --tabstrip-min-height and --tab-group-label-height derive from these on :root. */
+@media not -moz-pref("sidebar.verticalTabs") {
+  :root {
+    --tab-min-height: 36px !important;
+    --tab-margin-block: 4px !important; /* tab.tokens.css base; Nova 6px */
+    --tab-content-button-size: 24px !important;
+    --tab-content-button-padding: var(--tab-close-button-padding) !important;
+    --tab-group-label-size: 24px !important;
+    --tab-group-label-padding: 4px !important;
+
+    &[uidensity="compact"] {
+      --tab-min-height: 29px !important;
+    }
+    /* Classic touch keeps the 41px base value: the base [uidensity] rule outranks
+     * the classic :root one. */
+    &[uidensity="touch"] {
+      --tab-min-height: 41px !important;
+      --tab-group-label-size: 27px !important;
+    }
+  }
+}
+
+#tabbrowser-tabs[orient="horizontal"] {
+  /* ---- Group label: classic chip height (tabs.css:2329-2331). Nova sizes it
+   * from --tab-group-label-size (tabs.css:2339), a full-tab-height block. */
+  .tab-group-label {
+    line-height: calc(var(--tab-group-label-height) - var(--tab-group-line-thickness)) !important;
+    min-width: var(--tab-group-label-height) !important;
+  }
+
+  /* ---- Group line ends under the last tab's rounded corner, not at its edge
+   * (tabs.css:2001-2011). */
+  tab-group:not([collapsed]) > .tabbrowser-tab:last-of-type > .tab-stack > .tab-background > .tab-group-line,
+  tab-group[collapsed]:not([hasmultipletabs]) .tab-group-line {
+    inset-inline-end: calc(var(--tab-border-radius) / 2) !important;
+  }
+
+  /* Same inside split views (tabs.css:1505-1524). */
+  tab-split-view-wrapper {
+    .tab-group-line {
+      inset-inline-start: calc(var(--space-small) * -2 + var(--split-view-tab-padding-inline)) !important;
+      inset-inline-end: calc(var(--split-view-tab-padding-inline) - var(--tab-margin-overflow-clip)) !important;
+    }
+    &[last-tab-or-split-view] .tabbrowser-tab:last-child .tab-group-line {
+      inset-inline-end: calc(var(--tab-border-radius) / 2 + var(--split-view-tab-padding-inline)) !important;
+    }
+  }
+
+  /* ---- Overflow counter: no extra start padding (tabs.css:2186-2193). */
+  .tab-group-overflow-count-container {
+    padding-inline-start: 0 !important;
+  }
+
+  /* ---- Narrow the close button until hover so more of the title shows
+   * (tabs.css:1044-1049). Not in forced colours, where the button is outlined. */
+  @media not (forced-colors) {
+    .tabbrowser-tab:not([labelendaligned], [tab-note], :hover) > .tab-stack > .tab-content > .tab-close-button {
+      padding-inline-start: 0 !important;
+      width: 18px !important;
+    }
+  }
+}

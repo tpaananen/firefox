@@ -4,5 +4,6 @@
  * Needs about:config toolkit.legacyUserProfileCustomizations.stylesheets = true. */
 @import url("classic/tokens.css");
 @import url("classic/vertical-tabs.css");
+@import url("classic/horizontal-tabs.css");
 @import url("classic/sidebar.css");
 @import url("classic/toolbars.css");

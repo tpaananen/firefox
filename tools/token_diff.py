@@ -43,6 +43,7 @@ def emit_ctx(ctx):
 # accessibility-only branches stay as Firefox ships them
 SKIP = re.compile(r'tokens-(forced-colors|prefers-contrast)|^@media \((forced-colors|prefers-contrast)')
 # layout tokens: Nova's values are what make the 50px collapsed strip work
+# (horizontal-tabs.css hand-sets classic --tab-margin-block for horizontal tabs only)
 SIZING = {'--tab-margin-block', '--tab-container-margin-inline-pinned-expanded',
           '--icon-size-xsmall', '--icon-size-small', '--icon-size-large', '--icon-size-xlarge',
           '--info-bar-margin', '--button-gap-split', '--button-padding-inline-small', '--card-gap',

@@ -35,9 +35,15 @@
 }
 
 /* ---- Private browsing: classic shows the labelled indicator --------------
- * (browser-shared.css:993 / 1022) */
-.private-browsing-indicator-with-label {
+ * (browser-shared.css:972-996 / 1022). A bare `display: revert !important` would
+ * also beat Firefox's own hiding rules, showing both copies in every window, so
+ * re-apply them: private windows only, and the nav-bar copy only when the tab
+ * strip is hidden. */
+:root[privatebrowsingmode="temporary"] .private-browsing-indicator-with-label {
   display: revert !important;
+}
+#navigator-toolbox:not([tabs-hidden]) #nav-bar > .private-browsing-indicator-with-label {
+  display: none !important;
 }
 .private-browsing-indicator-button {
   display: none !important;

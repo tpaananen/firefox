@@ -1,4 +1,5 @@
-/* Classic tab visuals on top of Nova's tab layout.
+/* Classic tab visuals on top of Nova's tab layout: shared by both orientations,
+ * plus the vertical-only bits. Horizontal-only rules live in horizontal-tabs.css.
  *
  * Sizes and spacing are deliberately left at Nova values. Nova pins the collapsed
  * strip at 50px and its sizes fit that. Firefox's own classic sizes
@@ -100,6 +101,11 @@
 }
 #tabbrowser-tabs[orient="vertical"]:not([expanded]) .tab-close-button {
   box-shadow: var(--tab-box-shadow-selected) !important;
+}
+/* In-tab audio button (horizontal, expanded vertical): classic small radius
+ * (tabs.css:947). Nova uses the full tab radius. */
+.tab-audio-button {
+  --button-border-radius: var(--border-radius-small) !important;
 }
 
 /* ---- Tab groups --------------------------------------------------------- */

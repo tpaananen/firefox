@@ -10,7 +10,8 @@ lightweight theme. Settings and other in-content pages are out of scope.
 ```
 chrome/userChrome.css          @import list only
 chrome/classic/tokens.css      GENERATED: do not hand-edit, run tools/build-tokens.sh
-chrome/classic/vertical-tabs.css  hand-written; the priority
+chrome/classic/vertical-tabs.css  hand-written; the priority (also tab visuals shared with horizontal)
+chrome/classic/horizontal-tabs.css  hand-written; horizontal-only rules, incl. classic sizing
 chrome/classic/sidebar.css     hand-written
 chrome/classic/toolbars.css    hand-written
 reference/161/                 snapshot of Firefox 161 CSS (see below)
@@ -53,6 +54,11 @@ So **do not restore classic sizing or spacing tokens.** Restore only visuals: ra
 colours, borders, shadows, the selected-tab treatment, the container stripe and tab-group
 styling. `token_diff.py` has a `SIZING` set of tokens it deliberately skips. Keep that list
 up to date when you add tokens.
+
+**Exception: horizontal tabs.** The horizontal strip is 44px in both designs (Nova: 32px
+tab plus 2×6px margin, classic: 36px plus 2×4px), so `horizontal-tabs.css` restores classic
+tab sizing under `@media not -moz-pref("sidebar.verticalTabs")`. It's hand-set there, and
+the tokens stay in `SIZING` so tokens.css never applies them globally.
 
 Example of working within Nova's geometry: Nova gives every `.tab-background` a 1px
 transparent border. It is kept, because removing it changes the tab size. As a result, the
@@ -98,7 +104,9 @@ would beat the theme's inline values, so overrides are scoped like this:
   `false` (161's own classic).
 - Check list: collapsed strip (favicon centred, mute overlay, pinned tab, container tab,
   tab groups collapsed and expanded), expanded or expand-on-hover sidebar, the selected
-  tab, the sidebar panel, the urlbar, light/dark/lwtheme.
+  tab, the sidebar panel, the urlbar, light/dark/lwtheme. Horizontal tabs
+  (`sidebar.verticalTabs=false`): strip height, close-button shrink on hover, audio
+  button, group label chip and line end, split view, compact density.
 
 ## Known gaps
 
