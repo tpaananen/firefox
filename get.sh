@@ -4,7 +4,8 @@
 #   curl -fsSL https://raw.githubusercontent.com/tpaananen/firefox/main/get.sh | bash -s -- --parts core
 # Downloads install.sh, uninstall.sh and chrome/ from the main branch into
 # ${XDG_DATA_HOME:-~/.local/share}/classic-firefox and runs install.sh from there, passing
-# every argument on (--parts, --all-profiles, a profile path). Run it again to update.
+# every argument on (--parts, --all-profiles, -y/--yes, a profile path). Run it again to
+# update. install.sh lists its changes and asks first (on the terminal, not stdin).
 # CLASSIC_FIREFOX_ARCHIVE=<url or local .tar.gz> overrides the download (forks, testing).
 # Everything sits in main so a half-downloaded script never runs.
 set -euo pipefail
@@ -41,11 +42,45 @@ main() {
   mkdir -p "$(dirname "$dest")"
   rm -rf "$dest.new"
   mv "$tmp/x" "$dest.new"
+  # Keep the replaced download in .previous, so install.sh can show what changed. The
+  # glob skips dotfiles, so the older .previous isn't nested inside; an empty folder's
+  # unexpanded glob fails -e.
+  if [ -d "$dest" ]; then
+    mkdir "$dest.new/.previous"
+    for item in "$dest"/*; do [ -e "$item" ] && cp -R "$item" "$dest.new/.previous/"; done
+  fi
   rm -rf "$dest"
   mv "$dest.new" "$dest"
   echo "installed files to $dest (run this command again to update)"
 
-  bash "$dest/install.sh" "$@"
+  # 3: install.sh stopped before changing any profile (declined, no one to ask, or an error
+  # before the question). The profile links into $dest, so put back what was there before
+  # this run: the earlier download, or nothing. If a step fails, $dest keeps the new
+  # version rather than vanishing (that would break the profile's link). Done here, not in
+  # install.sh: Git Bash keeps install.sh open while it runs.
+  local status=0
+  bash "$dest/install.sh" "$@" || status=$?
+  if [ "$status" -eq 3 ]; then
+    if [ -d "$dest/.previous" ]; then
+      local still="could not restore the earlier download; the new version is still in $dest: run get.sh again"
+      rm -rf "$dest.declined"
+      if ! mv "$dest" "$dest.declined"; then
+        echo "$still" >&2
+      elif mv "$dest.declined/.previous" "$dest"; then
+        rm -rf "$dest.declined"
+        echo "kept the earlier download in $dest"
+      elif mv "$dest.declined" "$dest"; then
+        echo "$still" >&2
+      else
+        echo "could not restore the earlier download; the new version is in $dest.declined: rename it to $dest" >&2
+      fi
+    else
+      rm -rf "$dest"
+      echo "removed the new download in $dest"
+    fi
+    exit 1
+  fi
+  exit "$status"
 }
 
 main "$@"

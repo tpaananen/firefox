@@ -37,14 +37,17 @@ function Check([string]$what, [scriptblock]$cond) {
 function Skip([string]$what) { Write-Host "skip $what" }
 
 # Run a script file or a command in a child PowerShell; output in $script:last.
-function Invoke-File([string]$file, [string[]]$arguments = @()) {
+# Invoke-File adds -Yes unless -Ask. stdin is always redirected, to the -Answer lines (none:
+# end of input, i.e. no one to ask), so the installer never waits on the console.
+function Invoke-File([string]$file, [string[]]$arguments = @(), [switch]$Ask, [string[]]$Answer = @()) {
   $ErrorActionPreference = 'Continue'  # 5.1 turns child stderr into errors otherwise
-  $script:last = (& $ps -NoProfile -ExecutionPolicy Bypass -File $file @arguments 2>&1 | Out-String)
+  if (-not $Ask) { $arguments += '-Yes' }
+  $script:last = ($Answer | & $ps -NoProfile -ExecutionPolicy Bypass -File $file @arguments 2>&1 | Out-String)
   $script:code = $LASTEXITCODE
 }
-function Invoke-Command2([string]$command) {
+function Invoke-Command2([string]$command, [string[]]$Answer = @()) {
   $ErrorActionPreference = 'Continue'
-  $script:last = (& $ps -NoProfile -ExecutionPolicy Bypass -Command $command 2>&1 | Out-String)
+  $script:last = ($Answer | & $ps -NoProfile -ExecutionPolicy Bypass -Command $command 2>&1 | Out-String)
   $script:code = $LASTEXITCODE
 }
 
@@ -96,6 +99,26 @@ try {
   Remove-Item -LiteralPath (Join-Path $stageOld 'firefox-main\uninstall.ps1')
   $zipOld = Join-Path $work 'old.zip'
   [IO.Compression.ZipFile]::CreateFromDirectory((Join-Path $stageOld 'firefox-main'), $zipOld, [IO.Compression.CompressionLevel]::Optimal, $true)
+  # A newer version: one changed line, for the "changes since the last download" view.
+  $stageV2 = New-Dir (Join-Path $work 'stage-v2')
+  Copy-Item -LiteralPath $stage -Destination (Join-Path $stageV2 'firefox-main') -Recurse
+  [IO.File]::AppendAllText((Join-Path $stageV2 'firefox-main\chrome\classic\core.css'), "/* changed in v2 */`n")
+  [IO.File]::WriteAllText((Join-Path $stageV2 'firefox-main\chrome\classic\zz-diff.css'), "a {`n  color: Red;`n}`nb {`n  x: 1;`n}`n")
+  $zipV2 = Join-Path $work 'v2.zip'
+  [IO.Compression.ZipFile]::CreateFromDirectory((Join-Path $stageV2 'firefox-main'), $zipV2, [IO.Compression.CompressionLevel]::Optimal, $true)
+  # v3: a case change and two swapped lines, one of them a repeated "}".
+  $stageV3 = New-Dir (Join-Path $work 'stage-v3')
+  Copy-Item -LiteralPath (Join-Path $stageV2 'firefox-main') -Destination (Join-Path $stageV3 'firefox-main') -Recurse
+  [IO.File]::WriteAllText((Join-Path $stageV3 'firefox-main\chrome\classic\zz-diff.css'), "a {`n  color: red;`n}`nb {`n}`n  x: 1;`n")
+  $zipV3 = Join-Path $work 'v3.zip'
+  [IO.Compression.ZipFile]::CreateFromDirectory((Join-Path $stageV3 'firefox-main'), $zipV3, [IO.Compression.CompressionLevel]::Optimal, $true)
+  # Like v1, but core.css with CRLF line endings: a change the line diff can't show.
+  $stageCrlf = New-Dir (Join-Path $work 'stage-crlf')
+  Copy-Item -LiteralPath $stage -Destination (Join-Path $stageCrlf 'firefox-main') -Recurse
+  $crlfCore = Join-Path $stageCrlf 'firefox-main\chrome\classic\core.css'
+  [IO.File]::WriteAllText($crlfCore, (([IO.File]::ReadAllText($crlfCore) -replace "`r`n", "`n") -replace "`n", "`r`n"))
+  $zipCrlf = Join-Path $work 'crlf.zip'
+  [IO.Compression.ZipFile]::CreateFromDirectory((Join-Path $stageCrlf 'firefox-main'), $zipCrlf, [IO.Compression.CompressionLevel]::Optimal, $true)
   $classicFiles = Get-FileCount (Join-Path $stage 'chrome\classic')
 
   # A clone-style copy for scenarios that run install.ps1 directly (never the repo).
@@ -109,7 +132,7 @@ try {
   Write-Host '== get.ps1: install into every profile, then update'
   New-Sandbox 's1'
   $env:CLASSIC_FIREFOX_ARCHIVE = $zip
-  Invoke-Command2 "$getCall -AllProfiles"
+  Invoke-Command2 "$getCall -AllProfiles -Yes"
   Check 'get.ps1 exits 0' { $script:code -eq 0 }
   Check 'download folder has install.ps1' { Test-Path (Join-Path $dest 'install.ps1') }
   Check 'download folder has uninstall.ps1' { Test-Path (Join-Path $dest 'uninstall.ps1') }
@@ -126,7 +149,7 @@ try {
     Check 'the link is a junction' { (Get-Item -LiteralPath (Join-Path $pa 'chrome\classic') -Force).LinkType -eq 'Junction' }
   }
   Check 'no BOM in userChrome.css' { [IO.File]::ReadAllBytes((Join-Path $pa 'chrome\userChrome.css'))[0] -eq [byte][char]'/' }
-  Invoke-Command2 "$getCall -AllProfiles"
+  Invoke-Command2 "$getCall -AllProfiles -Yes"
   Check 'second run (update) exits 0' { $script:code -eq 0 }
   Check 'update: link still valid' { Test-Path (Join-Path $pa 'chrome\classic\core.css') }
   Check 'update: user.js line not duplicated' { @(Select-String -LiteralPath (Join-Path $pa 'user.js') -SimpleMatch 'stylesheets').Count -eq 1 }
@@ -144,7 +167,7 @@ try {
 
   Write-Host '== get.ps1 as "irm | iex" (no options)'
   New-Sandbox 's2'
-  Invoke-Command2 "[IO.File]::ReadAllText('$get') | Invoke-Expression"
+  Invoke-Command2 "[IO.File]::ReadAllText('$get') | Invoke-Expression" -Answer '', 'y'  # no way to pass -Yes
   Check 'iex form exits 0' { $script:code -eq 0 }
   Check 'iex form: default profile installed' { Test-LinksTo (Join-Path $pa 'chrome\classic') (Join-Path $dest 'chrome\classic') }
   Check 'iex form: other profile untouched' { -not (Test-Path (Join-Path $pb 'chrome')) }
@@ -153,7 +176,7 @@ try {
   New-Sandbox 's3'
   $deep = New-Dir (Join-Path $work ('deep\' + ('d' * 60) + '\' + ('e' * 60)))
   $env:TEMP = $deep; $env:TMP = $deep; $env:TMPDIR = $deep
-  Invoke-Command2 "$getCall"
+  Invoke-Command2 "$getCall -Yes"
   $env:TEMP = $savedEnv.TEMP; $env:TMP = $savedEnv.TMP; $env:TMPDIR = $savedEnv.TMPDIR
   Check 'deep TEMP: exits 0' { $script:code -eq 0 }
   Check 'deep TEMP: installed' { Test-Path (Join-Path $pa 'chrome\classic\core.css') }
@@ -162,7 +185,7 @@ try {
   Write-Host '== get.ps1 with a zip that has no uninstall.ps1'
   New-Sandbox 's4'
   $env:CLASSIC_FIREFOX_ARCHIVE = $zipOld
-  Invoke-Command2 "$getCall"
+  Invoke-Command2 "$getCall -Yes"
   Check 'old zip: exits 0' { $script:code -eq 0 }
   Check 'old zip: no uninstall.ps1' { -not (Test-Path (Join-Path $dest 'uninstall.ps1')) }
   Check 'old zip: installed' { Test-Path (Join-Path $pa 'chrome\classic\core.css') }
@@ -208,6 +231,13 @@ try {
   [IO.File]::WriteAllText((Join-Path $p 'chrome\my-image.png'), 'x')
   Invoke-File $install @('-Uninstall', '-ProfilePath', $p)
   Check 'other files in chrome\ are kept' { Test-Path (Join-Path $p 'chrome\my-image.png') }
+  $p = Split-Path -Parent (New-Dir (Join-Path $root 'own-core\chrome'))
+  [IO.File]::WriteAllText((Join-Path $p 'chrome\userChrome.css'), '/* mine */')
+  [IO.File]::WriteAllText((Join-Path $p 'chrome\userContent.css'), '/* my content */')
+  Invoke-File $install @('-Parts', 'core', '-ProfilePath', $p)
+  Check 'core over own chrome\: plan says it is moved' { $script:last.Contains('move your existing chrome\') }
+  Check "core over own chrome\: plan doesn't call userContent.css generated" { -not $script:last.Contains('remove the generated') }
+  Check 'core over own chrome\: userContent.css kept in the backup' { Test-Contains (Join-Path (Get-ChildItem -LiteralPath $p -Filter 'chrome.backup-*')[0].FullName 'userContent.css') 'my content' }
   $p = New-Dir (Join-Path $root 'nothing')
   Invoke-File $install @('-Uninstall', '-ProfilePath', $p)
   Check 'uninstall with nothing installed exits 0' { $script:code -eq 0 }
@@ -231,9 +261,88 @@ try {
   Check 'prefs-true: left alone' { -not (Test-Path (Join-Path $root 'prefs-true\user.js')) }
   Check 'no-newline: earlier line intact' { ([IO.File]::ReadAllLines((Join-Path $root 'no-newline\user.js')))[0] -eq 'user_pref("a", 1);' }
 
+  Write-Host '== answering no after a get.ps1 update keeps the earlier version'
+  New-Sandbox 's14'
+  Invoke-Command2 "$getCall -Yes"
+  $env:CLASSIC_FIREFOX_ARCHIVE = $zipV2
+  foreach ($answers in @(@('', 'n'), @('d', 'n'))) {
+    $what = "update, $($answers -join '|')"
+    Invoke-Command2 "$getCall" -Answer $answers
+    Check "$($what): earlier version back" { -not (Test-Contains (Join-Path $dest 'chrome\classic\core.css') 'changed in v2') }
+    Check "$($what): says so" { $script:last.Contains('kept the earlier download') }
+    Check "$($what): no .previous left" { -not (Test-Path (Join-Path $dest '.previous')) }
+    Check "$($what): no .declined left" { -not (Test-Path "$dest.declined") }
+    Check "$($what): profile link still valid" { Test-Path (Join-Path $pa 'chrome\classic\core.css') }
+  }
+  Invoke-Command2 "$getCall -Yes"
+  Invoke-File (Join-Path $dest 'install.ps1') -Ask -Answer '', 'n'
+  Check 'install.ps1 run directly, n: no rollback' { Test-Contains (Join-Path $dest 'chrome\classic\core.css') 'changed in v2' }
+  New-Sandbox 's15'
+  Invoke-Command2 "$getCall" -Answer '', 'n'
+  Check 'first download, n: download removed' { -not (Test-Path $dest) }
+  $env:CLASSIC_FIREFOX_ARCHIVE = $zip
+
+  Write-Host '== stopping before the question puts back the earlier download'
+  New-Sandbox 's16'
+  $noSuch = Join-Path $work 'no-such-profile'
+  Invoke-Command2 "$getCall -Yes"
+  $env:CLASSIC_FIREFOX_ARCHIVE = $zipV2
+  Invoke-Command2 "$getCall -Yes -ProfilePath '$noSuch'"
+  Check 'missing profile path: exits non-zero' { $script:code -ne 0 }
+  Check 'missing profile path: earlier version back' { -not (Test-Contains (Join-Path $dest 'chrome\classic\core.css') 'changed in v2') }
+  Check 'missing profile path: says so' { $script:last.Contains('kept the earlier download') }
+  [IO.File]::WriteAllText((Join-Path $ff 'profiles.ini'), '')
+  Invoke-Command2 "$getCall -Yes"
+  Check 'no profile found: exits non-zero' { $script:code -ne 0 }
+  Check 'no profile found: earlier version back' { -not (Test-Contains (Join-Path $dest 'chrome\classic\core.css') 'changed in v2') }
+  Check 'no profile found: says so' { $script:last.Contains('kept the earlier download') }
+  # The rollback's own move fails: the new version stays in place, never a missing folder.
+  # A function beats the cmdlet, and get.ps1 runs in the same session.
+  Invoke-Command2 "function Move-Item { throw 'locked' }; $getCall -Yes -ProfilePath '$noSuch'"
+  Check 'failed rollback: it is the new version' { Test-Contains (Join-Path $dest 'chrome\classic\core.css') 'changed in v2' }
+  Check 'failed rollback: says so' { $script:last.Contains('the new version is still in') }
+  Check 'failed rollback: no .declined left' { -not (Test-Path "$dest.declined") }
+  Check 'failed rollback: profile link still resolves' { Test-Path (Join-Path $pa 'chrome\classic\core.css') }
+  New-Sandbox 's17'
+  Invoke-Command2 "$getCall -Yes -ProfilePath '$noSuch'"
+  Check 'first download, missing profile: download removed' { -not (Test-Path $dest) }
+  New-Sandbox 's18'
+  Invoke-Command2 "$getCall"
+  Check 'first download, no terminal: download removed' { -not (Test-Path $dest) }
+  Check 'first download, no terminal: rolled back exactly once' { ([regex]::Matches($script:last, 'removed the new download')).Count -eq 1 }
+  $env:CLASSIC_FIREFOX_ARCHIVE = $zip
+  New-Sandbox 's19'
+  Invoke-Command2 "$getCall -Yes"
+  $env:CLASSIC_FIREFOX_ARCHIVE = $zipCrlf
+  Invoke-Command2 "$getCall" -Answer 'd', 'n'
+  Check 'line endings only: noted under the file' { $script:last -match 'changed: chrome[\\/]classic[\\/]core\.css\r?\n  \(only line endings or the final newline changed\)' }
+  $env:CLASSIC_FIREFOX_ARCHIVE = $zip
+
+  Write-Host '== browser.nova.enabled = false is pointed out'
+  New-Sandbox 's13'
+  $novaFalse = 'user_pref("browser.nova.enabled", false);'
+  foreach ($c in 'prefs', 'user', 'both', 'on', 'none') { New-Dir (Join-Path $root $c) | Out-Null }
+  [IO.File]::WriteAllText((Join-Path $root 'prefs\prefs.js'), "$novaFalse`n")
+  [IO.File]::WriteAllText((Join-Path $root 'user\user.js'), "$novaFalse`n")
+  [IO.File]::WriteAllText((Join-Path $root 'both\prefs.js'), "$novaFalse`n")
+  [IO.File]::WriteAllText((Join-Path $root 'both\user.js'), "user_pref(`"browser.nova.enabled`", true);`n")
+  [IO.File]::WriteAllText((Join-Path $root 'on\prefs.js'), "$novaFalse`nuser_pref(`"browser.nova.enabled`", true);`n")
+  Invoke-File $install @('-ProfilePath', (Join-Path $root 'prefs'))
+  Check 'prefs.js false: asks to reset it in about:config' { $script:last.Contains('about:config browser.nova.enabled is false') }
+  Check 'prefs.js false: left unchanged' { Test-Contains (Join-Path $root 'prefs\prefs.js') 'nova.enabled", false' }
+  Invoke-File $install @('-ProfilePath', (Join-Path $root 'user'))
+  Check 'user.js false: asks to remove the user.js line' { $script:last.Contains('user.js sets browser.nova.enabled to false') }
+  Check 'user.js false: line left alone' { Test-Contains (Join-Path $root 'user\user.js') 'nova.enabled", false' }
+  foreach ($c in 'both', 'on', 'none') {
+    Invoke-File $install @('-ProfilePath', (Join-Path $root $c))
+    Check "$($c): no nova note" { -not $script:last.Contains('browser.nova.enabled') }
+  }
+  Invoke-File $install @('-Uninstall', '-ProfilePath', (Join-Path $root 'prefs'))
+  Check 'uninstall: no nova note' { -not $script:last.Contains('browser.nova.enabled') }
+
   Write-Host '== paths relative to the current folder'
   New-Sandbox 's8'
-  Invoke-Command2 "Set-Location '$(Join-Path $ff 'Profiles')'; & '$install' -Parts core -ProfilePath (Join-Path . 'a')"
+  Invoke-Command2 "Set-Location '$(Join-Path $ff 'Profiles')'; & '$install' -Parts core -ProfilePath (Join-Path . 'a') -Yes"
   Check 'relative -ProfilePath exits 0' { $script:code -eq 0 }
   Check 'relative -ProfilePath: installed into the real profile' { Test-Path (Join-Path $pa 'chrome\classic\core.css') }
 
@@ -258,10 +367,94 @@ try {
   Check 'Store only: other profile untouched' { -not (Test-Path (Join-Path $sy 'chrome')) }
   Invoke-File $install @('-Parts', 'core', '-AllProfiles')
   Check 'Store: -AllProfiles covers its profiles' { Test-Path (Join-Path $sy 'chrome\userChrome.css') }
+  Check '-AllProfiles: no single-profile hint' { -not $script:last.Contains('Root Directory of the profile in use') }
   $pn = New-Dir (Join-Path $ff 'Profiles\n')
   [IO.File]::WriteAllText((Join-Path $ff 'profiles.ini'), "[Profile0]`r`nPath=Profiles/n`r`nDefault=1`r`n")
   Invoke-File $install @('-Parts', 'core')
   Check 'Store and normal install: the normal one wins' { Test-Path (Join-Path $pn 'chrome\userChrome.css') }
+
+  Write-Host '== the plan and the question'
+  New-Sandbox 's11'
+  $p = Split-Path -Parent (New-Dir (Join-Path $root 'own\chrome'))
+  [IO.File]::WriteAllText((Join-Path $p 'chrome\userChrome.css'), '/* mine */')
+  Invoke-File $install @('-ProfilePath', $p) -Ask
+  Check 'no terminal, no -Yes: fails' { $script:code -ne 0 }
+  Check 'no terminal: says to use -Yes' { $script:last.Contains('Re-run with -Yes') }
+  Check 'no terminal: the plan is still shown' { $script:last.Contains("== $p") }
+  Check 'no terminal: chrome\ untouched' { Test-Contains (Join-Path $p 'chrome\userChrome.css') '/* mine */' }
+  Check 'no terminal: no backup made' { @(Get-ChildItem -LiteralPath $p -Filter 'chrome.backup-*').Count -eq 0 }
+  Check 'no terminal: no user.js written' { -not (Test-Path (Join-Path $p 'user.js')) }
+  Invoke-Command2 "$getCall -ProfilePath '$p'"
+  Check 'get.ps1 without -Yes and terminal: fails' { $script:code -ne 0 }
+  Check 'get.ps1 without -Yes: profile untouched' { -not (Test-Path (Join-Path $p 'user.js')) }
+  Check 'get.ps1 without -Yes, first download: download removed' { -not (Test-Path $dest) }
+  Invoke-File (Join-Path $clone 'uninstall.ps1') @('-ProfilePath', $p) -Ask
+  Check 'uninstall.ps1 without -Yes and terminal: fails' { $script:code -ne 0 }
+  Invoke-File $install @('-ProfilePath', $p)
+  Check 'plan: lists the profile' { $script:last.Contains("== $p") }
+  Check 'plan: mentions the chrome\ backup' { $script:last.Contains('move your existing chrome\') }
+  Check 'plan: shows the link' { $script:last.Contains('link chrome\classic -> ') }
+  Check 'plan: shows the user.js line' { $script:last.Contains("add $prefLine to user.js") }
+  Check 'plan: names the about:config pref' { $script:last.Contains('about:config toolkit.legacyUserProfileCustomizations.stylesheets = true') }
+  Check 'plan: says how to check the profile' { $script:last.Contains('Root Directory of the profile in use') }
+  Invoke-File $install @('-ProfilePath', $p)
+  Check 'plan, second run: pref already on' { $script:last.Contains('already true: left as is') }
+  Check 'plan, second run: no backup this time' { -not $script:last.Contains('move your existing chrome\') }
+  Invoke-File $install @('-Uninstall', '-ProfilePath', $p)
+  Check 'uninstall plan: restores the backup' { $script:last.Contains('restore your earlier chrome\ from chrome.backup-') }
+  Check 'uninstall plan: leaves the pref alone' { $script:last.Contains('is left as it is in user.js') }
+  Invoke-File $install @('-Uninstall', '-ProfilePath', $root)
+  Check 'uninstall plan: nothing to do' { $script:last.Contains('nothing to do') }
+  $q = New-Dir (Join-Path $root 'asked')
+  Invoke-File $install @('-ProfilePath', $q) -Ask -Answer '', 'n'
+  Check 'answer n: says aborted' { $script:last.Contains('aborted; nothing changed') }
+  Check 'no earlier download: no d to choose' { -not $script:last.Contains('[y/d/N]') }
+  Check 'the question says what y does' { $script:last.Contains('Install the Classic Firefox styles by applying the changes listed above? [y/N]') }
+  Check 'answer n: profile untouched' { @(Get-ChildItem -LiteralPath $q -Force).Count -eq 0 }
+  Invoke-File $install @('-ProfilePath', $q) -Ask -Answer '', 'Y'
+  Check 'answer Y: installed' { Test-Contains (Join-Path $q 'chrome\userChrome.css') 'GENERATED by install.sh' }
+  Invoke-File $install @('-Uninstall', '-ProfilePath', $q) -Ask -Answer ''
+  Check 'empty answer: not uninstalled' { Test-Path (Join-Path $q 'chrome\userChrome.css') }
+  Check 'uninstall question says what y does' { $script:last.Contains('Uninstall the Classic Firefox styles by applying') }
+  Invoke-File (Join-Path $clone 'uninstall.ps1') @('-ProfilePath', $q) -Ask -Answer 'yes'
+  Check 'answer yes (uninstall.ps1): uninstalled' { -not (Test-Path (Join-Path $q 'chrome')) }
+  Invoke-File $install @('-ProfilePath', $q) -Ask -Answer 'y', 'n'
+  Check 'view: install.ps1 shown before the plan' { $script:last.Contains('Like yay: offer to read install.ps1') }
+  Check 'view, then n: nothing changed' { -not (Test-Path (Join-Path $q 'chrome')) }
+  # q in Out-Host -Paging needs a real console: a pseudo terminal from util-linux script,
+  # with pauses so each key reaches the prompt it is meant for. Not on Windows CI.
+  $hasPty = (-not $onWindows) -and (Get-Command script -ErrorAction SilentlyContinue) -and
+    ((& script --version 2>&1 | Out-String) -match 'util-linux')
+  if ($hasPty) {
+    $q3 = New-Dir (Join-Path $root 'pager-q')
+    $keys = "(sleep 5; printf 'y\r'; sleep 3; printf 'q'; sleep 2; printf 'n\r'; sleep 3)"
+    $script:last = (& bash -c "$keys | script -qec `"'$ps' -NoProfile -File '$install' -ProfilePath '$q3'`" /dev/null" 2>&1 | Out-String)
+    Check 'pager q: the rest of install.ps1 is not printed' { -not $script:last.Contains('Restart Firefox to apply') }
+    Check 'pager q: goes on to the question' { $script:last.Contains('aborted; nothing changed') }
+  } else { Skip 'pager q (needs util-linux script for a pseudo terminal)' }
+  New-Sandbox 's12'
+  Invoke-Command2 "$getCall -Yes"
+  Check 'first download: no .previous' { -not (Test-Path (Join-Path $dest '.previous')) }
+  $env:CLASSIC_FIREFOX_ARCHIVE = $zipV2
+  Invoke-Command2 "$getCall" -Answer 'd', 'y'
+  Check 'update: offers the changes' { $script:last.Contains('[y/d/N]') }
+  Check 'update: d names the changed file' { $script:last -match 'changed: chrome[\\/]classic[\\/]core\.css' }
+  Check 'update: d shows the changed line' { $script:last.Contains('+ /* changed in v2 */') }
+  Check 'update: unchanged files not in the diff' { -not ($script:last -match 'changed: install\.ps1') }
+  Check 'update: installed after y' { Test-Contains (Join-Path $dest 'chrome\classic\core.css') 'changed in v2' }
+  Invoke-Command2 "$getCall -Yes"
+  Check 'next update: .previous not nested' { -not (Test-Path (Join-Path $dest '.previous\.previous')) }
+  Invoke-File (Join-Path $dest 'uninstall.ps1') -Ask -Answer 'n'
+  Check 'uninstall: no view question' { -not $script:last.Contains('View install') }
+  Check 'uninstall: the one answer goes to the real question' { $script:last.Contains('aborted; nothing changed') }
+  $env:CLASSIC_FIREFOX_ARCHIVE = $zipV3
+  Invoke-Command2 "$getCall" -Answer 'd', 'n'
+  Check 'diff: names the file' { $script:last -match 'changed: chrome[\\/]classic[\\/]zz-diff\.css' }
+  Check 'diff: case change shown' { $script:last.Contains('-   color: Red;') -and $script:last.Contains('+   color: red;') }
+  Check 'diff: swapped lines shown' { ($script:last.Contains('-   x: 1;') -and $script:last.Contains('+   x: 1;')) -or ($script:last -match '(?m)^- \}\r?$' -and $script:last -match '(?m)^\+ \}\r?$') }
+  Check 'diff: with line numbers' { $script:last.Contains('@@ line 2 @@') }
+  $env:CLASSIC_FIREFOX_ARCHIVE = $zip
+  $env:CLASSIC_FIREFOX_ARCHIVE = $zip
 
   Write-Host '== the linked files are never deleted'
   Check "clone's chrome\classic is complete" { (Get-FileCount (Join-Path $clone 'chrome\classic')) -eq $classicFiles }

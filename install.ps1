@@ -2,8 +2,8 @@
 Install this repo's styles into a Firefox profile on Windows, without Git Bash.
 Mirrors install.sh: keep the two in step (profile choice, backups, generated header).
 
-  powershell -ExecutionPolicy Bypass -File install.ps1 [-Parts core|extended|all] [-AllProfiles | -ProfilePath <dir>]
-  powershell -ExecutionPolicy Bypass -File install.ps1 -Uninstall [-AllProfiles | -ProfilePath <dir>]   (or uninstall.ps1)
+  powershell -ExecutionPolicy Bypass -File install.ps1 [-Parts core|extended|all] [-Yes] [-AllProfiles | -ProfilePath <dir>]
+  powershell -ExecutionPolicy Bypass -File install.ps1 -Uninstall [-Yes] [-AllProfiles | -ProfilePath <dir>]   (or uninstall.ps1)
     core      tabs, sidebar frame, toolbars, closed urlbar (the original set)
     extended  popups/panels, findbar, infobars, in-content pages
     all       both (default)
@@ -12,7 +12,10 @@ Profile chrome\ becomes a real directory: classic\ is a junction to this repo, s
 stay live; userChrome.css/userContent.css are generated import lists. Re-run with other
 -Parts to switch. Without a path, uses the default profile; -AllProfiles installs into
 every profile listed in profiles.ini instead. Also sets
-toolkit.legacyUserProfileCustomizations.stylesheets in user.js if needed.
+toolkit.legacyUserProfileCustomizations.stylesheets in user.js if needed. Offers to show
+this script first (and, after a get.ps1 update, what changed since the previous download),
+lists every change and asks before making it; -Yes skips the questions (needed when there
+is no terminal to ask on, e.g. in CI). With input redirected, answers are read from stdin.
 get.ps1 runs this from a scriptblock, so it never calls exit (that would close the
 user's PowerShell window): errors are thrown instead. Windows PowerShell 5.1 compatible.
 #>
@@ -22,6 +25,12 @@ param(
   [string]$ProfilePath,
   # Remove what an install generated and restore its backups (see Uninstall-From).
   [switch]$Uninstall,
+  # Don't ask before changing anything.
+  [switch]$Yes,
+  # Called when it stops before changing any profile (declined, no one to ask, or an error
+  # before the question; install.ps1 can't exit with a code): get.ps1 puts back the
+  # download it just replaced.
+  [Parameter(DontShow)][scriptblock]$OnDecline,
   # Directory holding chrome\classic; get.ps1 passes it because $PSScriptRoot is empty
   # in a scriptblock.
   [string]$Source = $PSScriptRoot
@@ -151,11 +160,23 @@ param(
   function Test-StylesheetsEnabled([string]$profileDir) {
     foreach ($f in 'user.js', 'prefs.js') {
       $p = Join-Path $profileDir $f
-      if (-not (Test-Path -LiteralPath $p)) { continue }
+      if (-not (Test-Path -LiteralPath $p -PathType Leaf)) { continue }
       $last = Select-String -LiteralPath $p -Pattern $prefRe | Select-Object -Last 1
       if ($last) { return ($last.Line -match $prefOn) }
     }
     $false
+  }
+
+  # Which file turns browser.nova.enabled off (user.js wins over prefs.js), or $null when
+  # it is on or left at its default (true). These styles are made for the Nova design.
+  function Get-NovaOffIn([string]$profileDir) {
+    foreach ($f in 'user.js', 'prefs.js') {
+      $p = Join-Path $profileDir $f
+      if (-not (Test-Path -LiteralPath $p -PathType Leaf)) { continue }
+      $last = Select-String -LiteralPath $p -Pattern '^\s*user_pref\("browser\.nova\.enabled",\s*(true|false)\)' | Select-Object -Last 1
+      if ($last) { if ($last.Line -match 'enabled",\s*false') { return $f } else { return $null } }
+    }
+    $null
   }
 
   function Install-Into([string]$profileDir) {
@@ -263,10 +284,222 @@ param(
     }
   }
 
+  $pref = 'toolkit.legacyUserProfileCustomizations.stylesheets'
+  # get.ps1's download folder: uninstall removes it once no profile links into it any more.
+  $isDownload = $env:LOCALAPPDATA -and ($Source -eq (Join-Path $env:LOCALAPPDATA 'classic-firefox'))
+
+  # What Install-Into would change in one profile, without changing anything.
+  function Show-InstallPlan([string]$profileDir) {
+    $target = Join-Path $profileDir 'chrome'
+    $content = Join-Path $target 'userContent.css'
+    $moved = $false  # chrome\ is replaced, so its userContent.css goes with it
+    if ((Get-LinkTarget $target) -eq (Join-Path $Source 'chrome')) {
+      Write-Host "  - remove the old link chrome\ -> $Source\chrome (from an older install)"
+      $moved = $true
+    } elseif ((Test-Path -LiteralPath $target) -and -not (Test-Generated (Join-Path $target 'userChrome.css'))) {
+      Write-Host '  - move your existing chrome\ to chrome.backup-<date> (restored on uninstall)'
+      $moved = $true
+    }
+    Write-Host "  - link chrome\classic -> $classicSrc"
+    Write-Host "  - write chrome\userChrome.css (parts: $Parts)"
+    if (-not $moved -and (Test-Path -LiteralPath $content) -and -not (Test-Generated $content)) {
+      Write-Host '  - move your own chrome\userContent.css to userContent.css.backup-<date>'
+    } elseif (-not $moved -and $Parts -eq 'core' -and (Test-Path -LiteralPath $content)) {
+      Write-Host '  - remove the generated chrome\userContent.css (core needs none)'
+    }
+    if ($Parts -ne 'core') { Write-Host '  - write chrome\userContent.css' }
+    if (Test-StylesheetsEnabled $profileDir) {
+      Write-Host "  - about:config $pref is already true: left as is"
+    } else {
+      Write-Host "  - add user_pref(`"$pref`", true); to user.js"
+      Write-Host "    (sets about:config $pref = true; Firefox ignores userChrome.css without it)"
+    }
+    switch (Get-NovaOffIn $profileDir) {
+      'user.js' {
+        Write-Host '  - note: user.js sets browser.nova.enabled to false. These styles are made for the'
+        Write-Host '    default design, so please remove that line from user.js, then reset the preference'
+        Write-Host '    to its default (true) in about:config. The installer does not change it.'
+      }
+      'prefs.js' {
+        Write-Host '  - note: about:config browser.nova.enabled is false. These styles are made for the'
+        Write-Host '    default design, so please reset it to its default (true) in about:config.'
+        Write-Host '    The installer does not change it.'
+      }
+    }
+  }
+
+  # What Uninstall-From would change in one profile, without changing anything.
+  function Show-UninstallPlan([string]$profileDir) {
+    $target = Join-Path $profileDir 'chrome'
+    $content = Join-Path $target 'userContent.css'
+    if ((Get-LinkTarget $target) -eq (Join-Path $Source 'chrome')) {
+      Write-Host "  - remove the old link chrome\ -> $Source\chrome (from an older install)"
+    } elseif (-not (Test-Generated (Join-Path $target 'userChrome.css'))) {
+      Write-Host '  - nothing installed by install.sh here: nothing to do'
+      return
+    } else {
+      Write-Host "  - remove the link chrome\classic (only the link: $Source is not touched)"
+      if (Test-Generated $content) { Write-Host '  - remove the generated chrome\userChrome.css and userContent.css' }
+      else { Write-Host '  - remove the generated chrome\userChrome.css' }
+      $b = Get-Newest $target 'userContent.css.backup-*'
+      if ($b -and (-not (Test-Path -LiteralPath $content) -or (Test-Generated $content))) {
+        Write-Host "  - restore your userContent.css from chrome\$($b.Name)"
+      }
+      Write-Host '  - remove chrome\ if nothing else is left in it'
+    }
+    $b = Get-Newest $profileDir 'chrome.backup-*'
+    if ($b) { Write-Host "  - restore your earlier chrome\ from $($b.Name) (if chrome\ is gone by then)" }
+    Write-Host "  - about:config $pref is left as it is in user.js"
+  }
+
+  # One answer from the console, or from stdin when input is redirected; $null when there
+  # is no one to ask (end of input, -NonInteractive).
+  function Read-Answer([string]$prompt) {
+    try {
+      if ([Console]::IsInputRedirected) {
+        Write-Host "$prompt " -NoNewline
+        return [Console]::In.ReadLine()
+      }
+      return (Read-Host $prompt)  # throws under -NonInteractive
+    } catch { return $null }
+  }
+
+  # Lines on the console, page by page when it is a real one.
+  function Show-Paged([string[]]$lines) {
+    if ([Console]::IsInputRedirected -or [Console]::IsOutputRedirected) { foreach ($l in $lines) { Write-Host $l }; return }
+    Write-Host '(space: next page, Enter: next line, q: quit and continue)'
+    try { $lines | Out-Host -Paging }
+    catch [System.Management.Automation.HaltCommandException] { }  # q pressed
+    catch { foreach ($l in $lines) { Write-Host $l } }  # the host can't page
+  }
+
+  # The lines that differ between two versions, close to diff -u without context:
+  # "@@ line N @@" (N: line in the new version), then - and + lines. Compares case-
+  # sensitively and in order: the shared start and end are trimmed, the middle goes
+  # through a longest-common-subsequence table (the largest file is ~640 lines).
+  function Get-LineDiff([string[]]$a, [string[]]$b) {
+    $out = New-Object System.Collections.ArrayList
+    $start = 0
+    while ($start -lt $a.Count -and $start -lt $b.Count -and $a[$start] -ceq $b[$start]) { $start++ }
+    $endA = $a.Count
+    $endB = $b.Count
+    while ($endA -gt $start -and $endB -gt $start -and $a[$endA - 1] -ceq $b[$endB - 1]) { $endA--; $endB-- }
+    $n = $endA - $start
+    $m = $endB - $start
+    # $lcs[i, j]: longest common subsequence of the middle parts from i and j on.
+    $lcs = New-Object 'int[,]' ($n + 1), ($m + 1)
+    for ($i = $n - 1; $i -ge 0; $i--) {
+      for ($j = $m - 1; $j -ge 0; $j--) {
+        if ($a[$start + $i] -ceq $b[$start + $j]) { $lcs[$i, $j] = $lcs[($i + 1), ($j + 1)] + 1 }
+        else { $lcs[$i, $j] = [Math]::Max($lcs[($i + 1), $j], $lcs[$i, ($j + 1)]) }
+      }
+    }
+    $i = 0
+    $j = 0
+    $inHunk = $false
+    while ($i -lt $n -or $j -lt $m) {
+      if ($i -lt $n -and $j -lt $m -and $a[$start + $i] -ceq $b[$start + $j]) { $i++; $j++; $inHunk = $false; continue }
+      if (-not $inHunk) { [void]$out.Add("@@ line $($start + $j + 1) @@"); $inHunk = $true }
+      if ($i -lt $n -and ($j -ge $m -or $lcs[($i + 1), $j] -ge $lcs[$i, ($j + 1)])) {
+        [void]$out.Add('- ' + $a[$start + $i]); $i++
+      } else {
+        [void]$out.Add('+ ' + $b[$start + $j]); $j++
+      }
+    }
+    $out
+  }
+
+  # What changed from $old to $new (files under them, .previous left out), as lines.
+  # Windows has no diff, and git may not be installed.
+  function Get-Changes([string]$old, [string]$new) {
+    $out = New-Object System.Collections.ArrayList
+    $list = {
+      param($root)
+      foreach ($f in @(Get-ChildItem -LiteralPath $root -Recurse -File -Force)) {
+        $r = $f.FullName.Substring($root.Length + 1)
+        if ($r -notlike '.previous*') { $r }
+      }
+    }
+    foreach ($r in @(@(& $list $old) + @(& $list $new) | Sort-Object -Unique)) {
+      $o = Join-Path $old $r
+      $n = Join-Path $new $r
+      if (-not (Test-Path -LiteralPath $n)) { [void]$out.Add("removed: $r"); continue }
+      if (-not (Test-Path -LiteralPath $o)) { [void]$out.Add("added: $r"); continue }
+      if ([IO.File]::ReadAllText($o) -ceq [IO.File]::ReadAllText($n)) { continue }
+      [void]$out.Add("changed: $r")
+      $diff = @(Get-LineDiff ([IO.File]::ReadAllLines($o)) ([IO.File]::ReadAllLines($n)))
+      if ($diff.Count -eq 0) { [void]$out.Add('  (only line endings or the final newline changed)') }
+      foreach ($l in $diff) { [void]$out.Add($l) }
+    }
+    $out
+  }
+
+  # Like yay: offer to read install.ps1 before it runs, and after get.ps1 replaced an
+  # earlier download (kept in .previous), what changed since then. After the view (or no),
+  # the plan and the real question follow.
+  function Invoke-Review {
+    if ($Yes -or $Uninstall) { return }  # nothing to read before removing
+    $self = Join-Path $Source 'install.ps1'
+    $prev = Join-Path $Source '.previous'
+    $changes = @()
+    if (Test-Path -LiteralPath $prev -PathType Container) { $changes = @(Get-Changes $prev $Source) }
+    if ($changes.Count) { $answer = Read-Answer ':: View install.ps1 (y), or the changes since the last download (d)? [y/d/N]' }
+    else { $answer = Read-Answer ':: View install.ps1 before it runs? [y/N]' }
+    if ($null -eq $answer) { return }  # no one to ask: Confirm-Run says so
+    switch -regex ($answer.Trim()) {
+      '^(y|yes)$' { if (Test-Path -LiteralPath $self) { Show-Paged ([IO.File]::ReadAllLines($self)) } else { Write-Host "($self is not there)" } }
+      '^d$' { if ($changes.Count) { Show-Paged $changes } }
+    }
+  }
+
+  # Ask before changing anything: $true to go ahead. Throws when there is no one to ask.
+  function Confirm-Run {
+    if ($Yes) { return $true }
+    $verb = if ($Uninstall) { 'Uninstall' } else { 'Install' }
+    $answer = Read-Answer "$verb the Classic Firefox styles by applying the changes listed above? [y/N]"
+    if ($null -eq $answer) { throw 'no terminal to ask on; nothing changed. Re-run with -Yes to go ahead.' }
+    $answer.Trim() -match '^(y|yes)$'
+  }
+
+  # Everything up to the question changes no profile. If it stops there (a no, an error,
+  # no one to ask, or Ctrl+C, which skips catch but not finally), $OnDecline lets get.ps1
+  # put back the download it just replaced.
+  $committed = $false
+  try {
+    # The profiles to work on.
+    if ($AllProfiles) {
+      $profiles = @(Get-AllProfileDirs)
+      if ($profiles.Count -eq 0) { throw 'no Firefox profiles found' }
+    } else {
+      $p = if ($ProfilePath) { Resolve-UserPath $ProfilePath } else { Find-DefaultProfile }
+      if (-not $p) { throw 'no Firefox profile found; pass -ProfilePath (see about:profiles)' }
+      if (-not (Test-Path -LiteralPath $p -PathType Container)) { throw "not a directory: $p" }
+      $profiles = @($p)
+    }
+
+    # Show the plan, then ask.
+    Invoke-Review
+    if ($Uninstall) { Write-Host 'Classic Firefox will uninstall from:' }
+    else { Write-Host "Classic Firefox will install (parts: $Parts) into:" }
+    foreach ($p in $profiles) {
+      Write-Host "== $p"
+      try { if ($Uninstall) { Show-UninstallPlan $p } else { Show-InstallPlan $p } }
+      catch { Write-Host "  - (could not check this profile: $_)" }
+    }
+    if ($Uninstall -and $isDownload) { Write-Host "Then $Source (the downloaded files) is removed once no profile uses it." }
+    Write-Host 'Firefox needs a restart afterwards.'
+    if (-not $AllProfiles) {
+      Write-Host 'Not the profile you use? Compare with the Root Directory of the profile in use'
+      Write-Host 'in about:profiles; if it differs, answer n and pass that path to -ProfilePath.'
+    }
+    if (-not (Confirm-Run)) { Write-Host 'aborted; nothing changed.'; return }
+    $committed = $true
+  } finally {
+    if (-not $committed -and $OnDecline) { & $OnDecline }
+  }
+
   $action = if ($Uninstall) { 'Uninstall-From' } else { 'Install-Into' }
   if ($AllProfiles) {
-    $profiles = @(Get-AllProfileDirs)
-    if ($profiles.Count -eq 0) { throw 'no Firefox profiles found' }
     # Like install.sh: one failing profile doesn't stop the others.
     $failed = $false
     foreach ($p in $profiles) {
@@ -276,14 +509,11 @@ param(
     }
     if ($failed) { throw 'some profiles failed; see the warnings above' }
   } else {
-    $p = if ($ProfilePath) { Resolve-UserPath $ProfilePath } else { Find-DefaultProfile }
-    if (-not $p) { throw 'no Firefox profile found; pass -ProfilePath (see about:profiles)' }
-    if (-not (Test-Path -LiteralPath $p -PathType Container)) { throw "not a directory: $p" }
-    & $action $p
+    & $action $profiles[0]
   }
 
   # get.ps1's download folder: remove it once no profile links into it any more.
-  if ($Uninstall -and $Source -eq (Join-Path $env:LOCALAPPDATA 'classic-firefox')) {
+  if ($Uninstall -and $isDownload) {
     $inUse = $null
     foreach ($d in @(Get-AllProfileDirs)) {
       if ((Get-LinkTarget (Join-Path $d 'chrome\classic')) -eq $classicSrc) { $inUse = $d }

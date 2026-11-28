@@ -3,14 +3,16 @@ One-line installer for Windows, no git or Git Bash needed. In PowerShell:
   irm https://raw.githubusercontent.com/tpaananen/firefox/main/get.ps1 | iex
   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/tpaananen/firefox/main/get.ps1))) -Parts core
 Downloads install.ps1, uninstall.ps1 and chrome\ from the main branch into %LOCALAPPDATA%\classic-firefox
-and runs install.ps1 from there (-Parts, -AllProfiles, -ProfilePath pass through). Run it
-again to update. $env:CLASSIC_FIREFOX_ARCHIVE = <url or local .zip> overrides the download.
+and runs install.ps1 from there (-Parts, -AllProfiles, -ProfilePath, -Yes pass through), which
+lists its changes and asks first. Run it again to update.
+$env:CLASSIC_FIREFOX_ARCHIVE = <url or local .zip> overrides the download.
 Never calls exit: under iex that would close the user's PowerShell window.
 #>
 param(
   [ValidateSet('core', 'extended', 'all')][string]$Parts = 'all',
   [switch]$AllProfiles,
-  [string]$ProfilePath
+  [string]$ProfilePath,
+  [switch]$Yes
 )
 
 & {
@@ -57,6 +59,14 @@ param(
       throw 'archive is missing install.ps1 or chrome\'
     }
 
+    # Keep the replaced download in .previous, so install.ps1 can show what changed (not
+    # the older .previous itself, so they don't nest).
+    if (Test-Path -LiteralPath $dest) {
+      $keep = New-Item -ItemType Directory -Path (Join-Path $new '.previous')
+      foreach ($item in @(Get-ChildItem -LiteralPath $dest -Force | Where-Object { $_.Name -ne '.previous' })) {
+        Copy-Item -LiteralPath $item.FullName -Destination $keep.FullName -Recurse
+      }
+    }
     if (Test-Path -LiteralPath $dest) {
       try { Remove-Item -LiteralPath $dest -Recurse -Force }
       catch { throw "could not replace $dest (a file is in use?): close Firefox and run this again" }
@@ -67,7 +77,45 @@ param(
     Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
   }
 
+  # When the installer stops before changing any profile (a no, no one to ask, or an
+  # error before its question), put back what was there before this run (the profile
+  # links into $dest): the earlier download from .previous, or nothing. Runs at most once,
+  # and moves the folders before printing anything (printing may fail while Ctrl+C stops
+  # the pipeline).
+  # If a step fails, $dest keeps the new version rather than vanishing. Only plain folders
+  # this script unpacked are removed, never a link. The installer runs from memory, so
+  # nothing in $dest is locked by it.
+  $state = @{ Done = $false }
+  $onDecline = {
+    if ($state.Done) { return }
+    $state.Done = $true
+    $still = "could not restore the earlier download; the new version is still in $($dest): run get again"
+    if (-not (Test-Path -LiteralPath (Join-Path $dest '.previous') -PathType Container)) {
+      $removed = $true
+      try { Remove-Item -LiteralPath $dest -Recurse -Force } catch { $removed = $false }
+      if ($removed) { Write-Host "removed the new download in $dest" }
+      else { Write-Warning "could not remove the new download in $($dest): delete it by hand" }
+      return
+    }
+    $declined = "$dest.declined"
+    try {
+      if (Test-Path -LiteralPath $declined) { Remove-Item -LiteralPath $declined -Recurse -Force }
+      Rename-Item -LiteralPath $dest -NewName (Split-Path -Leaf $declined)
+    } catch { Write-Warning $still; return }
+    try {
+      Move-Item -LiteralPath (Join-Path $declined '.previous') -Destination $dest
+    } catch {
+      $back = $true
+      try { Rename-Item -LiteralPath $declined -NewName (Split-Path -Leaf $dest) } catch { $back = $false }
+      if ($back) { Write-Warning $still }
+      else { Write-Warning "could not restore the earlier download; the new version is in $($declined): rename it to $(Split-Path -Leaf $dest)" }
+      return
+    }
+    try { Remove-Item -LiteralPath $declined -Recurse -Force } catch { Write-Warning "could not remove $($declined): delete it by hand" }
+    Write-Host "kept the earlier download in $dest"
+  }.GetNewClosure()
+
   # A scriptblock, not a file: the default execution policy blocks running .ps1 files.
   $installer = [scriptblock]::Create([IO.File]::ReadAllText((Join-Path $dest 'install.ps1')))
-  & $installer -Parts $Parts -AllProfiles:$AllProfiles -ProfilePath $ProfilePath -Source $dest
+  & $installer -Parts $Parts -AllProfiles:$AllProfiles -ProfilePath $ProfilePath -Yes:$Yes -OnDecline $onDecline -Source $dest
 }

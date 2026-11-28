@@ -32,8 +32,37 @@ separately or together:
 
 4. Start Firefox.
 
-The installer finds your default profile. If you skipped step 1, it adds the setting to
-the profile's `user.js` for you. To **update**, close Firefox and run the same line again.
+The installer finds your default profile, then:
+
+- offers to show you its own script (`y`), and when updating, what changed since your last
+  download (`d`, a diff of the installer and the styles). In the viewer, space shows the
+  next page and `q` quits it and moves on; Enter skips the view.
+- lists everything it will change (files, backups, the about:config setting) and asks
+  *Install the Classic Firefox styles by applying the changes listed above? [y/N]* before
+  touching anything. If you skipped step 1, it adds the setting to the profile's `user.js`
+  for you. Answering `n` during an update keeps the version you had.
+- points out `browser.nova.enabled` if the profile sets it to `false`. The styles are made
+  for Firefox's default (new) design, so reset that preference to its default (`true`) in
+  about:config. The installer leaves it alone.
+
+To **update**, close Firefox and run the same line again. To skip the questions (scripts,
+CI), add `--yes` or `-y` (Windows: `-Yes`); without a terminal to ask on, the installer
+stops unless you do.
+
+### Check that it found the right profile
+
+Before you answer `y`, compare the folder on the installer's `== …` line with the profile
+your Firefox actually uses:
+
+1. Before closing Firefox (or start it again, then close it before answering), open
+   `about:profiles`. The profile in use says *This is the profile in use and it cannot be
+   deleted*. Its **Root Directory** is the path to compare.
+2. If the `== …` line shows a different folder, answer `n` and run the installer again
+   with that path (see below). If you use several profiles, `--all-profiles` (Windows:
+   `-AllProfiles`) lists and installs into all of them.
+
+If several Firefox installs (release, ESR, Nightly, …) each have a default profile, the
+installer picks the most recently used one and lists the others above the plan.
 
 Only the core part (tabs, sidebar, toolbars), or a specific profile:
 
@@ -57,7 +86,7 @@ The uninstaller is already on your computer (it came with the install), so it wo
 without an internet connection.
 
 > [!WARNING]
-> Back up your own changes first. The uninstaller deletes, without asking:
+> Back up your own changes first. After listing them and asking, the uninstaller deletes:
 >
 > - `userChrome.css` and `userContent.css` in the profile's `chrome` folder, including
 >   any rules you added to them yourself;
@@ -135,6 +164,7 @@ For editing the styles. From a git clone, run:
 ./install.sh --parts extended         # popups, panels, in-content pages only
 ./install.sh ~/path/to/profile        # a specific profile (see about:profiles)
 ./install.sh --all-profiles           # every profile in profiles.ini
+./install.sh --yes                    # or -y: don't ask first (it lists the changes either way)
 ./install.sh --help
 ```
 

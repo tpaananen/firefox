@@ -49,11 +49,29 @@ directory, symlinks `chrome/classic` to the repo (edits are live after a Firefox
 and generates `userChrome.css` (plus `userContent.css` unless core-only) as import lists.
 Re-run to switch parts. It backs up any `chrome/` it didn't generate, and appends
 `toolkit.legacyUserProfileCustomizations.stylesheets` to `user.js` unless it is already on
-(the last uncommented user.js line decides, otherwise prefs.js). It finds profiles on Linux,
-macOS and Windows (Git Bash; Microsoft Store Firefox is searched last). With several
-`[Install…]` sections it picks the newest `prefs.js`; `--all-profiles` installs into every
-profile. On Windows it tries a symlink, then a junction, then a copy (not live). WSL isn't
-supported.
+(the last uncommented user.js line decides, otherwise prefs.js). It finds profiles on
+Linux, macOS and Windows (Git Bash; Microsoft Store Firefox is searched last). With
+several `[Install…]` sections it picks the newest `prefs.js`; `--all-profiles` installs
+into every profile. On Windows it tries a symlink, then a junction, then a copy (not
+live). WSL isn't supported. Before changing anything it prints a per-profile plan
+(`plan_install` / `plan_uninstall`, `Show-*Plan` in ps1: keep them in step with the real
+actions) and asks; `--yes`/`-Yes` skips that. install.sh asks on `/dev/tty` (stdin is the
+script under `curl | bash`); install.ps1 reads stdin when redirected. Stopping before any
+profile changed (a decline, no one to ask, an error before the question, or Ctrl+C) exits
+**3** in install.sh, through one EXIT trap that `committed=1` after the yes disarms (an
+`INT` trap turns Ctrl+C into a plain exit, which the EXIT trap can still change; `page()`
+swaps it for a no-op trap while the pager runs, since Ctrl+C in less only stops a search);
+errors after the yes exit 1. install.ps1 can't `exit`: on the same cases it calls the
+hidden `-OnDecline` scriptblock from one `finally` around everything up to `Confirm-Run`
+(a `catch` doesn't run on Ctrl+C), then returns on no (exit code 0) or rethrows. Only
+get.sh/get.ps1 act on it: they put back the download they just replaced (`.previous`) or
+remove a first one, since the profile links into it; if a move fails, the new version
+stays in place (never no folder). get.ps1's callback runs at most once. A direct installer
+run never rolls back. When installing (not uninstalling), `review` / `Invoke-Review` first
+offers once to page the installer (`y`) and, if get kept the replaced download in
+`<download>/.previous`, the changes since then (`d`: `diff -ru` in bash, `Get-LineDiff`, a
+case-sensitive LCS diff, in ps1). Tests pass `--yes`/`-Yes` everywhere except the question
+scenarios; those answer every question, the view one included.
 
 - install.sh: **bash 3.2** compatible (macOS). No `mapfile` or other bash 4 features.
 - install.ps1 mirrors install.sh: same profile choice, backups, user.js line and exact

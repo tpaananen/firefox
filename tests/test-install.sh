@@ -36,6 +36,11 @@ mkdir -p "$work/stage-old"
 cp -R "$stage" "$work/stage-old/firefox-main"
 rm "$work/stage-old/firefox-main/uninstall.sh"
 tar -czf "$work/old.tar.gz" -C "$work/stage-old" firefox-main
+# A newer version: one changed line, for the "changes since the last download" view.
+mkdir -p "$work/stage-v2"
+cp -R "$stage" "$work/stage-v2/firefox-main"
+echo '/* changed in v2 */' >> "$work/stage-v2/firefox-main/chrome/classic/core.css"
+tar -czf "$work/v2.tar.gz" -C "$work/stage-v2" firefox-main
 classic_files=$(find "$stage/chrome/classic" -type f | wc -l)
 
 # A clone-style copy for scenarios that run install.sh directly (never the real repo,
@@ -55,7 +60,37 @@ new_home() {
   ff=$h/.mozilla/firefox
   dest=$h/.local/share/classic-firefox
 }
-run() { "$BASH" "$@" > "$work/out.txt" 2>&1; }  # output in $work/out.txt
+# run SCRIPT ARGS...: with --yes (get.sh and uninstall.sh pass it on); output in $work/out.txt.
+run() { local script=$1; shift; "$BASH" "$script" --yes "$@" > "$work/out.txt" 2>&1; }
+# run_no_tty SCRIPT ARGS...: without --yes and without a terminal to ask on.
+run_no_tty() { setsid -w "$BASH" "$@" < /dev/null > "$work/out.txt" 2>&1; }
+# run_answers "LINE1|LINE2|..." SCRIPT ARGS...: without --yes, the lines typed on a
+# (pseudo) terminal, one per question.
+run_answers() {
+  local cmd
+  cmd=$(printf '%q ' "$BASH" "${@:2}")
+  printf '%s\n' "$1" | tr '|' '\n' | PAGER=${TEST_PAGER:-cat} script -qec "$cmd" /dev/null > "$work/out.txt" 2>&1
+}
+# run_keys KEYS SCRIPT ARGS...: KEYS is a shell snippet printing keystrokes; it waits for
+# each prompt with wait_for, so each key reaches the question it is meant for (\003 is
+# Ctrl+C). PAGER is cat unless TEST_PAGER is set (empty: the installer picks less). The
+# command under script traps INT itself: script's shell gets the Ctrl+C too and would
+# otherwise die before the result is written.
+run_keys() {
+  local cmd
+  cmd="trap : INT; $(printf '%q ' "$BASH" "${@:2}")"
+  : > "$work/out.txt"  # before the key side starts reading it
+  eval "$1" | PAGER=${TEST_PAGER-cat} script -qec "$cmd" /dev/null > "$work/out.txt" 2>&1
+}
+# wait_for TEXT: until TEXT shows in out.txt (10 s at most), for run_keys key scripts.
+wait_for() {
+  local i=0
+  until grep -q -- "$1" "$work/out.txt" 2>/dev/null || [ $i -ge 50 ]; do sleep 0.2; i=$((i + 1)); done
+}
+# run_answer ANSWER SCRIPT ARGS...: no to "view install.sh?", then ANSWER to "Install ... ?".
+run_answer() { run_answers "|$1" "${@:2}"; }
+has_setsid() { command -v setsid >/dev/null; }
+has_pty() { script --version 2>/dev/null | grep -q util-linux; }  # BSD script differs
 pref_line='user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);'
 
 echo "== get.sh: install into every profile, then update"
@@ -108,6 +143,51 @@ if run "$repo/get.sh"; then ok "get.sh exits 0"; else not_ok "get.sh exits 0" "$
 check "installed without uninstall.sh" test ! -e "$dest/uninstall.sh"
 check "profile a linked" links_to "$ff/a/chrome/classic" "$dest/chrome/classic"
 export CLASSIC_FIREFOX_ARCHIVE=$work/full.tar.gz
+
+echo "== get.sh with an empty download folder"
+new_home s12
+mkdir -p "$dest"
+if run "$repo/get.sh"; then ok "empty download folder: get.sh exits 0"; else not_ok "empty download folder: get.sh exits 0" "$work/out.txt"; fi
+check "empty download folder: installed" links_to "$ff/a/chrome/classic" "$dest/chrome/classic"
+
+echo "== stopping before the question puts back the earlier download"
+new_home s15
+run "$repo/get.sh"
+export CLASSIC_FIREFOX_ARCHIVE=$work/v2.tar.gz
+for args in "$work/no-such-profile" "--part core"; do
+  # shellcheck disable=SC2086  # $args is meant to split
+  if run "$repo/get.sh" $args; then not_ok "get.sh $args: exits non-zero" "$work/out.txt"; else ok "get.sh $args: exits non-zero"; fi
+  check "get.sh $args: earlier version back" lacks "$dest/chrome/classic/core.css" 'changed in v2'
+  check "get.sh $args: says so" has "$work/out.txt" 'kept the earlier download'
+done
+# The rollback's own move fails: the new version stays in place, never a missing folder.
+mkdir -p "$work/fakebin"
+printf '#!/bin/sh\ncase $1 in */.previous) echo "mv: locked" >&2; exit 1 ;; esac\nexec /bin/mv "$@"\n' > "$work/fakebin/mv"
+chmod +x "$work/fakebin/mv"
+PATH=$work/fakebin:$PATH run "$repo/get.sh" "$work/no-such-profile"
+check "failed rollback: download folder still there" test -f "$dest/chrome/classic/core.css"
+check "failed rollback: it is the new version" has "$dest/chrome/classic/core.css" 'changed in v2'
+check "failed rollback: says so" has "$work/out.txt" 'the new version is still in'
+check "failed rollback: no .declined left" test ! -e "$dest.declined"
+check "failed rollback: profile link still resolves" test -f "$ff/a/chrome/classic/core.css"
+new_home s16
+run "$repo/get.sh" "$work/no-such-profile"
+check "first download, missing profile: download removed" test ! -e "$dest"
+export CLASSIC_FIREFOX_ARCHIVE=$work/full.tar.gz
+run "$clone/install.sh" --part core
+code=$?
+if [ "$code" -eq 3 ]; then ok "install.sh --part core: exit code 3"; else not_ok "install.sh --part core: exit code 3, got $code" "$work/out.txt"; fi
+if [ -n "$windows" ] || [ "$(id -u)" = 0 ]; then
+  skip "error after the yes (needs a read-only directory)"
+else
+  p=$work/s16/read-only
+  mkdir -p "$p"
+  chmod a-w "$p"
+  run "$clone/install.sh" --parts core "$p"
+  code=$?
+  chmod u+w "$p"
+  if [ "$code" -eq 1 ]; then ok "error after the yes: exit code 1"; else not_ok "error after the yes: exit code 1, got $code" "$work/out.txt"; fi
+fi
 
 echo "== --parts"
 new_home s4
@@ -163,6 +243,14 @@ run "$clone/install.sh" "$p"
 echo 'x' > "$p/chrome/my-image.png"
 run "$clone/install.sh" --uninstall "$p"
 check "other files in chrome/ are kept" test -f "$p/chrome/my-image.png"
+p=$work/s5/own-core
+mkdir -p "$p/chrome"
+echo '/* mine */' > "$p/chrome/userChrome.css"
+echo '/* my content */' > "$p/chrome/userContent.css"
+run "$clone/install.sh" --parts core "$p"
+check "core over own chrome/: plan says it is moved" has "$work/out.txt" 'move your existing chrome/'
+check "core over own chrome/: plan doesn't call userContent.css generated" lacks "$work/out.txt" 'remove the generated'
+check "core over own chrome/: userContent.css kept in the backup" sh -c "grep -q 'my content' '$p'/chrome.backup-*/userContent.css"
 p=$work/s5/nothing
 mkdir -p "$p"
 if run "$clone/install.sh" --uninstall "$p"; then ok "uninstall with nothing installed exits 0"; else not_ok "uninstall with nothing installed exits 0" "$work/out.txt"; fi
@@ -183,6 +271,28 @@ done
 run "$clone/install.sh" --parts core "$work/s6/prefs-true"
 check "prefs-true: left alone" test ! -e "$work/s6/prefs-true/user.js"
 check "no-newline: earlier line intact" has "$work/s6/no-newline/user.js" '^user_pref("a", 1);$'
+
+echo "== browser.nova.enabled = false is pointed out"
+new_home s11
+nova_false='user_pref("browser.nova.enabled", false);'
+for c in prefs user both on none; do mkdir -p "$work/s11/$c"; done
+echo "$nova_false" > "$work/s11/prefs/prefs.js"
+echo "$nova_false" > "$work/s11/user/user.js"
+echo "$nova_false" > "$work/s11/both/prefs.js"
+echo 'user_pref("browser.nova.enabled", true);' > "$work/s11/both/user.js"
+printf '%s\n%s\n' "$nova_false" 'user_pref("browser.nova.enabled", true);' > "$work/s11/on/prefs.js"
+run "$clone/install.sh" "$work/s11/prefs"
+check "prefs.js false: asks to reset it in about:config" has "$work/out.txt" 'about:config browser.nova.enabled is false'
+check "prefs.js false: left unchanged" has "$work/s11/prefs/prefs.js" 'nova.enabled", false'
+run "$clone/install.sh" "$work/s11/user"
+check "user.js false: asks to remove the user.js line" has "$work/out.txt" 'user.js sets browser.nova.enabled to false'
+check "user.js false: line left alone" has "$work/s11/user/user.js" 'nova.enabled", false'
+for c in both on none; do
+  run "$clone/install.sh" "$work/s11/$c"
+  check "$c: no nova note" lacks "$work/out.txt" 'browser.nova.enabled'
+done
+run "$clone/install.sh" --uninstall "$work/s11/prefs"
+check "uninstall: no nova note" lacks "$work/out.txt" 'browser.nova.enabled'
 
 echo "== old layout: the whole chrome/ linked to the repo"
 if [ -n "$windows" ]; then
@@ -215,10 +325,151 @@ check "Store only: default profile found" test -f "$store/Profiles/x.default-rel
 check "Store only: other profile untouched" test ! -e "$store/Profiles/y/chrome"
 run "$clone/install.sh" --parts core --all-profiles
 check "Store: --all-profiles covers its profiles" test -f "$store/Profiles/y/chrome/userChrome.css"
+check "--all-profiles: no single-profile hint" lacks "$work/out.txt" 'Root Directory of the profile in use'
 mkdir -p "$APPDATA/Mozilla/Firefox/Profiles/n"
 printf '[Profile0]\nPath=Profiles/n\nDefault=1\n' > "$APPDATA/Mozilla/Firefox/profiles.ini"
 run "$clone/install.sh" --parts core
 check "Store and normal install: the normal one wins" test -f "$APPDATA/Mozilla/Firefox/Profiles/n/chrome/userChrome.css"
+
+echo "== the plan and the question"
+new_home s9
+p=$work/s9/own
+mkdir -p "$p/chrome"
+echo '/* mine */' > "$p/chrome/userChrome.css"
+if has_setsid; then
+  run_no_tty "$clone/install.sh" "$p"
+  code=$?
+  if [ "$code" -eq 3 ]; then ok "no terminal, no --yes: exit code 3 (declined)"; else not_ok "no terminal, no --yes: exit code 3 (declined), got $code" "$work/out.txt"; fi
+  check "no terminal: says to use --yes" has "$work/out.txt" 'Re-run with --yes'
+  check "no terminal: the plan is still shown" has "$work/out.txt" "== $p"
+  check "no terminal: chrome/ untouched" has "$p/chrome/userChrome.css" '/\* mine \*/'
+  check "no terminal: no backup made" sh -c "! ls -d '$p'/chrome.backup-* 2>/dev/null"
+  check "no terminal: no user.js written" test ! -e "$p/user.js"
+  if run_no_tty "$repo/get.sh" "$p"; then not_ok "get.sh without --yes and terminal: fails" "$work/out.txt"; else ok "get.sh without --yes and terminal: fails"; fi
+  check "get.sh without --yes, first download: download removed" test ! -e "$dest"
+  check "get.sh without --yes: profile untouched" test ! -e "$p/user.js"
+  if run_no_tty "$clone/uninstall.sh" "$p"; then not_ok "uninstall.sh without --yes and terminal: fails" "$work/out.txt"; else ok "uninstall.sh without --yes and terminal: fails"; fi
+else
+  skip "no-terminal checks (no setsid)"
+fi
+"$BASH" "$clone/install.sh" -y "$p" > "$work/out.txt" 2>&1
+check "-y works like --yes" test -f "$p/chrome/userChrome.css"
+rm -rf "$p/chrome" "$p/user.js"
+mv "$p"/chrome.backup-* "$p/chrome"
+run "$clone/install.sh" "$p"
+check "plan: lists the profile" has "$work/out.txt" "== $p"
+check "plan: mentions the chrome/ backup" has "$work/out.txt" 'move your existing chrome/'
+check "plan: shows the link" has "$work/out.txt" "link chrome/classic -> $clone/chrome/classic"
+check "plan: shows the user.js line" has "$work/out.txt" "add $pref_line to user.js"
+check "plan: names the about:config pref" has "$work/out.txt" 'about:config toolkit.legacyUserProfileCustomizations.stylesheets = true'
+check "plan: says how to check the profile" has "$work/out.txt" 'Root Directory of the profile in use'
+run "$clone/install.sh" "$p"
+check "plan, second run: pref already on" has "$work/out.txt" 'already true: left as is'
+check "plan, second run: no backup this time" lacks "$work/out.txt" 'move your existing chrome/'
+run "$clone/install.sh" --uninstall "$p"
+check "uninstall plan: restores the backup" has "$work/out.txt" 'restore your earlier chrome/ from chrome.backup-'
+check "uninstall plan: leaves the pref alone" has "$work/out.txt" 'is left as it is in user.js'
+run "$clone/install.sh" --uninstall "$work/s9"
+check "uninstall plan: nothing to do" has "$work/out.txt" 'nothing to do'
+if has_pty; then
+  q=$work/s9/asked
+  mkdir -p "$q"
+  if run_answer n "$clone/install.sh" "$q"; then not_ok "answer n: fails" "$work/out.txt"; else ok "answer n: fails"; fi
+  check "answer n: says aborted" has "$work/out.txt" 'aborted; nothing changed'
+  check "the question says what y does" has "$work/out.txt" 'Install the Classic Firefox styles by applying the changes listed above? \[y/N\]'
+  check "no earlier download: no d to choose" lacks "$work/out.txt" '\[y/d/N\]'
+  check "answer n: profile untouched" test -z "$(ls -A "$q")"
+  run_answer y "$clone/install.sh" "$q"
+  check "answer y: installed" has "$q/chrome/userChrome.css" 'GENERATED by install.sh'
+  run_answers '' "$clone/install.sh" --uninstall "$q"
+  check "empty answer: not uninstalled" test -f "$q/chrome/userChrome.css"
+  check "uninstall question says what y does" has "$work/out.txt" 'Uninstall the Classic Firefox styles by applying'
+  run_answers yes "$clone/uninstall.sh" "$q"
+  check "answer yes: uninstalled" test ! -e "$q/chrome"
+  printf '\nn\n' | script -qec "$(printf '%q ' "$BASH" "$clone/install.sh" "$q") > $(printf '%q' "$work/log.txt")" /dev/null > "$work/out.txt" 2>&1
+  check "stdout redirected: plan also shown on the terminal" has "$work/out.txt" "== $q"
+  check "stdout redirected: plan in the log too" has "$work/log.txt" "== $q"
+  run_answers "y|n" "$clone/install.sh" "$q"
+  check "view: install.sh shown before the plan" has "$work/out.txt" 'Like yay: offer to read install.sh'
+  check "view: says how to leave the viewer" has "$work/out.txt" 'quit that to continue'
+  check "view, then n: nothing changed" test ! -e "$q/chrome"
+  TEST_PAGER=no-such-pager run_answers "y|n" "$clone/install.sh" "$q"
+  check "missing PAGER: falls back and reaches the question" has "$work/out.txt" 'aborted; nothing changed'
+  TEST_PAGER=false run_answers "y|n" "$clone/install.sh" "$q"
+  check "PAGER exits non-zero: no cat fallback" lacks "$work/out.txt" 'Like yay: offer to read'
+  check "PAGER exits non-zero: reaches the question" has "$work/out.txt" 'aborted; nothing changed'
+  new_home s10
+  run "$repo/get.sh"
+  check "first download: no .previous" test ! -e "$dest/.previous"
+  export CLASSIC_FIREFOX_ARCHIVE=$work/v2.tar.gz
+  run_answers "d|y" "$repo/get.sh"
+  check "update: offers the changes" has "$work/out.txt" '\[y/d/N\]'
+  check "update: d shows the changed line" has "$work/out.txt" '^+/\* changed in v2 \*/'
+  check "update: unchanged files not in the diff" lacks "$work/out.txt" 'install.sh	'
+  check "update: installed after y" has "$dest/chrome/classic/core.css" 'changed in v2'
+  run "$repo/get.sh"
+  check "next update: .previous not nested" test ! -e "$dest/.previous/.previous"
+  run_answers "|n" "$dest/install.sh"
+  check "same version again: no d" lacks "$work/out.txt" '\[y/d/N\]'
+  run_answers n "$dest/uninstall.sh"
+  check "uninstall: no view question" lacks "$work/out.txt" 'View install'
+  check "uninstall: the one answer goes to the real question" has "$work/out.txt" 'aborted; nothing changed'
+  export CLASSIC_FIREFOX_ARCHIVE=$work/full.tar.gz
+
+  echo "== Ctrl+C at a question after a get.sh update keeps the earlier version"
+  new_home s17
+  run "$repo/get.sh"
+  export CLASSIC_FIREFOX_ARCHIVE=$work/v2.tar.gz
+  for at in install view; do
+    if [ "$at" = install ]; then
+      keys="wait_for 'View install'; printf '\n'; wait_for 'by applying the changes'; printf '\003'; wait_for 'kept the earlier'"
+    else
+      keys="wait_for 'View install'; printf '\003'; wait_for 'kept the earlier'"
+    fi
+    if run_keys "$keys" "$repo/get.sh"; then not_ok "Ctrl+C at the $at question: exits non-zero" "$work/out.txt"; else ok "Ctrl+C at the $at question: exits non-zero"; fi
+    check "Ctrl+C at the $at question: says so" has "$work/out.txt" 'kept the earlier download'
+    check "Ctrl+C at the $at question: earlier version back" lacks "$dest/chrome/classic/core.css" 'changed in v2'
+    check "Ctrl+C at the $at question: profile untouched" test -f "$ff/a/chrome/classic/core.css"
+  done
+  new_home s18
+  run_keys "wait_for 'View install'; printf '\003'; wait_for 'removed the new download'" "$repo/get.sh"
+  check "Ctrl+C on a first download: download removed" test ! -e "$dest"
+  export CLASSIC_FIREFOX_ARCHIVE=$work/full.tar.gz
+
+  if command -v less >/dev/null; then
+    # In less, Ctrl+C only stops a search: the installer must carry on after q. The key
+    # goes once less shows the file (its line 2), not while it is starting.
+    q=$work/s18/pager-ctrl-c
+    mkdir -p "$q"
+    TEST_PAGER='' run_keys "wait_for 'View install'; printf 'y\n'; wait_for 'Install this repo'; printf '\003'; sleep 0.5; printf 'q'; wait_for 'by applying the changes'; printf 'n\n'; wait_for 'aborted'" "$clone/install.sh" "$q"
+    check "Ctrl+C in less, then q: the plan follows" has "$work/out.txt" 'Classic Firefox will install (parts: all)'
+    check "Ctrl+C in less, then q: the question follows" has "$work/out.txt" 'aborted; nothing changed'
+  else
+    skip "Ctrl+C in less (less not installed)"
+  fi
+
+  echo "== answering no after a get.sh update keeps the earlier version"
+  new_home s13
+  run "$repo/get.sh"
+  export CLASSIC_FIREFOX_ARCHIVE=$work/v2.tar.gz
+  for answers in "|n" "d|n"; do
+    if run_answers "$answers" "$repo/get.sh"; then not_ok "update, $answers: exits non-zero" "$work/out.txt"; else ok "update, $answers: exits non-zero"; fi
+    check "update, $answers: earlier version back" lacks "$dest/chrome/classic/core.css" 'changed in v2'
+    check "update, $answers: says so" has "$work/out.txt" 'kept the earlier download'
+    check "update, $answers: no .previous left" test ! -e "$dest/.previous"
+    check "update, $answers: no .declined left" test ! -e "$dest.declined"
+    check "update, $answers: profile link still valid" test -f "$ff/a/chrome/classic/core.css"
+  done
+  run "$repo/get.sh"
+  run_answers "|n" "$dest/install.sh"
+  check "install.sh run directly, n: no rollback" has "$dest/chrome/classic/core.css" 'changed in v2'
+  new_home s14
+  run_answers "|n" "$repo/get.sh"
+  check "first download, n: download removed" test ! -e "$dest"
+  export CLASSIC_FIREFOX_ARCHIVE=$work/full.tar.gz
+else
+  skip "answer checks (needs util-linux script for a pseudo terminal)"
+fi
 
 echo "== the linked files are never deleted"
 check "clone's chrome/classic is complete" test "$(find "$clone/chrome/classic" -type f | wc -l)" = "$classic_files"
