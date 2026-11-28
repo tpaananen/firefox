@@ -5,10 +5,12 @@
 # OUTDIR gets:
 #   classic-firefox.tar.gz, classic-firefox.zip   installer/ (no tests/) and chrome/ only,
 #                                                 under one top folder, classic-firefox/
-#   get.sh, get.ps1                               installer/get.* with the tag and the
-#                                                 archive SHA-256 baked in (@VERSION@,
-#                                                 @SHA256_TGZ@, @SHA256_ZIP@)
+#   get.sh, get.ps1                               installer/get.* with the tag, the archive
+#                                                 SHA-256 and the stable releases up to
+#                                                 this one baked in (@VERSION@,
+#                                                 @SHA256_TGZ@, @SHA256_ZIP@, @RELEASES@)
 #   SHA256SUMS                                    hashes of the four files
+# Env RELEASES: the published stable tags (default: the git tags), for @RELEASES@.
 # bash 3.2 compatible (macOS): no sed -i, shasum fallback.
 set -euo pipefail
 
@@ -49,14 +51,25 @@ fi
 tgz=$(sha256 "$out/classic-firefox.tar.gz")
 zip=$(sha256 "$out/classic-firefox.zip")
 
+# Every stable release up to this one, oldest first (a preview's list is the stable releases
+# that exist; the new tag counts when it is stable). get.* pick the one that fits Firefox.
+# RELEASES (words or lines; even empty) replaces the git tags as the source: the release workflow gives
+# the published releases, so a tag whose release failed is never offered.
+releases=$( { if [ -n "${RELEASES+set}" ]; then printf '%s\n' $RELEASES; else git tag --list 'v[0-9]*'; fi; echo "$tag"; } | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' |
+  sort -t. -k1.2,1n -k2,2n -k3,3n | uniq | tr '\n' ' ' | sed 's/ $//' )
+if [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  # nothing above the new tag (an older tag may be rebuilt)
+  releases=$(printf '%s\n' $releases | awk -v t="$tag" 'BEGIN{keep=1} keep{print} $0==t{keep=0}' | tr '\n' ' ' | sed 's/ $//')
+fi
+
 # The scripts come from the same ref as the archives, not the working tree.
 for f in get.sh get.ps1; do
   git show "$ref:installer/$f" |
-    sed -e "s/@VERSION@/$tag/g" -e "s/@SHA256_TGZ@/$tgz/g" -e "s/@SHA256_ZIP@/$zip/g" > "$out/$f"
+    sed -e "s/@VERSION@/$tag/g" -e "s/@SHA256_TGZ@/$tgz/g" -e "s/@SHA256_ZIP@/$zip/g" -e "s/@RELEASES@/$releases/g" > "$out/$f"
   # Windows PowerShell 5.1 reads a charset-less download as Latin-1: keep the scripts ASCII.
   if LC_ALL=C grep -q -n '[^ -~	]' "$out/$f"; then echo "$f contains non-ASCII characters" >&2; exit 1; fi
   # get.* test for "unbaked" with a pattern (@*@), never the placeholder text itself.
-  if grep -q -E '@(VERSION|SHA256_TGZ|SHA256_ZIP)@' "$out/$f"; then
+  if grep -q -E '@(VERSION|SHA256_TGZ|SHA256_ZIP|RELEASES)@' "$out/$f"; then
     echo "$f still has placeholders after baking" >&2; exit 1
   fi
 done

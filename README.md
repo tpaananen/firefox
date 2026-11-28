@@ -92,12 +92,37 @@ The PowerShell lines look odd because `irm … | iex` can't pass options to the 
 block of code (a scriptblock, PowerShell's name for a function without a name), and `&`
 runs it with the options you add after it.
 
-The one-liners install the latest release, not the newest commit: the scripts and the
-archive they download come from a tagged [GitHub release](https://github.com/tpaananen/firefox/releases),
-and the script checks the archive's SHA-256 before unpacking it. To install a fixed version,
-replace `latest/download` with `download/v161.0.0` (any release tag). A preview (a tag such as
-`v161.1.0-preview.1`, marked as a pre-release) is never "latest": install it by its own URL, for
-example `curl -fsSL https://github.com/tpaananen/firefox/releases/download/v161.1.0-preview.1/get.sh | bash`.
+The one-liners install a release, not the newest commit: the scripts and the archive they
+download come from a tagged [GitHub release](https://github.com/tpaananen/firefox/releases),
+and the script checks the archive's SHA-256 before unpacking it.
+
+**Which release you get depends on your Firefox.** Releases are numbered after the Firefox
+major they were made for (`v161.x.y` for Firefox 161), and not every Firefox gets one. The
+installer reads the Firefox version your profile last ran with (`compatibility.ini`, so start
+Firefox once first) and installs the newest release whose major is not above yours: Firefox
+162 gets `v161.x.y` if there is no `v162`, Firefox 164 gets `v163.x.y`. It tells you which one
+it picked. If it can't read the version it installs the latest release and warns. With
+several profiles (`--all-profiles`) the most recently used one decides, since a profile
+nobody has opened for years keeps its old version.
+
+- **Firefox older than 157 is refused** and nothing is changed: Nova became the default in
+  157, and these styles only make sense on top of it.
+- Firefox 157-160 is older than the first release (`v161`): you get `v161.0.0` with a
+  warning. The styles come from Firefox 161's own code and are untested on those versions.
+- To install an exact version (a stable one, or a preview such as `v161.1.0-preview.1`,
+  which is a pre-release and never picked automatically), add `--version`:
+
+  ```sh
+  curl -fsSL https://github.com/tpaananen/firefox/releases/latest/download/get.sh | bash -s -- --version v161.0.0
+  ```
+
+  ```powershell
+  & ([scriptblock]::Create((irm https://github.com/tpaananen/firefox/releases/latest/download/get.ps1))) -Version v161.0.0
+  ```
+
+  Running a stable release's own `download/<tag>/get.sh` URL without `--version` picks
+  from the releases up to that one (it knows no newer ones); only a preview's script
+  installs itself.
 
 The files are kept in `~/.local/share/classic-firefox` (Windows:
 `%LOCALAPPDATA%\classic-firefox`) and linked into the profile. On macOS the terminal
@@ -252,8 +277,12 @@ GitHub Actions runs them on Linux, macOS and Windows (including Windows PowerShe
 
 Only a tagged release is installable by the one-liners. Versions follow Firefox: the major
 is the Firefox major the styles are for, so the first release is `v161.0.0`, fixes are
-`v161.0.x`, additions `v161.x.0`, and `v162.0.0` is the first for Firefox 162. `tools/release.sh`
-cuts one:
+`v161.0.x`, additions `v161.x.0`, and `v162.0.0` is the first for Firefox 162.
+
+Not every Firefox release gets a release here. A new Firefox major only gets one when it
+breaks something these styles restore, and then the aim is to fix it. If nothing breaks,
+the latest release keeps working and no new version appears, so the version number can
+trail the Firefox you run. `tools/release.sh` cuts a release:
 
 ```sh
 tools/release.sh                 # next patch (v161.0.0 for the first release)
@@ -266,7 +295,9 @@ tools/release.sh --dry-run       # check and build only, change nothing
 It needs to run on `main`, clean and pushed. It runs the tests, builds the assets once as a
 dry run, shows the commits since the last release and asks. Then it tags and pushes the tag;
 `.github/workflows/release.yml` builds the assets (`tools/build-release.sh`) and publishes the
-release. A preview becomes a GitHub pre-release. To fix a bad release, release a new version
+release. A preview becomes a GitHub pre-release. Only the newest line is maintained: once
+`v163.0.0` exists, `release.sh` refuses `v161.x.y`, so Firefox 161 and 162 users keep the last
+`v161` release. To fix a bad release, release a new version
 instead of moving a tag. A fork needs its own repository name in `installer/get.*`,
 `get.*` and this README.
 

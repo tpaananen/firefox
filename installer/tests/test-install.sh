@@ -249,6 +249,141 @@ else
 fi
 export CLASSIC_FIREFOX_ARCHIVE=$work/full.tar.gz
 
+echo "== install.sh --print-firefox-major"
+new_home s40
+pfm() { "$BASH" "$clone/installer/install.sh" --print-firefox-major "$@" 2>"$work/err.txt"; }
+printf '[Compatibility]\nLastVersion=161.0_20261125061307/20261125061307\n' > "$ff/a/compatibility.ini"
+check "normal version: the major" test "$(pfm)" = 161
+printf '[Compatibility]\r\nLastVersion=163.0.2_2026\r\n' > "$ff/a/compatibility.ini"
+check "CRLF file: the major" test "$(pfm)" = 163
+printf 'LastVersion=140.2.0esr_2026\n' > "$ff/a/compatibility.ini"
+check "ESR version: the major" test "$(pfm)" = 140
+printf 'LastVersion=banana\n' > "$ff/a/compatibility.ini"
+check "garbage: nothing printed" test -z "$(pfm)"
+rm "$ff/a/compatibility.ini"
+check "no compatibility.ini: nothing printed, exit 0" test -z "$(pfm)"
+printf 'LastVersion=163.0_1/1\n' > "$ff/a/compatibility.ini"; printf 'LastVersion=158.0_1/1\n' > "$ff/b/compatibility.ini"
+# several profiles: the most recently used one (newest prefs.js) decides
+touch -t 202601010000 "$ff/a/prefs.js"; touch "$ff/b/prefs.js"
+check "--all-profiles: the most recently used profile decides (b)" test "$(pfm --all-profiles)" = 158
+touch -t 202601010000 "$ff/b/prefs.js"; touch "$ff/a/prefs.js"
+check "--all-profiles: the most recently used profile decides (a)" test "$(pfm --all-profiles)" = 163
+printf 'LastVersion=120.0_1/1\n' > "$ff/a/compatibility.ini"; printf 'LastVersion=161.0_1/1\n' > "$ff/b/compatibility.ini"
+touch -t 202001010000 "$ff/a/prefs.js"; touch "$ff/b/prefs.js"
+check "--all-profiles: a stale old profile doesn't decide" test "$(pfm --all-profiles)" = 161
+rm -f "$ff/a/compatibility.ini"; touch "$ff/a/prefs.js"
+check "--all-profiles: a profile without a version is skipped" test "$(pfm --all-profiles)" = 161
+printf 'LastVersion=163.0_1/1\n' > "$ff/a/compatibility.ini"; rm -f "$ff/a/prefs.js" "$ff/b/prefs.js"
+check "a profile path picks that profile" test "$(pfm "$ff/a")" = 163
+printf 'x\n' > "$work/before.txt"; find "$HOME" -type f | sort > "$work/before.txt"
+pfm --all-profiles >/dev/null; find "$HOME" -type f | sort > "$work/after.txt"
+check "read-only: no file created" cmp -s "$work/before.txt" "$work/after.txt"
+check "read-only: no chrome/ or user.js" test ! -e "$ff/a/chrome" -a ! -e "$ff/a/user.js"
+
+echo "== matching the release to the profile's Firefox"
+if ! command -v git >/dev/null; then
+  skip "matching (needs git)"
+else
+  m=$work/m
+  for t in v161.0.0 v161.1.0 v163.0.0; do git -C "$rel" tag "$t" 2>/dev/null; done
+  for t in v161.0.0 v161.1.0 v163.0.0; do "$BASH" "$rel/tools/build-release.sh" "$t" "$m/$t" >/dev/null 2>&1; done
+  git -C "$rel" tag v163.1.0-preview.1
+  "$BASH" "$rel/tools/build-release.sh" v163.1.0-preview.1 "$m/v163.1.0-preview.1" >/dev/null 2>&1
+  check "v161.0.0 knows only itself" has "$m/v161.0.0/get.sh" 'releases="v161.0.0"'
+  check "v163.0.0 knows every release up to itself" has "$m/v163.0.0/get.sh" 'releases="v161.0.0 v161.1.0 v163.0.0"'
+  check "a preview's list holds the stable releases, not itself" has "$m/v163.1.0-preview.1/get.sh" 'releases="v161.0.0 v161.1.0 v163.0.0"'
+  # A fake curl: serves each release's archive and get.sh by URL (and "latest" = v163.0.0).
+  mkdir -p "$work/mcurl"
+  cat > "$work/mcurl/curl" <<'FAKECURL'
+#!/bin/sh
+url=$2 out=$4
+echo "$url" >> "$MURLS"
+case $url in
+  */releases/latest/download/get.sh) f=$M/v163.0.0/get.sh ;;
+  */releases/download/*/get.sh) t=${url%/get.sh}; f=$M/${t##*/}/get.sh ;;
+  */releases/download/*/classic-firefox.tar.gz) t=${url%/classic-firefox.tar.gz}; f=$M/${t##*/}/classic-firefox.tar.gz ;;
+  *) echo "curl: (22) 404: $url" >&2; exit 22 ;;
+esac
+[ -f "$f" ] || { echo "curl: (22) 404: $url" >&2; exit 22; }
+if [ -n "$out" ]; then cp "$f" "$out"; else cat "$f"; fi
+FAKECURL
+  chmod +x "$work/mcurl/curl"
+  unset CLASSIC_FIREFOX_ARCHIVE
+  export M=$m MURLS=$work/murls.txt
+  # mrun SCRIPT ARGS...: FF versions are set by the caller in $ff/a (and $ff/b)
+  mrun() { : > "$MURLS"; PATH=$work/mcurl:$PATH run "$@"; }
+  setff() { printf '[Compatibility]\nLastVersion=%s.0_20261125/20261125\n' "$2" > "$ff/$1/compatibility.ini"; }
+  latest=$m/v163.0.0/get.sh
+  for pair in "161 v161.1.0" "162 v161.1.0" "163 v163.0.0" "170 v163.0.0"; do
+    set -- $pair
+    new_home "s5-$1"; setff a "$1"
+    if mrun "$latest"; then ok "Firefox $1: exits 0"; else not_ok "Firefox $1: exits 0" "$work/out.txt"; fi
+    check "Firefox $1: installs $2" has "$work/out.txt" "Firefox $1 detected: installing $2 "
+    check "Firefox $1: downloaded $2's archive" has "$MURLS" "releases/download/$2/classic-firefox.tar.gz"
+    check "Firefox $1: profile linked" links_to "$ff/a/chrome/classic" "$dest/chrome/classic"
+  done
+  check "Firefox 162: no archive of the newer release kept" test ! -e "$dest/v163.0.0"
+  new_home s5-158; setff a 158
+  if mrun "$latest"; then ok "Firefox 158 (below the oldest release): exits 0"; else not_ok "Firefox 158: exits 0" "$work/out.txt"; fi
+  check "Firefox 158: warns and installs the oldest release" has "$work/out.txt" 'older than the oldest release'
+  check "Firefox 158: downloaded v161.0.0" has "$MURLS" 'releases/download/v161.0.0/classic-firefox.tar.gz'
+  new_home s5-156; setff a 156
+  if mrun "$latest"; then not_ok "Firefox 156: refused" "$work/out.txt"; else ok "Firefox 156: refused"; fi
+  check "Firefox 156: says why" has "$work/out.txt" 'too old'
+  check "Firefox 156: nothing installed" test ! -e "$dest"
+  check "Firefox 156: profile untouched" test ! -e "$ff/a/chrome" -a ! -e "$ff/a/user.js"
+  new_home s5-unknown
+  if mrun "$latest"; then ok "unknown Firefox: exits 0"; else not_ok "unknown Firefox: exits 0" "$work/out.txt"; fi
+  check "unknown Firefox: warns" has "$work/out.txt" 'could not tell which Firefox'
+  check "unknown Firefox: installs the script's own release" has "$MURLS" 'releases/download/v163.0.0/classic-firefox.tar.gz'
+  new_home s5-two; setff a 163; setff b 161
+  touch -t 202601010000 "$ff/a/prefs.js"; touch "$ff/b/prefs.js"
+  if mrun "$latest" --all-profiles; then ok "two profiles: exits 0"; else not_ok "two profiles: exits 0" "$work/out.txt"; fi
+  check "two profiles: the most recently used decides" has "$work/out.txt" 'Firefox 161 detected: installing v161.1.0'
+
+  new_home s5-stale; setff a 120; setff b 161
+  touch -t 202001010000 "$ff/a/prefs.js"; touch "$ff/b/prefs.js"
+  if mrun "$latest" --all-profiles; then ok "a profile unused since Firefox 120: exits 0"; else not_ok "stale profile: exits 0" "$work/out.txt"; fi
+  check "a stale profile doesn't refuse the install" has "$work/out.txt" 'Firefox 161 detected: installing v161.1.0'
+  check "a stale profile: both profiles linked" test -L "$ff/a/chrome/classic" -a -L "$ff/b/chrome/classic"
+
+  echo "== the release list comes from published releases when RELEASES is set"
+  RELEASES="v161.0.0 v163.0.0" "$BASH" "$rel/tools/build-release.sh" v163.0.0 "$m-pub" >/dev/null 2>&1
+  check "unpublished v161.1.0 is left out" has "$m-pub/get.sh" 'releases="v161.0.0 v163.0.0"'
+  RELEASES="" "$BASH" "$rel/tools/build-release.sh" v163.0.0 "$m-pub2" >/dev/null 2>&1
+  check "no published releases: just the new tag" has "$m-pub2/get.sh" 'releases="v163.0.0"'
+  RELEASES="v161.0.0" "$BASH" "$rel/tools/build-release.sh" v163.0.0 "$m-pub3" >/dev/null 2>&1
+  check "the tag being released is added" has "$m-pub3/get.sh" 'releases="v161.0.0 v163.0.0"'
+
+  echo "== --version"
+  new_home s5-v1; setff a 156
+  if mrun "$latest" --version v161.0.0; then ok "--version beats the Firefox check: exits 0"; else not_ok "--version: exits 0" "$work/out.txt"; fi
+  check "--version: installed that release" has "$MURLS" 'releases/download/v161.0.0/classic-firefox.tar.gz'
+  check "--version: the profile is linked" links_to "$ff/a/chrome/classic" "$dest/chrome/classic"
+  check "--version: no matching message" lacks "$work/out.txt" 'detected'
+  new_home s5-v2; setff a 161
+  mrun "$latest" --version=161.0.0
+  check "--version=161.0.0 (no v) works" has "$MURLS" 'releases/download/v161.0.0/classic-firefox.tar.gz'
+  new_home s5-v3
+  if mrun "$latest" --version v999.0.0; then not_ok "--version of a missing release: refused" "$work/out.txt"; else ok "--version of a missing release: refused"; fi
+  check "--version of a missing release: says so" has "$work/out.txt" 'no release v999.0.0'
+  check "--version of a missing release: nothing installed" test ! -e "$dest" -a ! -e "$ff/a/chrome"
+  if mrun "$latest" --version banana; then not_ok "--version banana: refused" "$work/out.txt"; else ok "--version banana: refused"; fi
+  check "--version banana: says so" has "$work/out.txt" 'is not a version'
+  new_home s5-v4; setff a 161
+  mrun "$latest" --version v163.1.0-preview.1
+  check "--version installs a preview" has "$MURLS" 'releases/download/v163.1.0-preview.1/classic-firefox.tar.gz'
+  new_home s5-p; setff a 161
+  mrun "$m/v163.1.0-preview.1/get.sh"
+  check "a preview's own script installs itself, no matching" has "$MURLS" 'releases/download/v163.1.0-preview.1/classic-firefox.tar.gz'
+  check "a preview's own script: no detection message" lacks "$work/out.txt" 'detected'
+  new_home s5-ov; setff a 156
+  CLASSIC_FIREFOX_ARCHIVE=$work/full.tar.gz mrun "$latest" --version v161.0.0
+  check "an archive override ignores --version and matching" has "$work/out.txt" 'downloading '"$work/full.tar.gz"
+  unset M MURLS
+fi
+export CLASSIC_FIREFOX_ARCHIVE=$work/full.tar.gz
+
 echo "== install.sh without chrome/ next to its installer/ folder"
 new_home s22
 mkdir -p "$work/lone/installer"

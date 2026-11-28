@@ -25,6 +25,10 @@ param(
   [string]$ProfilePath,
   # Remove what an install generated and restore its backups (see Uninstall-From).
   [switch]$Uninstall,
+  # Change nothing: write the Firefox major the profile last ran with, from compatibility.ini,
+  # to the output (nothing if unknown; with -AllProfiles the most recently used profile that
+  # has one). get.ps1 picks the release by it.
+  [switch]$PrintFirefoxMajor,
   # Don't ask before changing anything.
   [switch]$Yes,
   # Called when it stops before changing any profile (declined, no one to ask, or an error
@@ -475,6 +479,28 @@ param(
       if (-not $p) { throw 'no Firefox profile found; pass -ProfilePath (see about:profiles)' }
       if (-not (Test-Path -LiteralPath $p -PathType Container)) { throw "not a directory: $p" }
       $profiles = @($p)
+    }
+
+    if ($PrintFirefoxMajor) {
+      # Several profiles share one download: the most recently used (newest prefs.js) decides,
+      # since a profile nobody has opened for years keeps its old version.
+      $best = $null; $bestTime = $null
+      foreach ($p in $profiles) {
+        $ini = Join-Path $p 'compatibility.ini'
+        $m = $null
+        if (Test-Path -LiteralPath $ini -PathType Leaf) {
+          foreach ($line in [IO.File]::ReadAllLines($ini)) { if ($line -match '^LastVersion=(\d+)') { $m = [int]$Matches[1]; break } }
+        }
+        if ($null -eq $m) { Write-Host "no Firefox version in $ini"; continue }
+        Write-Host "Firefox $m in $p"
+        $ref = Join-Path $p 'prefs.js'
+        if (-not (Test-Path -LiteralPath $ref)) { $ref = $ini }
+        $time = (Get-Item -LiteralPath $ref).LastWriteTimeUtc
+        if ($null -eq $best -or $time -gt $bestTime) { $best = $m; $bestTime = $time }
+      }
+      $committed = $true  # nothing was changed, so nothing to roll back
+      if ($null -ne $best) { Write-Output $best }
+      return
     }
 
     # Show the plan, then ask.

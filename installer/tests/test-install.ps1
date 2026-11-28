@@ -251,6 +251,127 @@ try {
   Check 'override with the right hash: installed' { $script:code -eq 0 -and (Test-Path (Join-Path $pa 'chrome\classic\core.css')) }
   Remove-Item -Path env:CLASSIC_FIREFOX_SHA256 -ErrorAction SilentlyContinue
 
+  Write-Host '== install.ps1 -PrintFirefoxMajor'
+  New-Sandbox 's40'
+  function Set-FF([string]$profileDir, [string]$ver) { [IO.File]::WriteAllText((Join-Path $profileDir 'compatibility.ini'), "[Compatibility]`r`nLastVersion=$ver`r`n") }
+  # Which profile was used last: the newest prefs.js.
+  function Set-Used([string]$profileDir, [datetime]$when) {
+    $f = Join-Path $profileDir 'prefs.js'
+    if (-not (Test-Path -LiteralPath $f)) { [IO.File]::WriteAllText($f, '') }
+    (Get-Item -LiteralPath $f).LastWriteTimeUtc = $when.ToUniversalTime()
+  }
+  function Get-FFMajor([string[]]$more = @()) {
+    $ErrorActionPreference = 'Continue'
+    $o = & $ps -NoProfile -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create([IO.File]::ReadAllText('$install'))) -PrintFirefoxMajor -Source '$clone' $($more -join ' ')" 2>$null | Out-String
+    $o.Trim()
+  }
+  Set-FF $pa '161.0_20261125061307/20261125061307'
+  Check 'normal version: the major' { (Get-FFMajor) -match '(^|\s)161$' }
+  Set-FF $pa '140.2.0esr_2026'
+  Check 'ESR version: the major' { (Get-FFMajor) -match '(^|\s)140$' }
+  Set-FF $pa 'banana'
+  Check 'garbage: no number printed' { (Get-FFMajor) -notmatch '^\d+$|\s\d+$' }
+  Remove-Item -LiteralPath (Join-Path $pa 'compatibility.ini')
+  Check 'no compatibility.ini: no number printed' { (Get-FFMajor) -notmatch '^\d+$|\s\d+$' }
+  Set-FF $pa '163.0_1/1'; Set-FF $pb '158.0_1/1'
+  Set-Used $pa (Get-Date '2026-01-01'); Set-Used $pb (Get-Date)
+  Check '-AllProfiles: the most recently used profile decides (b)' { (Get-FFMajor @('-AllProfiles')) -match '(^|\s)158$' }
+  Set-Used $pb (Get-Date '2026-01-01'); Set-Used $pa (Get-Date)
+  Check '-AllProfiles: the most recently used profile decides (a)' { (Get-FFMajor @('-AllProfiles')) -match '(^|\s)163$' }
+  Set-FF $pa '120.0_1/1'; Set-FF $pb '161.0_1/1'
+  Set-Used $pa (Get-Date '2020-01-01'); Set-Used $pb (Get-Date)
+  Check '-AllProfiles: a stale old profile does not decide' { (Get-FFMajor @('-AllProfiles')) -match '(^|\s)161$' }
+  Remove-Item -LiteralPath (Join-Path $pa 'prefs.js'), (Join-Path $pb 'prefs.js') -Force
+  Check 'read-only: no chrome\ or user.js' { -not (Test-Path (Join-Path $pa 'chrome')) -and -not (Test-Path (Join-Path $pa 'user.js')) }
+
+  Write-Host '== matching the release to the profile''s Firefox'
+  $fakeFile = Join-Path $work 'fake-net.ps1'
+  [IO.File]::WriteAllText($fakeFile, @'
+function Invoke-WebRequest([string]$Uri, [string]$OutFile, [switch]$UseBasicParsing) {
+  Add-Content -LiteralPath $env:FAKE_LOG -Value $Uri
+  if ($Uri -notmatch '/releases/download/(v[^/]+)/classic-firefox\.zip$') { throw "404: $Uri" }
+  Copy-Item -LiteralPath $env:FAKE_ZIP -Destination $OutFile
+}
+function Invoke-RestMethod([string]$Uri, [switch]$UseBasicParsing) {
+  Add-Content -LiteralPath $env:FAKE_LOG -Value $Uri
+  if ($Uri -match '/releases/latest/download/get\.ps1$') { $tag = 'v163.0.0' }
+  elseif ($Uri -match '/releases/download/(v[^/]+)/get\.ps1$') { $tag = $Matches[1] }
+  else { throw "404: $Uri" }
+  $p = Join-Path $env:FAKE_DIR "get-$tag.ps1"
+  if (-not (Test-Path -LiteralPath $p)) { throw "404: $Uri" }
+  [IO.File]::ReadAllText($p)
+}
+'@)
+  $env:FAKE_ZIP = $zip; $env:FAKE_DIR = $work; $env:FAKE_LOG = (Join-Path $work 'urls.txt')
+  $stable = 'v161.0.0 v161.1.0 v163.0.0'
+  foreach ($pair in @(@('v161.0.0', 'v161.0.0'), @('v161.1.0', 'v161.0.0 v161.1.0'), @('v163.0.0', $stable), @('v163.1.0-preview.1', $stable))) {
+    [IO.File]::WriteAllText((Join-Path $work "get-$($pair[0]).ps1"), ($raw -replace '@VERSION@', $pair[0] -replace '@SHA256_ZIP@', $zipHash -replace '@RELEASES@', $pair[1]))
+  }
+  Remove-Item -Path env:CLASSIC_FIREFOX_ARCHIVE -ErrorAction SilentlyContinue
+  function Invoke-Match([string]$script, [string]$more = '-Yes') {
+    Set-Content -LiteralPath $env:FAKE_LOG -Value ''
+    Invoke-Command2 ". '$fakeFile'; & ([scriptblock]::Create([IO.File]::ReadAllText((Join-Path '$work' '$script')))) $more"
+    $script:urls = [IO.File]::ReadAllText($env:FAKE_LOG)
+  }
+  $n = 50
+  foreach ($pair in @(@('161', 'v161.1.0'), @('162', 'v161.1.0'), @('163', 'v163.0.0'), @('170', 'v163.0.0'))) {
+    $n++
+    New-Sandbox "s$n"
+    Set-FF $pa "$($pair[0]).0_20261125/20261125"
+    Invoke-Match 'get-v163.0.0.ps1'
+    Check "Firefox $($pair[0]): exits 0" { $script:code -eq 0 }
+    Check "Firefox $($pair[0]): installs $($pair[1])" { $script:last -match "Firefox $($pair[0]) detected: installing $([regex]::Escape($pair[1])) " }
+    Check "Firefox $($pair[0]): downloaded $($pair[1])'s archive" { $script:urls -match "releases/download/$([regex]::Escape($pair[1]))/classic-firefox\.zip" }
+    Check "Firefox $($pair[0]): profile linked" { Test-LinksTo (Join-Path $pa 'chrome\classic') (Join-Path $dest 'chrome\classic') }
+  }
+  New-Sandbox 's60'; Set-FF $pa '158.0_1/1'
+  Invoke-Match 'get-v163.0.0.ps1'
+  Check 'Firefox 158 (below the oldest release): warns, installs v161.0.0' { $script:code -eq 0 -and $script:last -match 'older than the oldest release' -and $script:urls -match 'download/v161\.0\.0/classic-firefox\.zip' }
+  New-Sandbox 's61'; Set-FF $pa '156.0_1/1'
+  Invoke-Match 'get-v163.0.0.ps1'
+  Check 'Firefox 156: refused, says why' { $script:code -ne 0 -and $script:last -match 'too old' }
+  Check 'Firefox 156: nothing installed, profile untouched' { -not (Test-Path $dest) -and -not (Test-Path (Join-Path $pa 'chrome')) -and -not (Test-Path (Join-Path $pa 'user.js')) }
+  Check 'Firefox 156: no .new folder left' { -not (Test-Path "$dest.new") }
+  New-Sandbox 's62'
+  Invoke-Match 'get-v163.0.0.ps1'
+  Check 'unknown Firefox: warns, installs the script''s own release' { $script:code -eq 0 -and $script:last -match 'could not tell which Firefox' -and $script:urls -match 'download/v163\.0\.0/classic-firefox\.zip' }
+  New-Sandbox 's63'; Set-FF $pa '163.0_1/1'; Set-FF $pb '161.0_1/1'
+  Set-Used $pa (Get-Date '2026-01-01'); Set-Used $pb (Get-Date)
+  Invoke-Match 'get-v163.0.0.ps1' '-AllProfiles -Yes'
+  Check 'two profiles: the most recently used decides' { $script:code -eq 0 -and $script:last -match 'Firefox 161 detected: installing v161\.1\.0' }
+  New-Sandbox 's70'; Set-FF $pa '120.0_1/1'; Set-FF $pb '161.0_1/1'
+  Set-Used $pa (Get-Date '2020-01-01'); Set-Used $pb (Get-Date)
+  Invoke-Match 'get-v163.0.0.ps1' '-AllProfiles -Yes'
+  Check 'a profile unused since Firefox 120 does not refuse the install' { $script:code -eq 0 -and $script:last -match 'Firefox 161 detected' -and (Test-Path (Join-Path $pa 'chrome\classic\core.css')) -and (Test-Path (Join-Path $pb 'chrome\classic\core.css')) }
+
+  Write-Host '== -Version'
+  New-Sandbox 's64'; Set-FF $pa '156.0_1/1'
+  Invoke-Match 'get-v163.0.0.ps1' '-Version v161.0.0 -Yes'
+  Check '-Version beats the Firefox check' { $script:code -eq 0 -and $script:urls -match 'download/v161\.0\.0/classic-firefox\.zip' -and $script:last -notmatch 'detected' }
+  Check '-Version: the profile is linked' { Test-LinksTo (Join-Path $pa 'chrome\classic') (Join-Path $dest 'chrome\classic') }
+  New-Sandbox 's65'
+  Invoke-Match 'get-v163.0.0.ps1' '-Version v999.0.0 -Yes'
+  Check '-Version of a missing release: refused, says so' { $script:code -ne 0 -and $script:last -match 'no release v999\.0\.0' }
+  Check '-Version of a missing release: nothing installed' { -not (Test-Path $dest) -and -not (Test-Path (Join-Path $pa 'chrome')) }
+  Invoke-Match 'get-v163.0.0.ps1' '-Version banana -Yes'
+  Check '-Version banana: refused' { $script:code -ne 0 -and $script:last -match 'is not a version' }
+  New-Sandbox 's66'; Set-FF $pa '161.0_1/1'
+  Invoke-Match 'get-v163.1.0-preview.1.ps1'
+  Check 'a preview''s own script installs itself, no matching' { $script:code -eq 0 -and $script:urls -match 'download/v163\.1\.0-preview\.1/classic-firefox\.zip' -and $script:last -notmatch 'detected' }
+  New-Sandbox 's67'; Set-FF $pa '161.0_1/1'
+  Invoke-Match 'get-v163.0.0.ps1' '-Version v163.1.0-preview.1 -Yes'
+  Check '-Version installs a preview' { $script:code -eq 0 -and $script:urls -match 'download/v163\.1\.0-preview\.1/classic-firefox\.zip' }
+  New-Sandbox 's68'; Set-FF $pa '156.0_1/1'
+  $env:CLASSIC_FIREFOX_ARCHIVE = $zip
+  Invoke-Match 'get-v163.0.0.ps1' '-Version v161.0.0 -Yes'
+  Check 'an archive override ignores -Version and matching' { $script:code -eq 0 -and $script:urls -notmatch 'classic-firefox\.zip' -and $script:last -notmatch 'detected' }
+  Remove-Item -Path env:CLASSIC_FIREFOX_ARCHIVE -ErrorAction SilentlyContinue
+  New-Sandbox 's69'; Set-FF $pa '161.0_1/1'
+  Invoke-Command2 ". '$fakeFile'; $getCall -Version v161.0.0 -Yes"
+  $script:urls = [IO.File]::ReadAllText($env:FAKE_LOG)
+  Check 'the unbaked script forwards -Version to the latest release' { $script:code -eq 0 -and $script:urls -match 'latest/download/get\.ps1' -and $script:urls -match 'download/v161\.0\.0/classic-firefox\.zip' }
+  $env:CLASSIC_FIREFOX_ARCHIVE = $zip
+
   Write-Host '== irm | iex on a real response served as application/octet-stream (how a release asset comes)'
   # Release assets have no text content type. Whether `irm` hands back a string or bytes
   # differs between PowerShell versions; this runs the README's forms for real.

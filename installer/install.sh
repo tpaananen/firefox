@@ -2,6 +2,10 @@
 # Install this repo's styles into a Firefox profile.
 #   installer/install.sh [--parts core|extended|all] [-y|--yes] [--all-profiles | /path/to/profile]
 #   installer/install.sh --uninstall [-y|--yes] [--all-profiles | /path/to/profile]   (or installer/uninstall.sh)
+#   installer/install.sh --print-firefox-major [--all-profiles | /path/to/profile]
+#     changes nothing: prints the Firefox major the profile last ran with, from
+#     compatibility.ini, or nothing if unknown (with --all-profiles: the most recently used
+#     profile that has one). get.sh uses it to pick the matching release.
 #     core      tabs, sidebar frame, toolbars, closed urlbar (the original set)
 #     extended  popups/panels, findbar, infobars, in-content pages
 #     all       both (default)
@@ -33,14 +37,16 @@ parts=all
 all_profiles=
 yes=
 action=install_into
+print_major=
 while [ $# -gt 0 ]; do
   case $1 in
     --parts) parts=${2:-}; shift 2 || { echo "--parts needs a value" >&2; exit 1; } ;;
     --parts=*) parts=${1#*=}; shift ;;
     --all-profiles) all_profiles=1; shift ;;
     --uninstall) action=uninstall_from; shift ;;
+    --print-firefox-major) print_major=1; shift ;;
     -y|--yes) yes=1; shift ;;
-    -h|--help) sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     -*) echo "unknown option: $1" >&2; exit 1 ;;
     *) break ;;
   esac
@@ -440,6 +446,26 @@ else
   [ -d "$profile" ] || { echo "not a directory: $profile" >&2; mac_note; exit 1; }
   ls "$profile" >/dev/null 2>&1 || { echo "cannot read $profile" >&2; mac_note; exit 1; }
   profiles=("$profile")
+fi
+
+# --print-firefox-major: the major the profile last ran with, read from compatibility.ini
+# (LastVersion=161.0_2026..., or 140.2.0esr_...). With several profiles (they share one
+# download) the most recently used one decides (newest prefs.js, like the default profile
+# choice): a profile nobody has opened for years keeps its old version. Nothing is written;
+# a profile without a readable version is only mentioned.
+if [ -n "$print_major" ]; then
+  best= best_ref=
+  for profile in "${profiles[@]}"; do
+    major=$(tr -d '\r' < "$profile/compatibility.ini" 2>/dev/null | sed -n 's/^LastVersion=\([0-9][0-9]*\).*/\1/p' | head -n 1) || major=
+    if [ -z "$major" ]; then echo "no Firefox version in $profile/compatibility.ini" >&2; continue; fi
+    echo "Firefox $major in $profile" >&2
+    ref=$profile/prefs.js
+    [ -e "$ref" ] || ref=$profile/compatibility.ini
+    if [ -z "$best" ] || [ "$ref" -nt "$best_ref" ]; then best=$major best_ref=$ref; fi
+  done
+  [ -z "$best" ] || echo "$best"
+  committed=1
+  exit 0
 fi
 
 # Show the plan, then ask.

@@ -19,13 +19,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # every tag: the release list baked into get.* comes from them
 
       - name: tag looks like vX.Y.Z or vX.Y.Z-name.N
         run: |
           [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-z]+\.[0-9]+)?$ ]] || { echo "bad tag $GITHUB_REF_NAME"; exit 1; }
 
       - name: build assets
-        run: tools/build-release.sh "$GITHUB_REF_NAME" dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The list baked into get.* holds only releases that were published: a tag whose
+          # release failed has no assets, and must never be offered by a later release.
+          RELEASES=$(gh release list --exclude-drafts --exclude-pre-releases --limit 1000 --json tagName --jq '.[].tagName')
+          export RELEASES
+          echo "published releases: $(echo $RELEASES)"
+          tools/build-release.sh "$GITHUB_REF_NAME" dist
 
       - name: publish
         env:

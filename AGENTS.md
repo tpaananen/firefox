@@ -95,8 +95,9 @@ scenarios; those answer every question, the view one included.
   installers, uninstallers and `chrome/` only, under `classic-firefox/`, in the repo layout)
   into the fixed `~/.local/share/classic-firefox` / `%LOCALAPPDATA%\classic-firefox`, so the
   profile link survives updates, then run the installer with all options passed on. They
-  are release templates: `tools/build-release.sh` bakes the tag and the archive's SHA-256
-  into `@VERSION@`, `@SHA256_TGZ@` / `@SHA256_ZIP@`. The copies in the repo are unbaked and
+  are release templates: `tools/build-release.sh` bakes the tag, the archive's SHA-256 and
+  the stable releases up to this one into `@VERSION@`, `@SHA256_TGZ@` / `@SHA256_ZIP@`,
+  `@RELEASES@`. The copies in the repo are unbaked and
   refuse to run (tested with a pattern, `@*@`: never compare with the placeholder text, the
   baking would replace it). A checksum mismatch stops before `$dest` is touched.
   `CLASSIC_FIREFOX_ARCHIVE` overrides the download (tests, forks; it skips the version
@@ -111,14 +112,16 @@ scenarios; those answer every question, the view one included.
 ## Releases
 
 Only a tagged release is installable by the one-liners; pushes to `main` change nothing for
-users. Versions are `FIREFOX_MAJOR.minor.patch`: the first release is `v161.0.0`, fixes `v161.0.x`,
-additions `v161.x.0`; a new Firefox major (`v162.0.0`) is decided by the user and always
-given in full (`release.sh` has no `major` bump and requires a new major to start at N.0.0).
+users. Versions are `FIREFOX_MAJOR.minor.patch`: the first release is `v161.0.0`, fixes
+`v161.0.x`, additions `v161.x.0`. A new Firefox major (`v162.0.0`) is decided by the user
+and always given in full (`release.sh` has no `major` bump and requires a new major to
+start at N.0.0). Not every Firefox release gets one: only when a Firefox release breaks
+something and the fix is made; never propose a release just because a new Firefox shipped.
 Tag `vX.Y.Z` = stable; `vX.Y.Z-name.N` (`tools/release.sh --preview` makes
 `-preview.N`) = preview, published as a GitHub pre-release (so never `releases/latest`; only
-its own `releases/download/<tag>/` URL installs it). Assets: `classic-firefox.tar.gz`,
-`.zip`, `get.sh`, `get.ps1`, `SHA256SUMS`, built by `tools/build-release.sh` from the tag
-(`git archive`, no `reference/`, no `installer/tests/`). `tools/release.sh` (the user runs it)
+`--version <tag>` or its own `releases/download/<tag>/get.sh` installs it). Assets:
+`classic-firefox.tar.gz`, `.zip`, `get.sh`, `get.ps1`, `SHA256SUMS`, built by
+`tools/build-release.sh` from the tag (`git archive`, no `reference/`, no `installer/tests/`). `tools/release.sh` (the user runs it)
 checks main is clean and pushed, runs the tests and a dry build, asks, tags, pushes the tag;
 the workflow publishes. Exit 3 = stopped before changing anything. Fix a bad release with a
 new version, never by moving a tag.
@@ -147,6 +150,31 @@ If the user says they are ready to release (e.g. "release 161.1.0", "prepare a r
 
 **The agent never tags, never pushes and never runs `tools/release.sh` without
 `--dry-run`.** The user does the real release.
+
+### Matching the release to the user's Firefox
+
+The one-liner (a stable release's baked get.*, no `--version`, no archive override) installs
+the newest release whose major is <= the Firefox major of the target profile(s), not simply
+the latest. Flow in get.sh/get.ps1: download and verify its own archive, unpack it to the
+temp dir (`$dest` untouched), run `install.sh --print-firefox-major` / `install.ps1
+-PrintFirefoxMajor` (read-only; `LastVersion=` major from `compatibility.ini`, with several
+profiles the most recently used one, newest `prefs.js`), pick from the baked `@RELEASES@`, and if that isn't itself, run that
+release's own get.* with `--version <tag>` (so it never hands over twice, and keeps its own
+checksum). Rules: unknown -> own release + warning; below 157 -> refuse before changing
+anything; below the oldest release (157-160) -> oldest + warning; `--version TAG` -> exactly
+TAG, no detection; a preview's script never matches. 157 is where Nova became the default
+(2026-09-29; the opt-out pref is locked from 162); the styles are generated from 161 and
+untested on 157-160 (README says so). Change `min_firefox` in both get.* (and README) if
+that ever changes. PowerShell variable names are case-insensitive: the baked tag is
+`$thisTag` because `$version` collided with the `-Version` parameter.
+
+Contract that must never break: a handed-over (older) release's get.* and install.* receive
+the user's arguments, so `--version`/`-Version` stay forever, and an option added later is
+rejected as unknown by an older install.sh ("unknown option"): keep new options out of the
+arguments passed on, or accept that they fail for older releases. `@RELEASES@` lists only
+published releases (the workflow passes `RELEASES` from `gh release list`; `release.sh`
+dry runs use the git tags), so a tag whose release failed is never offered. Only the newest
+line is maintained: `release.sh` refuses a version below the latest stable tag.
 
 ## Nova gating and the snapshot
 

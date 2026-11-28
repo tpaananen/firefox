@@ -7,7 +7,8 @@ param(
   [ValidateSet('core', 'extended', 'all')][string]$Parts = 'all',
   [switch]$AllProfiles,
   [string]$ProfilePath,
-  [switch]$Yes
+  [switch]$Yes,
+  [string]$Version
 )
 
 & {
@@ -18,5 +19,7 @@ param(
   # A release asset may come back as bytes (application/octet-stream), not text.
   if ($text -is [byte[]]) { $text = [Text.Encoding]::UTF8.GetString($text).TrimStart([char]0xFEFF) }
   $get = [scriptblock]::Create($text)
-  & $get -Parts $Parts -AllProfiles:$AllProfiles -ProfilePath $ProfilePath -Yes:$Yes
+  $get_args = @{ Parts = $Parts; AllProfiles = $AllProfiles; ProfilePath = $ProfilePath; Yes = $Yes }
+  if ($Version) { $get_args.Version = $Version }
+  & $get @get_args
 }
