@@ -72,14 +72,25 @@ installer picks the most recently used one and lists the others above the plan.
 Only the core part (tabs, sidebar, toolbars), or a specific profile:
 
 ```sh
+# core only
 curl -fsSL https://raw.githubusercontent.com/tpaananen/firefox/main/installer/get.sh | bash -s -- --parts core
+
+# a specific profile
 curl -fsSL https://raw.githubusercontent.com/tpaananen/firefox/main/installer/get.sh | bash -s -- ~/path/to/profile
 ```
 
 ```powershell
+# core only
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/tpaananen/firefox/main/installer/get.ps1))) -Parts core
+
+# a specific profile
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/tpaananen/firefox/main/installer/get.ps1))) -ProfilePath C:\path\to\profile
 ```
+
+The PowerShell lines look odd because `irm … | iex` can't pass options to the script. So
+`irm` downloads the installer as text, `[scriptblock]::Create(…)` turns that text into a
+block of code (a scriptblock, PowerShell's name for a function without a name), and `&`
+runs it with the options you add after it.
 
 The files are kept in `~/.local/share/classic-firefox` (Windows:
 `%LOCALAPPDATA%\classic-firefox`) and linked into the profile. On macOS the terminal
