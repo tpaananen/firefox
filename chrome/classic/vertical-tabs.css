@@ -97,7 +97,7 @@
  * Same 16px Nova size (that is what fits), classic flat look: no extra drop
  * shadow on the overlay; close button uses the selected-tab shadow.
  * Behaviour change, not a classic restore: the collapsed close button appears
- * only after a 1000ms hover. */
+ * only after a 800ms hover. */
 .tab-icon-overlay:not([crashed]) {
   box-shadow: none !important;
 }
@@ -105,7 +105,7 @@
   box-shadow: var(--tab-box-shadow-selected) !important;
   /* Firefox hides it with opacity only, so it still catches clicks over the
    * favicon. Keep it hidden and unclickable until the pointer has rested on
-   * the tab for 1000ms; a quick click switches tabs instead of closing them. */
+   * the tab for 800ms; a quick click switches tabs instead of closing them. */
   visibility: hidden !important;
   opacity: 0 !important;
   transition: none !important;
@@ -114,7 +114,7 @@
 #tabbrowser-tabs[orient="vertical"]:not([expanded]) .tabbrowser-tab:hover .tab-close-button[fadein] {
   visibility: visible !important;
   opacity: 1 !important;
-  transition: visibility 0s 1000ms, opacity 0s 1000ms !important;
+  transition: visibility 0s 800ms, opacity 0s 800ms !important;
 }
 /* In-tab audio button (horizontal, expanded vertical): classic small radius
  * (tabs.css:947). Nova uses the full tab radius. */

@@ -262,7 +262,7 @@ a blanket `:root { --x: … !important }` would beat it. So:
   browser; compare against Nova (the default) and `browser.nova.enabled=false`.
 - Check list. Vertical: collapsed strip (favicon centred, mute overlay, pinned, container,
   tab groups, close button: a quick favicon click switches tabs, the button appears after
-  1000ms and closes the tab), expanded/expand-on-hover, selected tab, sidebar panel, urlbar,
+  800ms and closes the tab), expanded/expand-on-hover, selected tab, sidebar panel, urlbar,
   light/dark/lwtheme. Horizontal: strip height, close-button shrink, audio button, group
   chip and line, split view, compact. Extended: urlbar dropdown, app menu, trust panel,
   downloads, containers, findbar, infobar, sidebar panels, about:preferences,
@@ -281,9 +281,9 @@ a blanket `:root { --x: … !important }` would beat it. So:
 
 ## Deliberate behaviour changes
 
-- Collapsed vertical strip: the close button appears and takes clicks only after a 1000ms
+- Collapsed vertical strip: the close button appears and takes clicks only after a 800ms
   hover (Firefox hides it with opacity only, so it caught clicks meant for the favicon).
-  Trade-offs: closing tabs one after another waits 1000ms each time (the next tab slides
+  Trade-offs: closing tabs one after another waits 800ms each time (the next tab slides
   under the pointer); touch/pen without hover can't tap it (middle-click, Ctrl+W and the
   context menu still close tabs).
 
