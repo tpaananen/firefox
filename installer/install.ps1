@@ -37,12 +37,14 @@ param(
   [Parameter(DontShow)][scriptblock]$OnDecline,
   # The checkout or download root, holding chrome\classic and installer\ (this script's
   # parent folder); get.ps1 passes it because $PSScriptRoot is empty in a scriptblock.
-  [string]$Source = $(if ($PSScriptRoot) { Split-Path -Parent $PSScriptRoot })
+  # Defaulted in the body: PowerShell 5.1 leaves a computed default here empty.
+  [string]$Source
 )
 
 & {
   $ErrorActionPreference = 'Stop'
   if ($AllProfiles -and $ProfilePath) { throw '-AllProfiles takes no profile path' }
+  if (-not $Source -and $PSScriptRoot) { $Source = Split-Path -Parent $PSScriptRoot }
   if (-not $Source) { throw 'pass -Source (the directory that holds chrome\classic)' }
 
   # A path the user typed (relative, ~) as a full path, resolved against PowerShell's
