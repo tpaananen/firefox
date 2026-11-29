@@ -390,12 +390,14 @@ param(
     while ($endA -gt $start -and $endB -gt $start -and $a[$endA - 1] -ceq $b[$endB - 1]) { $endA--; $endB-- }
     $n = $endA - $start
     $m = $endB - $start
-    # $lcs[i, j]: longest common subsequence of the middle parts from i and j on.
-    $lcs = New-Object 'int[,]' ($n + 1), ($m + 1)
+    # $lcs[i * $w + j]: longest common subsequence of the middle parts from i and j on.
+    # A flat array: PowerShell 5.1 can't parse $x[i, j] inside a method's arguments.
+    $w = $m + 1
+    $lcs = New-Object 'int[]' (($n + 1) * $w)
     for ($i = $n - 1; $i -ge 0; $i--) {
       for ($j = $m - 1; $j -ge 0; $j--) {
-        if ($a[$start + $i] -ceq $b[$start + $j]) { $lcs[$i, $j] = $lcs[($i + 1), ($j + 1)] + 1 }
-        else { $lcs[$i, $j] = [Math]::Max($lcs[($i + 1), $j], $lcs[$i, ($j + 1)]) }
+        if ($a[$start + $i] -ceq $b[$start + $j]) { $lcs[$i * $w + $j] = $lcs[($i + 1) * $w + $j + 1] + 1 }
+        else { $lcs[$i * $w + $j] = [Math]::Max($lcs[($i + 1) * $w + $j], $lcs[$i * $w + $j + 1]) }
       }
     }
     $i = 0
@@ -404,7 +406,7 @@ param(
     while ($i -lt $n -or $j -lt $m) {
       if ($i -lt $n -and $j -lt $m -and $a[$start + $i] -ceq $b[$start + $j]) { $i++; $j++; $inHunk = $false; continue }
       if (-not $inHunk) { [void]$out.Add("@@ line $($start + $j + 1) @@"); $inHunk = $true }
-      if ($i -lt $n -and ($j -ge $m -or $lcs[($i + 1), $j] -ge $lcs[$i, ($j + 1)])) {
+      if ($i -lt $n -and ($j -ge $m -or $lcs[($i + 1) * $w + $j] -ge $lcs[$i * $w + $j + 1])) {
         [void]$out.Add('- ' + $a[$start + $i]); $i++
       } else {
         [void]$out.Add('+ ' + $b[$start + $j]); $j++
