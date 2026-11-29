@@ -113,11 +113,14 @@ try {
   [IO.File]::WriteAllText((Join-Path $stageV3 'firefox-main\chrome\classic\zz-diff.css'), "a {`n  color: red;`n}`nb {`n}`n  x: 1;`n")
   $zipV3 = Join-Path $work 'v3.zip'
   [IO.Compression.ZipFile]::CreateFromDirectory((Join-Path $stageV3 'firefox-main'), $zipV3, [IO.Compression.CompressionLevel]::Optimal, $true)
-  # Like v1, but core.css with CRLF line endings: a change the line diff can't show.
+  # Like v1, but core.css with the other line endings: a change the line diff can't show.
+  # Flipped, not forced to CRLF: a Windows checkout (core.autocrlf) already has CRLF.
   $stageCrlf = New-Dir (Join-Path $work 'stage-crlf')
   Copy-Item -LiteralPath $stage -Destination (Join-Path $stageCrlf 'firefox-main') -Recurse
   $crlfCore = Join-Path $stageCrlf 'firefox-main\chrome\classic\core.css'
-  [IO.File]::WriteAllText($crlfCore, (([IO.File]::ReadAllText($crlfCore) -replace "`r`n", "`n") -replace "`n", "`r`n"))
+  $text = [IO.File]::ReadAllText($crlfCore)
+  $lf = $text -replace "`r`n", "`n"
+  [IO.File]::WriteAllText($crlfCore, $(if ($text.Contains("`r`n")) { $lf } else { $lf -replace "`n", "`r`n" }))
   $zipCrlf = Join-Path $work 'crlf.zip'
   [IO.Compression.ZipFile]::CreateFromDirectory((Join-Path $stageCrlf 'firefox-main'), $zipCrlf, [IO.Compression.CompressionLevel]::Optimal, $true)
   $classicFiles = Get-FileCount (Join-Path $stage 'chrome\classic')
