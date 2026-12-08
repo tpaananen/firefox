@@ -31,6 +31,10 @@ chrome/classic/extended.css          extended chrome @import list:
   chrome-extras.css                    sidebar border, fire button, private bg, sidebar pages
 chrome/classic/extended-content.css  extended content @import list:
   content-pages.css                    about: pages, every rule inside @-moz-document
+extras/autoconfig/                   opt-in autoconfig script (manual, root): collapses the
+                                       expand-on-hover sidebar when the pointer leaves the window
+                                       (Firefox bug 1985692). Not in installers or releases
+                                       (build-release.sh archives only installer/ and chrome/)
 reference/161/                       snapshot of Firefox 161 CSS. NEVER delete
 tools/extract-reference.sh           snapshot every Nova-gated file of the installed Firefox
 tools/nova_blocks.py                 dump every browser.nova.enabled-gated block, with context
@@ -278,6 +282,8 @@ a blanket `:root { --x: … !important }` would beat it. So:
 - The extension popup body keeps Nova's 24px radius (can't be scoped from userContent.css).
 - The selected open-tab row in the sidebar keeps Nova's look.
 - The `--color-*` palette is restored globally; Nova-only shades remain.
+- Expand-on-hover can stay expanded when the pointer leaves toward another monitor (Wayland).
+  CSS can't fix it; `extras/autoconfig/` does, by hand. core and extended never depend on it.
 
 ## Deliberate behaviour changes
 

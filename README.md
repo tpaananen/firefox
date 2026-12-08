@@ -309,6 +309,12 @@ the fixed commit. If the tag was already deleted, a plain `tools/release.sh vX.Y
 again. A fork needs its own repository name in `installer/get.*`,
 `get.*` and this README.
 
+## Extras
+
+[`extras/autoconfig/`](extras/autoconfig/README.md): an optional, manual script for a Firefox bug
+CSS can't fix (expand-on-hover sidebar staying open when the pointer leaves toward another
+monitor). It needs root and is not installed by the installers.
+
 ## Make it your own
 
 Fork this repo and change it to suit you. Forking gives you a copy you can edit freely,
